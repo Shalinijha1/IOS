@@ -2,7 +2,7 @@
 // every EAGLContext initializer returns nil.) The app runs the issue's check, then draws a turning
 // triangle with OpenGL ES 2 into a CAEAGLLayer. The results go on screen, to os_log ("GLESTest:")
 // and to /var/mobile/Media/glestest.log, which the serial root shell can read.
-// Copyright (c) 2026 Nexora. MIT License, see LICENSE.
+// Copyright (c) 2026 ASoftware. MIT License, see LICENSE.
 #define GLES_SILENCE_DEPRECATION 1
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>

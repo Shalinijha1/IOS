@@ -1,5 +1,5 @@
 // Hello: the smallest UIKit app, to test installing an .ipa on Nexora iOS.
-// Copyright (c) 2026 Nexora. MIT License, see LICENSE.
+// Copyright (c) 2026 ASoftware. MIT License, see LICENSE.
 #import <UIKit/UIKit.h>
 
 @interface AppDelegate : UIResponder <UIApplicationDelegate>
