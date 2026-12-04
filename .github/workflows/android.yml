@@ -41,7 +41,10 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" \
-            "ndk;29.0.13846066" "cmake;3.22.1" > /dev/null
+            "ndk;29.0.13846066" "cmake;3.22.1" | grep -v -E "^\[=*" || true
+          for d in platforms/android-36 build-tools/35.0.0 ndk/29.0.13846066 cmake/3.22.1; do
+            [ -d "$ANDROID_HOME/$d" ] || { echo "::error title=Android SDK::$d did not install"; exit 1; }
+          done
 
       - name: Version
         run: |
@@ -97,10 +100,18 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          for attempt in 1 2 3; do
-            if ./gradlew --no-daemon assembleRelease; then exit 0; fi
-            if [ "$attempt" -lt 3 ]; then echo "::warning::build attempt $attempt failed; retrying"; sleep $((attempt * 60)); fi
+          log="$RUNNER_TEMP/gradle.log"
+          for attempt in 1 2; do
+            if ./gradlew --no-daemon --stacktrace assembleRelease > "$log" 2>&1; then tail -20 "$log"; exit 0; fi
+            cat "$log"
+            # a download from Maven Central can fail on GitHub's shared machines: one more try for that only
+            grep -q -E "Could not (GET|HEAD|resolve)|Read timed out|429|Connection reset" "$log" || break
+            echo "::warning::build attempt $attempt failed on a download; retrying"
+            sleep 60
           done
+          # GitHub shows a job's log to signed-in people only: Gradle's own report goes to an annotation too
+          msg=$( (grep -B2 -A30 -E "What went wrong" "$log" || tail -60 "$log") | head -80 | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
+          echo "::error title=Gradle build::$msg"
           exit 1
 
       - name: Name, check and sum the APK
