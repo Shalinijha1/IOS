@@ -1,0 +1,160 @@
+diff --git a/bsd/dev/sweet_vinput.c b/bsd/dev/sweet_vinput.c
+index 94f93e6..5c55e72 100644
+--- a/bsd/dev/sweet_vinput.c
++++ b/bsd/dev/sweet_vinput.c
+@@ -36,6 +36,7 @@
+ #include <vm/pmap.h>
+ #include <vm/vm_kern.h>
+ #include <pexpert/pexpert.h>
++#include <pexpert/pexpert.h>
+ #include <pexpert/device_tree.h>
+ #include <libkern/libkern.h>
+ 
+@@ -105,8 +106,22 @@ void sweet_vinput_display_power(int on);
+ #define QUEUE_SIZE              64u
+ #define STS_QUEUE_SIZE          8u
+ #define POLL_MS                 10
+-#define PANEL_W                 1080
+-#define PANEL_H                 2400
++/* The panel: the boot framebuffer's size (1080x2400 when it cannot be read). */
++static int vi_panel_w, vi_panel_h;
++
++static void
++vi_panel(void)
++{
++	PE_Video video;
++
++	if (vi_panel_w) {
++		return;
++	}
++	bzero(&video, sizeof(video));
++	PE_current_console(&video);
++	vi_panel_h = video.v_height > 0 ? (int)video.v_height : 2400;
++	vi_panel_w = video.v_width > 0 ? (int)video.v_width : 1080;
++}
+ 
+ struct vq_desc {
+ 	uint64_t addr;
+@@ -321,10 +336,11 @@ vi_event(struct vinput *v, const struct input_event *e)
+ 		}
+ 		break;
+ 	case EV_ABS:
++		vi_panel();
+ 		if (e->code == ABS_X && v->abs_max[0]) {
+-			v->x = (int)((uint64_t)e->value * PANEL_W / ((uint64_t)v->abs_max[0] + 1));
++			v->x = (int)((uint64_t)e->value * (uint64_t)vi_panel_w / ((uint64_t)v->abs_max[0] + 1));
+ 		} else if (e->code == ABS_Y && v->abs_max[1]) {
+-			v->y = (int)((uint64_t)e->value * PANEL_H / ((uint64_t)v->abs_max[1] + 1));
++			v->y = (int)((uint64_t)e->value * (uint64_t)vi_panel_h / ((uint64_t)v->abs_max[1] + 1));
+ 		}
+ 		break;
+ 	case EV_SYN:
+diff --git a/iokit/Kernel/arm/SweetFramebuffer.cpp b/iokit/Kernel/arm/SweetFramebuffer.cpp
+index bd246a5..0137f08 100644
+--- a/iokit/Kernel/arm/SweetFramebuffer.cpp
++++ b/iokit/Kernel/arm/SweetFramebuffer.cpp
+@@ -82,6 +82,8 @@ enum {
+ #define SWEET_FB_LOGICAL_W              1125
+ #define SWEET_FB_LOGICAL_H              2436
+ #define SWEET_FB_FORMAT_BGRA            0x42475241
++/* ppi: SWEET_FB_DOT_PITCH unless boot-arg sweetfb_ppi gives the device's own (an iPad: 264) */
++static uint32_t sweet_fb_ppi = SWEET_FB_DOT_PITCH;
+ 
+ class IOMobileFramebuffer : public IOService {
+ 	OSDeclareDefaultStructors(IOMobileFramebuffer);
+@@ -170,6 +172,7 @@ AppleCLCD::start(IOService *provider)
+ 	}
+ 	int native = 0;
+ 	PE_parse_boot_argn("sweetfb_native", &native, sizeof(native));
++	PE_parse_boot_argn("sweetfb_ppi", &sweet_fb_ppi, sizeof(sweet_fb_ppi));
+ 	fLogicalW = fWidth;
+ 	fLogicalH = fHeight;
+ 	if (!native && fWidth <= SWEET_FB_LOGICAL_W && fHeight <= SWEET_FB_LOGICAL_H) {
+@@ -522,7 +525,7 @@ IOMobileFramebufferUserClient::externalMethod(uint32_t selector, IOExternalMetho
+ 		outCount = 1;
+ 		break;
+ 	case kSweetFBGetDotPitch:
+-		out[0] = SWEET_FB_DOT_PITCH;
++		out[0] = sweet_fb_ppi;
+ 		outCount = 1;
+ 		break;
+ 	case kSweetFBNotifications:
+diff --git a/iokit/Kernel/arm/hid/SweetHID.cpp b/iokit/Kernel/arm/hid/SweetHID.cpp
+index ce59bc4..3158a8c 100644
+--- a/iokit/Kernel/arm/hid/SweetHID.cpp
++++ b/iokit/Kernel/arm/hid/SweetHID.cpp
+@@ -388,6 +388,7 @@ protected:
+ private:
+ 	IOLock *fLock;
+ 	int fLogicalW, fLogicalH, fOffX, fOffY;
++	int fPanelW, fPanelH;                   /* the boot framebuffer (the panel), in pixels */
+ 	bool fDown[SWEET_TOUCH_FINGERS];
+ 	bool fEdge[SWEET_TOUCH_FINGERS];
+ 	IOFixed fX[SWEET_TOUCH_FINGERS];
+@@ -478,14 +479,33 @@ SweetHIDTouch::start(IOService *provider)
+ 	}
+ 	int native = 0;
+ 	PE_parse_boot_argn("sweetfb_native", &native, sizeof(native));
+-	fLogicalW = native ? 1080 : 1125;
+-	fLogicalH = native ? 2400 : 2436;
+-	fOffX = (fLogicalW - 1080) / 2;
+-	fOffY = (fLogicalH - 2400) / 2;
++	/*
++	 * The panel is the boot framebuffer (1080x2400 for the iPhone X userland, an iPad's own size
++	 * for an iPad's). As SweetFramebuffer.cpp: a panel that fits in the iPhone X's 1125x2436 is
++	 * presented as that, centred; a larger one is presented as itself.
++	 */
++	PE_Video video;
++	bzero(&video, sizeof(video));
++	PE_current_console(&video);
++	fPanelW = video.v_width > 0 ? (int)video.v_width : 1080;
++	fPanelH = video.v_height > 0 ? (int)video.v_height : 2400;
++	fLogicalW = fPanelW;
++	fLogicalH = fPanelH;
++	if (!native && fPanelW <= 1125 && fPanelH <= 2436) {
++		fLogicalW = 1125;
++		fLogicalH = 2436;
++	}
++	fOffX = (fLogicalW - fPanelW) / 2;
++	fOffY = (fLogicalH - fPanelH) / 2;
++	/* The digitizer's size in mm: an iPhone X's unless the boot-args give the device's own. */
++	uint32_t mmW = 68, mmH = 151;
++	PE_parse_boot_argn("sweettouch_mmw", &mmW, sizeof(mmW));
++	PE_parse_boot_argn("sweettouch_mmh", &mmH, sizeof(mmH));
+ 	/* The digitizer covers the main display (backboardd maps it 1:1). */
+ 	setProperty("DisplayIntegrated", kOSBooleanTrue);
+-	setProperty("SurfaceWidth", (unsigned long long)(68 << 16), 32);	/* mm, 16.16 */
+-	setProperty("SurfaceHeight", (unsigned long long)(151 << 16), 32);
++	setProperty("SurfaceWidth", (unsigned long long)(mmW << 16), 32);	/* mm, 16.16 */
++	setProperty("SurfaceHeight", (unsigned long long)(mmH << 16), 32);
++	IOLog("SWEET HID: touch panel %dx%d presented as %dx%d, %ux%u mm\n", fPanelW, fPanelH, fLogicalW, fLogicalH, mmW, mmH);
+ 	gSweetTouch = this;
+ 	registerService();
+ 	IOLog("SWEET HID: touch registered\n");
+@@ -502,12 +522,12 @@ SweetHIDTouch::touch(int finger, bool down, int x, int y)
+ 	if (finger < 0 || finger >= SWEET_TOUCH_FINGERS) {
+ 		return;
+ 	}
+-	x = x < 0 ? 0 : (x > 1079 ? 1079 : x);
+-	y = y < 0 ? 0 : (y > 2399 ? 2399 : y);
++	x = x < 0 ? 0 : (x > fPanelW - 1 ? fPanelW - 1 : x);
++	y = y < 0 ? 0 : (y > fPanelH - 1 ? fPanelH - 1 : y);
+ 
+ 	IOLockLock(fLock);
+ 	bool was = fDown[finger];
+-	/* Panel pixels -> the presented 1125x2436 display (SweetFramebuffer.cpp). */
++	/* Panel pixels -> the presented display (SweetFramebuffer.cpp). */
+ 	IOFixed nx = (IOFixed)(((int64_t)(x + fOffX) << 16) / fLogicalW);
+ 	IOFixed ny = (IOFixed)(((int64_t)(y + fOffY) << 16) / fLogicalH);
+ 	bool moved = down && (nx != fX[finger] || ny != fY[finger]);
+@@ -516,8 +536,8 @@ SweetHIDTouch::touch(int finger, bool down, int x, int y)
+ 		return;
+ 	}
+ 	if (!was && down) {
+-		fEdge[finger] = x < SWEET_TOUCH_EDGE_PX || x > 1079 - SWEET_TOUCH_EDGE_PX ||
+-		    y < SWEET_TOUCH_EDGE_PX || y > 2399 - SWEET_TOUCH_EDGE_PX;
++		fEdge[finger] = x < SWEET_TOUCH_EDGE_PX || x > fPanelW - 1 - SWEET_TOUCH_EDGE_PX ||
++		    y < SWEET_TOUCH_EDGE_PX || y > fPanelH - 1 - SWEET_TOUCH_EDGE_PX;
+ 	}
+ 
+ 	collection = IOHIDEvent::digitizerEvent(now, 0, kIOHIDDigitizerTransducerTypeHand, false, 0, 0, 0);
