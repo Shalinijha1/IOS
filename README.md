@@ -9,7 +9,7 @@
   <a href="https://github.com/Shalinijha1/IOS/releases/latest"><b>Download</b></a>
   &nbsp;·&nbsp; <a href="#will-it-run-on-my-pc">Will it run on my PC?</a>
   &nbsp;·&nbsp; <a href="#if-something-goes-wrong">If something goes wrong</a>
-  &nbsp;·&nbsp; <a href="https://github.com/alpersamur3/asoft-ios-android">Android version</a>
+  &nbsp;·&nbsp; <a href="android/README.md">Android version</a>
   &nbsp;·&nbsp; <a href="#turkce">Türkçe</a>
 </p>
 
@@ -129,7 +129,7 @@ download and decrypt steps have not been run from the package. See [`tvos/`](tvo
 <!-- tvos:end -->
 
 **`Nexora.exe`** is the launcher: it installs, starts and closes each system, holds its settings and
-saves, sends iOS to an Android phone ([ASoftware iOS for Android](https://github.com/alpersamur3/asoft-ios-android))
+saves, sends iOS to an Android phone ([Nexora for Android](android/README.md))
 and packs a problem report. The `.cmd` scripts below still work without it. One QEMU build runs all five
 systems ([QEMU](#qemu)).
 
@@ -471,7 +471,7 @@ adımları paketten çalıştırılmadı. Bkz. [`tvos/`](tvos/README.md).
 <!-- tvos:end -->
 
 **`Nexora.exe`** başlatıcıdır: her sistemi kurar, açar ve kapatır, ayarlarını ve kayıtlarını tutar,
-iOS'u Android telefona gönderir ([ASoftware iOS for Android](https://github.com/alpersamur3/asoft-ios-android))
+iOS'u Android telefona gönderir ([Nexora for Android](android/README.md))
 ve sorun raporu hazırlar. Aşağıdaki `.cmd` betikleri onsuz da çalışır. Beş sistemi de tek bir QEMU
 derlemesi çalıştırır ([QEMU](#qemu-1)).
 

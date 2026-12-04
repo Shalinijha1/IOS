@@ -44,6 +44,18 @@ namespace Nexora.Engine
             }
         }
 
+        /// <summary>GitHub's list of a repository's releases, newest first (the first 20).</summary>
+        public static async Task<System.Collections.IEnumerable> ReleasesOf(string repo)
+        {
+            using (var h = new HttpClient { Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = 4 << 20 })
+            {
+                h.DefaultRequestHeaders.UserAgent.ParseAdd("Nexora-launcher/" + AppVersion);
+                h.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+                var text = await h.GetStringAsync("https://api.github.com/repos/" + repo + "/releases?per_page=20");
+                return (Json.Parse(text) as System.Collections.IEnumerable) ?? new object[0];
+            }
+        }
+
         /// <summary>
         /// The list, not /releases/latest: the level is the highest among every release this launcher has not got, so
         /// someone two releases behind still sees a critical one in between. Drafts and prereleases are skipped.
@@ -76,7 +88,8 @@ namespace Nexora.Engine
                 var r = item as Dictionary<string, object>;
                 if (r == null || IsTrue(r, "draft") || IsTrue(r, "prerelease")) continue;
                 var tag = Json.Str(r, "tag_name");
-                if (string.IsNullOrEmpty(tag) || !IsNewer(tag, version)) continue;
+                // android-v* releases are Nexora for Android's, which shares this repository
+                if (string.IsNullOrEmpty(tag) || tag.StartsWith("android-", StringComparison.Ordinal) || !IsNewer(tag, version)) continue;
                 var b = Json.Str(r, "body") ?? "";
                 // newest first as GitHub lists them, but go by the version number in case one was edited later
                 if (best == null || IsNewer(tag, Json.Str(best, "tag_name")))

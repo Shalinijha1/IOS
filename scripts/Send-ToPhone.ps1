@@ -2,7 +2,7 @@
   Send-ToPhone.ps1: the iOS 16 this PC has installed (Nexora iOS for Windows) as one file the
   Android app imports, sent to the phone over adb when one is attached.
 
-  The app: ASoftware iOS for Android (com.asoft.ios). Its Set up screen takes the file.
+  The app: Nexora for Android (com.nexora.ios). Its Set up screen takes the file.
 
     Send-ToPhone.cmd                     iOS as it was installed (your PC settings and apps stay here)
     Send-ToPhone.cmd -WithMyData         with what iOS on this PC wrote since (settings, apps)
@@ -11,7 +11,7 @@
 
     Send-ToPhone.cmd -OS 26              iOS 26 as ios26\Install-iOS26.cmd installed it (ASoftware-iOS26.asoft)
     Send-ToPhone.cmd -OS watchos         watchOS as watchos\Install-watchOS.cmd installed it (ASoftware-watchOS.asoft)
-    Send-ToPhone.cmd -Package com.asoft.ios.dev   to the app's development build
+    Send-ToPhone.cmd -Package com.nexora.ios.dev  to the app's development build
 
   The file holds iOS's disk (one compressed qcow2) and the kernel with this iPhone's device tree
   (payload.bin), made from what the PC installer downloaded from Apple. For iOS 26 and watchOS: the disk
@@ -27,7 +27,7 @@ param(
     [string]$Out = '',
     [switch]$WithMyData,
     [switch]$NoSend,
-    [string]$Package = $(if ($env:ASOFT_PHONE_PACKAGE) { $env:ASOFT_PHONE_PACKAGE } else { 'com.asoft.ios' })
+    [string]$Package = $(if ($env:ASOFT_PHONE_PACKAGE) { $env:ASOFT_PHONE_PACKAGE } else { 'com.nexora.ios' })
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Out) {
@@ -208,9 +208,9 @@ if (-not $NoSend -and $adb) {
     }
 }
 if ($sent) {
-    Say "Done. On the phone: open ASoftware iOS, Set up > Import $([IO.Path]::GetFileName($Out))."
+    Say "Done. On the phone: open Nexora, Set up > Import $([IO.Path]::GetFileName($Out))."
 } else {
     Say 'Copy the file to the phone (USB cable, File Explorer: the phone''s Download folder),'
-    Say 'then on the phone: ASoftware iOS > Set up > Choose file.'
+    Say 'then on the phone: Nexora > Set up > Choose file.'
 }
 Emit @('end', 'phone', 0)

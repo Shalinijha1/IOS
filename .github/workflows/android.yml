@@ -1,0 +1,145 @@
+# Nexora for Android: builds the release APK from android/ and, on an android-v* tag, publishes it as a GitHub
+# Release of this repository (the tag's version must be android/app/build.gradle's versionName).
+#
+# QEMU (iOS 16's and iOS 26's), the libraries it loads, Turnip, the helper VM and the iOS 16 kernel are not built
+# here: they are made on a PC and a phone (android/pull-libs.sh, pull-libs26.sh, pull-setup.sh). They are taken
+# from the matching release of ASoftware iOS for Android, checked against its SHA-256. Everything else, the app
+# itself, is built from this repository.
+#
+# Signing: set these repository secrets (Settings > Secrets and variables > Actions) to sign every release with
+# one key, so that a new version installs over the last:
+#   NEXORA_KEYSTORE_B64    the keystore (.jks), base64      NEXORA_KEYSTORE_PASSWORD   its password
+#   NEXORA_KEY_ALIAS       the key's alias                  NEXORA_KEY_PASSWORD        the key's password (if not the same)
+# Without them the APK is signed with a new one-off key: it installs, but the next release will not install over it.
+name: Nexora for Android
+
+on:
+  push:
+    tags: ["android-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  UPSTREAM_TAG: v0.1.7
+  UPSTREAM_APK: ASoftware-iOS-Android-0.1.7.apk
+  UPSTREAM_SHA256: 561dd28f7b943e45a6f3b5fd924fdaa31355c12a0a868b491e63767364e38ea4
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Android SDK, NDK and CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" \
+            "ndk;29.0.13846066" "cmake;3.22.1" > /dev/null
+
+      - name: Version
+        run: |
+          V=$(sed -n "s/^ *versionName '\(.*\)'.*/\1/p" android/app/build.gradle)
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          if [[ "$GITHUB_REF" == refs/tags/android-v* && "${GITHUB_REF_NAME#android-v}" != "$V" ]]; then
+            echo "::error::tag $GITHUB_REF_NAME but android/app/build.gradle says versionName '$V'"; exit 1
+          fi
+
+      - name: The prebuilt engine, from ASoftware iOS for Android ${{ env.UPSTREAM_TAG }}
+        run: |
+          curl -fsSL -o upstream.apk "https://github.com/alpersamur3/asoft-ios-android/releases/download/$UPSTREAM_TAG/$UPSTREAM_APK"
+          echo "$UPSTREAM_SHA256  upstream.apk" | sha256sum -c -
+          unzip -q upstream.apk 'lib/arm64-v8a/*' 'assets/helper/*' 'assets/xnu/*' 'assets/setup/*' -d up
+          J=android/app/src/main/jniLibs/arm64-v8a
+          mkdir -p "$J"
+          for f in up/lib/arm64-v8a/*.so; do
+            case "$(basename "$f")" in
+              # built here: by CMake (android/app/src/main/cpp) and by the Conscrypt dependency
+              librender.so|libgpucheck.so|libunpack.so|libconscrypt_jni.so) ;;
+              *) cp "$f" "$J/" ;;
+            esac
+          done
+          cp -r up/assets/helper up/assets/xnu up/assets/setup android/app/src/main/assets/
+          ls -la "$J"
+          du -sh android/app/src/main/assets/*
+
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.NEXORA_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.NEXORA_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.NEXORA_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.NEXORA_KEY_PASSWORD }}
+        run: |
+          K="$RUNNER_TEMP/nexora"
+          mkdir -p "$K"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$K/release.jks"
+            printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+              "$K/release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" > "$K/signing.properties"
+            echo "SIGNED_WITH=the release key" >> "$GITHUB_ENV"
+          else
+            P=$(openssl rand -hex 16)
+            keytool -genkeypair -keystore "$K/release.jks" -storepass "$P" -keypass "$P" -alias nexora \
+              -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Nexora" > /dev/null
+            printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=nexora\nkeyPassword=%s\n' "$K/release.jks" "$P" "$P" > "$K/signing.properties"
+            echo "SIGNED_WITH=a one-off key" >> "$GITHUB_ENV"
+            echo "::warning::No NEXORA_KEYSTORE_B64 secret: the APK is signed with a one-off key, so the next release will not install over it"
+          fi
+          echo "ASOFT_SIGNING=$K/signing.properties" >> "$GITHUB_ENV"
+
+      - name: Build the APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon assembleRelease; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then echo "::warning::build attempt $attempt failed; retrying"; sleep $((attempt * 60)); fi
+          done
+          exit 1
+
+      - name: Name, check and sum the APK
+        run: |
+          mkdir dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/Nexora-Android-$VERSION.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "dist/Nexora-Android-$VERSION.apk" | head -5
+          (cd dist && sha256sum ./*.apk | sed 's# \./# #' > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nexora-Android-${{ env.VERSION }}
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Release notes
+        if: startsWith(github.ref, 'refs/tags/android-v')
+        run: |
+          cat > notes.md <<EOF
+          **Nexora for Android $VERSION** — *Beyond the Ordinary.*
+
+          Real iOS 16, iOS 26 and watchOS in an Android app: it downloads iOS from Apple's own servers and builds it on
+          the phone. A research preview; see [android/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/android/README.md)
+          for which phones it runs on and how to set it up.
+
+          - Install \`Nexora-Android-$VERSION.apk\` (arm64 phones, Android 10 or newer). \`SHA256SUMS.txt\` holds its checksum.
+          - Signed with $SIGNED_WITH. It is a separate app from ASoftware iOS (\`com.nexora.ios\`), so both can be installed.
+
+          Based on [ASoftware iOS for Android $UPSTREAM_TAG](https://github.com/alpersamur3/asoft-ios-android/releases/tag/$UPSTREAM_TAG)
+          by ASoftware (MIT). The app is built from this repository at $GITHUB_SHA; its QEMU builds, their libraries, Turnip,
+          the helper VM and the iOS 16 kernel are that release's, unchanged. Their sources and licences (QEMU: GPL v2) are listed in
+          [android/README.md#licenses](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/android/README.md#licenses).
+          EOF
+          cat notes.md
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/android-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Nexora for Android ${{ env.VERSION }}
+          body_path: notes.md
+          files: dist/*

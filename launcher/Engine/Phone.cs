@@ -12,12 +12,12 @@ using System.Threading.Tasks;
 
 namespace Nexora.Engine
 {
-    /// <summary>An Android phone over adb, the ASoftware iOS app on it (GitHub's newest release), and
+    /// <summary>An Android phone over adb, the Nexora for Android app on it (its newest android-v* release), and
     /// scripts\Send-ToPhone.ps1 for what this PC has installed.</summary>
     public static class Phone
     {
-        public const string Package = "com.asoft.ios";
-        public const string AppRepo = "alpersamur3/asoft-ios-android";
+        public const string Package = "com.nexora.ios";
+        public const string AppRepo = "Shalinijha1/IOS";
         public const string ToolsUrl = "https://dl.google.com/android/repository/platform-tools-latest-windows.zip";
         public const string ToolsPage = "https://developer.android.com/tools/releases/platform-tools";
         public static string ToolsDir => Path.Combine(AppPaths.LocalData, "platform-tools");
@@ -108,13 +108,19 @@ namespace Nexora.Engine
 
         public static async Task<Apk> LatestApk()
         {
-            var o = await Updates.LatestOf(AppRepo);
-            if (o == null || !o.TryGetValue("assets", out var a) || !(a is object[] assets)) return null;
-            foreach (var x in assets.OfType<Dictionary<string, object>>())
+            // the repository releases Nexora for Windows too: the newest published android-v* release with an APK
+            foreach (var o in (await Updates.ReleasesOf(AppRepo)).OfType<Dictionary<string, object>>())
             {
-                var n = Json.Str(x, "name");
-                if (n.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
-                    return new Apk { Tag = Json.Str(o, "tag_name"), Name = n, Url = Json.Str(x, "browser_download_url"), Size = Json.Int(x, "size") ?? 0 };
+                if (o.ContainsKey("draft") && o["draft"] is bool d && d) continue;
+                if (o.ContainsKey("prerelease") && o["prerelease"] is bool pre && pre) continue;
+                if (!(Json.Str(o, "tag_name") ?? "").StartsWith("android-", StringComparison.Ordinal)) continue;
+                if (!o.TryGetValue("assets", out var a) || !(a is object[] assets)) continue;
+                foreach (var x in assets.OfType<Dictionary<string, object>>())
+                {
+                    var n = Json.Str(x, "name");
+                    if (n.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
+                        return new Apk { Tag = Json.Str(o, "tag_name"), Name = n, Url = Json.Str(x, "browser_download_url"), Size = Json.Int(x, "size") ?? 0 };
+                }
             }
             return null;
         }

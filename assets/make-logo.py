@@ -13,7 +13,8 @@ Writes, in assets/:
   logo-lockup-dark.png          the whole logo for dark backgrounds (the text in white)
   logo.svg                      the N mark as vectors: its three planes traced from the artwork,
                                 each with the gradient sampled from it
-and copies logo-256.png and logo.ico to launcher/Assets/.
+and copies logo-256.png and logo.ico to launcher/Assets/; writes the Android app's adaptive icon
+(android/app/src/main/res/drawable/ic_launcher_*.xml) from the same vector mark.
 """
 import math
 import os
@@ -261,6 +262,38 @@ def svg_mark(px):
             '<title>Nexora</title><defs>' + ''.join(defs) + '</defs>' + ''.join(parts) + '</svg>\n')
 
 
+def android_icons(px, res):
+    """The Android app's adaptive icon: the vector mark on white, and a one-colour copy for themed icons.
+    The mark fits the 66 dp circle every launcher mask keeps (108 dp canvas, 46 dp mark)."""
+    x0, y0, x1, y1 = MARK
+    k = 46 / max(x1 - x0, y1 - y0)
+    tx, ty = 54 - (x0 + x1) / 2 * k, 54 - (y0 + y1) / 2 * k
+    head = ('<?xml version="1.0" encoding="utf-8"?>\n'
+            '<!-- Made by assets/make-logo.py from the Nexora logo: do not edit by hand -->\n'
+            '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+            '    xmlns:aapt="http://schemas.android.com/aapt"\n'
+            '    android:width="108dp" android:height="108dp"\n'
+            '    android:viewportWidth="108" android:viewportHeight="108">\n')
+    group = f'  <group android:scaleX="{k:.6f}" android:scaleY="{k:.6f}" android:translateX="{tx:.4f}" android:translateY="{ty:.4f}">\n'
+    fg, mono = [head, group], [head, group]
+    for name, poly in (('left', LEFT), ('right', RIGHT), ('ribbon', RIBBON)):
+        p0, p1, stops = sampled_gradient(px, VISIBLE.get(name) or [(x, y) for x, y, _ in poly])
+        d = rounded_path(poly)
+        fg.append(f'    <path android:pathData="{d}">\n'
+                  '      <aapt:attr name="android:fillColor">\n'
+                  f'        <gradient android:type="linear" android:startX="{p0[0]:.1f}" android:startY="{p0[1]:.1f}" '
+                  f'android:endX="{p1[0]:.1f}" android:endY="{p1[1]:.1f}">\n' +
+                  ''.join(f'          <item android:offset="{o:.3f}" android:color="#FF{c[0]:02X}{c[1]:02X}{c[2]:02X}"/>\n' for o, c in stops) +
+                  '        </gradient>\n      </aapt:attr>\n    </path>\n')
+        mono.append(f'    <path android:pathData="{d}" android:fillColor="#FFFFFFFF"/>\n')
+    for parts in (fg, mono):
+        parts.append('  </group>\n</vector>\n')
+    w = lambda name, text: open(os.path.join(res, name), 'w', encoding='utf-8', newline='\n').write(text)
+    w('ic_launcher_foreground.xml', ''.join(fg))
+    w('ic_launcher_monochrome.xml', ''.join(mono))
+    w('ic_launcher_background.xml', head + '  <path android:pathData="M0,0h108v108h-108z" android:fillColor="#FFFFFFFF"/>\n</vector>\n')
+
+
 # --- all of it ------------------------------------------------------------------------------------
 def main():
     w, h, px = read_png(SOURCE)
@@ -292,7 +325,10 @@ def main():
     launcher = os.path.join(HERE, '..', 'launcher', 'Assets')
     shutil.copyfile(os.path.join(HERE, 'logo-256.png'), os.path.join(launcher, 'logo-256.png'))
     shutil.copyfile(os.path.join(HERE, 'logo.ico'), os.path.join(launcher, 'logo.ico'))
-    print('logo-256.png logo-512.png logo.ico logo-lockup-light.png logo-lockup-dark.png logo.svg (+ launcher/Assets)')
+    res = os.path.join(HERE, '..', 'android', 'app', 'src', 'main', 'res', 'drawable')
+    if os.path.isdir(res):
+        android_icons(px, res)
+    print('logo-256.png logo-512.png logo.ico logo-lockup-light.png logo-lockup-dark.png logo.svg (+ launcher/Assets, android icon)')
 
 
 if __name__ == '__main__':

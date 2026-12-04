@@ -113,8 +113,8 @@ namespace Nexora.Views
             back.Margin = new Thickness(-8, 0, 0, 10);
             p.Children.Add(back);
             p.Children.Add(new TextBlock { Text = L.T("Install on a phone", "Telefona kur"), Style = Ui.S("H1") });
-            p.Children.Add(Ui.Text(L.T("Puts the ASoftware iOS app (Android) on your Android phone and sends it the system this PC has installed.",
-                "ASoftware iOS (Android) uygulamasını Android telefonunuza kurar ve bu PC'de kurulu sistemi ona gönderir."), "Sub", 4));
+            p.Children.Add(Ui.Text(L.T("Puts the Nexora for Android app on your Android phone and sends it the system this PC has installed.",
+                "Nexora for Android uygulamasını Android telefonunuza kurar ve bu PC'de kurulu sistemi ona gönderir."), "Sub", 4));
             p.Children.Add(new Border { Height = 18 });
 
             if (job != null) p.Children.Add(JobPanel(job));
@@ -207,7 +207,7 @@ namespace Nexora.Views
                 AutomationProperties.SetAutomationId(b, "phone-install-app");
                 right = b;
             }
-            var row = Ui.Row("ASoftware iOS (Android)", desc, right);
+            var row = Ui.Row("Nexora for Android", desc, right);
             if (apkFraction >= 0)
             {
                 apkBar = new ProgressBar { Style = Ui.S("Bar"), Maximum = 1, Value = apkFraction, Margin = new Thickness(0, 10, 0, 0) };
@@ -315,7 +315,7 @@ namespace Nexora.Views
                 case "done":
                     jobHead.Text = j.Send ? L.T("Sent", "Gönderildi") : L.T("The file is ready", "Dosya hazır");
                     jobSub.Text = j.Send
-                        ? (j.Sent ? L.T($"On the phone: open ASoftware iOS, Set up > Import {PhoneJob.FileName(j.Os)}.", $"Telefonda: ASoftware iOS'u açın, Kurulum > İçe aktar {PhoneJob.FileName(j.Os)}.")
+                        ? (j.Sent ? L.T($"On the phone: open Nexora, Set up > Import {PhoneJob.FileName(j.Os)}.", $"Telefonda: Nexora'yı açın, Kurulum > İçe aktar {PhoneJob.FileName(j.Os)}.")
                                   : L.T("adb did not see the phone at the end: copy the file yourself. ", "adb sonda telefonu görmedi: dosyayı kendiniz kopyalayın. ") + j.Out)
                         : j.Out + "  " + L.T("Copy it to the phone, then in the app: Set up > Choose file.", "Telefona kopyalayın, sonra uygulamada: Kurulum > Dosya seç.");
                     break;
