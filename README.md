@@ -327,7 +327,7 @@ that branch now, unchanged:
 | 0005 | [`41c7c5b`](https://github.com/alpersamur3/qemu-sptm/commit/41c7c5b) | `zoom-to-fit` opens the window at the phone's shape |
 | 0006 | [`e35ca2b`](https://github.com/alpersamur3/qemu-sptm/commit/e35ca2b) | The side bar with the phone's buttons |
 | 0007 | [`96015e5`](https://github.com/alpersamur3/qemu-sptm/commit/96015e5) | The *Screen off* cover, from the kernel's Scroll Lock LED |
-| 0008 | [`ec0de47`](https://github.com/alpersamur3/qemu-sptm/commit/ec0de47) | Nexora's look: logo, icon, dark side bar |
+| 0008 | [`ec0de47`](https://github.com/alpersamur3/qemu-sptm/commit/ec0de47) | ASoftware's look: logo, icon, dark side bar |
 | 0009 | [`b817605`](https://github.com/alpersamur3/qemu-sptm/commit/b817605) | Quick boot, saved states, pause, app switcher, wheel swipes, pasted text |
 
 `qemu/patches/`, `qemu/build-windows.sh` and the `qemu-win` workflow (stock and patched QEMU
@@ -342,6 +342,10 @@ refresh was measured against (2026-10-21).
   XNU port this project is built on.
 - Nexora is based on [ASoftware iOS](https://github.com/alpersamur3/asoft-ios) by ASoftware (MIT): the
   installers, the launcher, the scripts and the patches here are theirs, renamed and restyled as Nexora.
+- Nexora for Android (`android/`) is based on [ASoftware iOS for Android](https://github.com/alpersamur3/asoft-ios-android)
+  by ASoftware (MIT), renamed and restyled the same way; its licenses are in [android/LICENSE](android/LICENSE)
+  and [android/README.md](android/README.md#licenses).
+- Nexora is an independent fork. It is not made, endorsed or supported by ASoftware.
 - This repository: MIT, see [LICENSE](LICENSE) (dipa-studio, ASoftware and Nexora).
 - The Nexora logo is Nexora's own; [`assets/make-logo.py`](assets/make-logo.py) makes every size of it from the original in `assets/source/`.
 - `xnu/patches/` modify Apple's XNU (Apple Public Source License 2.0); a kernel built from them is
@@ -646,6 +650,10 @@ emek olurdu. Son hâlleri geçmişte duruyor (`git show 4dd2fce:qemu/patches`).
   (MIT): bu projenin üzerine kurulduğu XNU uyarlaması.
 - Nexora, ASoftware'ın [ASoftware iOS](https://github.com/alpersamur3/asoft-ios) projesine (MIT) dayanır:
   buradaki kurucular, başlatıcı, betikler ve yamalar onlarındır; Nexora adıyla ve görünümüyle yeniden düzenlenmiştir.
+- Android için Nexora (`android/`), ASoftware'ın [ASoftware iOS for Android](https://github.com/alpersamur3/asoft-ios-android)
+  projesine (MIT) dayanır ve aynı şekilde yeniden adlandırılıp düzenlenmiştir; lisansları
+  [android/LICENSE](android/LICENSE) ve [android/README.md](android/README.md#licenses) içindedir.
+- Nexora bağımsız bir çataldır; ASoftware tarafından yapılmaz, onaylanmaz veya desteklenmez.
 - Bu repo: MIT, bkz. [LICENSE](LICENSE) (dipa-studio, ASoftware ve Nexora).
 - `xnu/patches/` Apple'ın XNU'sunu değiştirir (Apple Public Source License 2.0); bunlardan derlenen
   çekirdek de APSL'dir. QEMU'muz, [alpersamur3/qemu-sptm](https://github.com/alpersamur3/qemu-sptm)
