@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Nexora: Beyond the Ordinary. iOS, watchOS, visionOS and tvOS in a window on your Windows PC" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-lockup-dark.png">
+    <img src="assets/logo-lockup-light.png" alt="Nexora: Beyond the Ordinary." width="560">
+  </picture>
 </p>
 
 <p align="center">
@@ -9,8 +12,6 @@
   &nbsp;·&nbsp; <a href="https://github.com/alpersamur3/asoft-ios-android">Android version</a>
   &nbsp;·&nbsp; <a href="#turkce">Türkçe</a>
 </p>
-
-**Nexora — Beyond the Ordinary.**
 
 Real iOS in a window on your Windows PC. iOS 16 is drawn by the CPU and runs on most PCs; iOS 26,
 watchOS, visionOS and tvOS are drawn by your PC's GPU through Vulkan. The installer downloads iOS from
@@ -294,7 +295,7 @@ Windows ── QEMU (-M virt, TCG; our window: side bar, phone shape, power key,
 | `scripts/` | iOS 16's start script, .ipa server, WSL disk build, sending iOS to a phone; `dev/` for benchmarks and debugging |
 | `launcher/` | `Nexora.exe` |
 | `ios26/`, `watchos/`, `visionos/`, `tvos/` | Each system's installer, start script and page |
-| `assets/` | The Nexora logo (SVG, PNG, ICO), the wordmarks for dark and light backgrounds, the banner, and `make-logo.py` that draws them |
+| `assets/` | The Nexora logo: the original artwork (`source/`), the N mark as SVG, PNG and ICO, the full logo for light and dark backgrounds, and `make-logo.py` that makes them from the artwork |
 
 Builds: the kernel and the iOS apps on macOS (`.github/workflows/xnu.yml`, `ios-apps.yml`),
 QEMU on Windows ([below](#qemu)), the helper VM on Linux (`installer/helper/build-*.sh`).
@@ -342,7 +343,7 @@ refresh was measured against (2026-10-21).
 - Nexora is based on [ASoftware iOS](https://github.com/alpersamur3/asoft-ios) by ASoftware (MIT): the
   installers, the launcher, the scripts and the patches here are theirs, renamed and restyled as Nexora.
 - This repository: MIT, see [LICENSE](LICENSE) (dipa-studio, ASoftware and Nexora).
-- The Nexora logo and banner come from [`assets/make-logo.py`](assets/make-logo.py).
+- The Nexora logo is Nexora's own; [`assets/make-logo.py`](assets/make-logo.py) makes every size of it from the original in `assets/source/`.
 - `xnu/patches/` modify Apple's XNU (Apple Public Source License 2.0); a kernel built from them is
   under the APSL too. Our QEMU, [alpersamur3/qemu-sptm](https://github.com/alpersamur3/qemu-sptm)
   (a fork of [jprx/qemu-sptm](https://github.com/jprx/qemu-sptm)), is QEMU's GPL v2.

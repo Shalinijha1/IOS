@@ -64,7 +64,7 @@
             <!-- header -->
             <Grid Margin="30,16,24,10">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <Border Width="44" Height="44" CornerRadius="11" ClipToBounds="True">
+                <Border Width="44" Height="44">
                     <Image Source="/Assets/logo-256.png" RenderOptions.BitmapScalingMode="HighQuality"/>
                 </Border>
                 <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
