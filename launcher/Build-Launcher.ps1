@@ -1,4 +1,4 @@
-# Builds ASoftware.exe (the Windows launcher: launcher\*.cs, WPF on .NET Framework 4.8) into launcher\out.
+# Builds Nexora.exe (the Windows launcher: launcher\*.cs, WPF on .NET Framework 4.8) into launcher\out.
 #   powershell -ExecutionPolicy Bypass -File launcher\Build-Launcher.ps1 [-Version 0.3.0] [-Out DIR]
 # Needs the .NET SDK (9 or later; dotnet.exe) and the .NET Framework 4.8 targeting pack (Visual Studio's, or
 # the Developer Pack); the exe itself needs nothing but Windows 10 or 11. -Version stamps it (the update
@@ -10,7 +10,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $dotnet = (Get-Command dotnet.exe -ErrorAction SilentlyContinue).Source
 if (-not $dotnet) { throw 'no dotnet.exe: install the .NET SDK (https://dotnet.microsoft.com/download)' }
-$proj = Join-Path $PSScriptRoot 'ASoftware.csproj'
+$proj = Join-Path $PSScriptRoot 'Nexora.csproj'
 $obj = Join-Path $PSScriptRoot 'obj'
 $bin = Join-Path $PSScriptRoot 'bin'
 $props = @('-c', 'Release', '-nologo', '-v', 'minimal', "-p:OutDir=$bin\Release\")
@@ -29,10 +29,10 @@ $ErrorActionPreference = 'Stop'
 if ($code) { throw "dotnet build failed ($code)" }
 New-Item -ItemType Directory -Force $Out | Out-Null
 # one file: the exe (the .exe.config the SDK writes is not needed: the runtime is the one in Windows)
-$to = Join-Path $Out 'ASoftware.exe'
+$to = Join-Path $Out 'Nexora.exe'
 # (one that runs can be renamed, not written over: it goes on from the old name, and the next build drops that)
 Remove-Item "$to.old" -Force -ErrorAction SilentlyContinue
 if (Test-Path $to) { Move-Item $to "$to.old" -Force -ErrorAction SilentlyContinue }
-Copy-Item "$bin\Release\ASoftware.exe" $to -Force
-$f = Get-Item (Join-Path $Out 'ASoftware.exe')
+Copy-Item "$bin\Release\Nexora.exe" $to -Force
+$f = Get-Item (Join-Path $Out 'Nexora.exe')
 '{0} {1:N0} KB, version {2}' -f $f.FullName, ($f.Length / 1KB), $f.VersionInfo.ProductVersion

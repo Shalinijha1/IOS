@@ -1,5 +1,5 @@
 # Package our QEMU build (win-build.sh's dist, iOS 26 and iOS 16) as the release zip Install-iOS26.ps1
-# and installer\Install-ASoftware.ps1 take, and print the line for their $QemuRelease.
+# and installer\Install-Nexora.ps1 take, and print the line for their $QemuRelease.
 #
 #   powershell -File ios26\installer\Make-QemuPackage.ps1 -Dist C:\asoft26-src\dist -Version 2026.11.01 [-Out D:\] [-Url https://...]
 #
@@ -37,5 +37,5 @@ $sha = (Get-FileHash $zip -Algorithm SHA256).Hash
 $size = (Get-Item $zip).Length
 Write-Host ("{0}: {1} files, {2:N1} MB" -f $zip, $files.Count, ($size / 1MB))
 $u = if ($Url) { $Url } else { "https://<where you publish it>/asoft-qemu-$Version.zip" }
-Write-Host 'For Install-iOS26.ps1 and Install-ASoftware.ps1:'
+Write-Host 'For Install-iOS26.ps1 and Install-Nexora.ps1:'
 Write-Host ("`$QemuRelease = @{{ Version = '{0}'; Url = '{1}'; Sha256 = '{2}' }}" -f $Version, $u, $sha)

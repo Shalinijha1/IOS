@@ -1,4 +1,4 @@
-# tvOS 27.2 on ASoftware (research preview)
+# tvOS 27.2 on Nexora (research preview)
 
 tvOS 27.2 (24K122) as an Apple TV 4K (3rd generation, AppleTV14,1, J255) on QEMU's `-M vresearch`, drawn by your
 PC's GPU (reims-vgpu and metal2vulkan, Vulkan) at 1080p (1920x1080) or 4K (3840x2160), one disk for both. It is
@@ -8,11 +8,11 @@ Apple's own OTA update for the Apple TV 4K and builds the root disk out of it on
 
 ## Install
 
-Choose **tvOS** in `Install-ASoftware.cmd` (it installs the iOS 26 base it needs), or answer **yes** to tvOS with
+Choose **tvOS** in `Install-Nexora.cmd` (it installs the iOS 26 base it needs), or answer **yes** to tvOS with
 iOS 26; with iOS 26 or its base installed already, run `tvos\Install-tvOS.cmd` (it finds the install through its
 config):
 
-    tvos\Install-tvOS.cmd [-Work D:\ASoftware\work] [-QemuDir <folder>] [-OtaFile <file>] [-CdnEdge 17.253.x.x]
+    tvos\Install-tvOS.cmd [-Work D:\Nexora\work] [-QemuDir <folder>] [-OtaFile <file>] [-CdnEdge 17.253.x.x]
 
 It needs:
 - an iOS 26 install or base whose Linux steps ran in WSL 2, with a GPU driver (GPU-less iOS 26 is not enough:
@@ -55,7 +55,7 @@ root's image.
 | persona | the persona manifest, MobileGestalt, the activation record, tvOS's prefs |
 | homeboot | boots again (at 4K) until Home is up (about 1.5 min on our PC; a screen dump over 150 KB twice), then 2 min more |
 | disks | `tv.qcow2`, the disk you use, on `roott-b.qcow2` |
-| cleanup, shortcut | removes the build's leftovers; Start menu "ASoftware tvOS" |
+| cleanup, shortcut | removes the build's leftovers; Start menu "Nexora tvOS" |
 
 Redoing a disk step after a finished install (`-From`/`-Only` rootfs ... disks) keeps your disk as
 `tvos\tv.qcow2.old` (what tvOS wrote, on the old layers) and starts a new one; an `.old` an earlier redo kept

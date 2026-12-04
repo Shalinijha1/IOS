@@ -7,7 +7,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
-namespace ASoftware.Views
+namespace Nexora.Views
 {
     /// <summary>Small builders for the pages made in code: rows, segmented choices, switches, buttons.</summary>
     public static class Ui

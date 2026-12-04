@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
     /// <summary>
     /// An Apple device tree's guest RAM: /chosen dram-size, the size in /memory reg and /product/util's base right

@@ -1,7 +1,7 @@
 # iOS 26 start menu: remembers your setup and offers the start options every time, as the iOS 16
 # launcher does. Start-iOS26.cmd runs this; it then calls Start-iOS26.ps1 with your choices.
 #
-# The config is %LOCALAPPDATA%\ASoftware iOS 26\ios26.config.json: the work folder, the guest GPU
+# The config is %LOCALAPPDATA%\Nexora iOS 26\ios26.config.json: the work folder, the guest GPU
 # driver, the wallpaper, the disk mode, the network. First run (or an empty setting) asks for it,
 # with a folder picker for the work folder and the GPU driver; later starts reuse it.
 #
@@ -20,7 +20,7 @@ param(
     # The installer (Install-iOS26.ps1) uses it so the setup lives in one place.
     [switch]$SetupOnly,
     # the config file; default under %LOCALAPPDATA%
-    [string]$Config = (Join-Path $env:LOCALAPPDATA 'ASoftware iOS 26\ios26.config.json')
+    [string]$Config = (Join-Path $env:LOCALAPPDATA 'Nexora iOS 26\ios26.config.json')
 )
 $ErrorActionPreference = 'Stop'
 
@@ -146,7 +146,7 @@ function Choose-Gpu($cfg) {
 function Show-Menu($cfg) {
     while ($true) {
         Write-Host ''
-        Write-Host '  ASoftware iOS 26' -ForegroundColor Cyan
+        Write-Host '  Nexora iOS 26' -ForegroundColor Cyan
         Write-Host ('  Work      : {0}' -f $cfg.Work)
         Write-Host ('  GPU       : {0}{1}' -f $cfg.GpuMode, $(if ($cfg.GpuMode -eq 'cloudos') { " (Apple's driver from the cloudOS IPSW)" } elseif ($cfg.GpuDriver) { " ($($cfg.GpuDriver))" } else { '' }))
         Write-Host ('  Wallpaper : {0}' -f $cfg.Wallpaper)

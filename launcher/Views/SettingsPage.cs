@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using ASoftware.Engine;
+using Nexora.Engine;
 
-namespace ASoftware.Views
+namespace Nexora.Views
 {
     /// <summary>The launcher's own settings: language, theme, the tray, update checks; and what it is.</summary>
     public class SettingsPage : UserControl, IRetext
@@ -32,11 +32,11 @@ namespace ASoftware.Views
             p.Children.Add(Ui.Group(L.T("Behaviour", "Davranış"),
                 Ui.Row(L.K("CloseToTray"), L.T("While a guest the launcher started or an install runs, closing the window keeps it in the notification area.", "Başlatıcının açtığı bir konuk ya da kurulum çalışırken pencereyi kapatmak onu bildirim alanında tutar."),
                     Ui.Switch(c.CloseToTray, v => { c.CloseToTray = v; c.Save(); })),
-                Ui.Row(L.K("CheckUpdates"), L.T("At each start and every 6 hours: the newest release of alpersamur3/asoft-ios (read only; nothing is downloaded).", "Her açılışta ve 6 saatte bir: alpersamur3/asoft-ios'un en yeni sürümü (yalnız okunur; hiçbir şey indirilmez)."),
+                Ui.Row(L.K("CheckUpdates"), L.T("At each start and every 6 hours: the newest release of Shalinijha1/IOS (read only; nothing is downloaded).", "Her açılışta ve 6 saatte bir: Shalinijha1/IOS'un en yeni sürümü (yalnız okunur; hiçbir şey indirilmez)."),
                     Ui.Switch(c.CheckUpdates, v => { c.CheckUpdates = v; c.Save(); }))));
 
             var about = new StackPanel();
-            about.Children.Add(Ui.Text("ASoftware " + Updates.AppVersion + (Updates.DevBuild ? L.T(" (development build)", " (geliştirme derlemesi)") : ""), "H3"));
+            about.Children.Add(Ui.Text("Nexora " + Updates.AppVersion + (Updates.DevBuild ? L.T(" (development build)", " (geliştirme derlemesi)") : ""), "H3"));
             about.Children.Add(Ui.Text(L.T("App folder: ", "Uygulama klasörü: ") + AppPaths.Root, "Faint", 6));
             about.Children.Add(Ui.Text(L.T("Settings: ", "Ayarlar: ") + AppPaths.ConfigFile, "Faint", 2));
             about.Children.Add(Ui.Text(L.T("Imported: ", "İçe aktarılan: ") + c.Imported, "Faint", 2));

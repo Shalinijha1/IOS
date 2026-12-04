@@ -3,30 +3,30 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
     public static class AppPaths
     {
         public static readonly string ExeDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
-        /// <summary>The app folder: where installer\Setup-ASoftware.ps1 is (the exe's folder in an install or the
+        /// <summary>The app folder: where installer\Setup-Nexora.ps1 is (the exe's folder in an install or the
         /// release package; launcher\out\ of a checkout finds the checkout two levels up).</summary>
         public static readonly string Root = FindRoot(ExeDir);
-        public static readonly string LocalData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASoftware");
+        public static readonly string LocalData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Nexora");
         public static string ConfigFile = Path.Combine(LocalData, "launcher.json");
         public static readonly string SetupState = Path.Combine(LocalData, "setup.json");
-        public static readonly string Ios26Config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASoftware iOS 26", "ios26.config.json");
+        public static readonly string Ios26Config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Nexora iOS 26", "ios26.config.json");
         public static string PauseFile => Path.Combine(LocalData, "pause.request");
 
         public static string FindRoot(string from)
         {
             var d = new DirectoryInfo(from);
             for (int i = 0; i < 4 && d != null; i++, d = d.Parent)
-                if (File.Exists(Path.Combine(d.FullName, "installer", "Setup-ASoftware.ps1"))) return d.FullName;
+                if (File.Exists(Path.Combine(d.FullName, "installer", "Setup-Nexora.ps1"))) return d.FullName;
             return from;
         }
 
         public static bool IsAppFolder(string dir) =>
-            !string.IsNullOrEmpty(dir) && Directory.Exists(dir) && File.Exists(Path.Combine(dir, "installer", "Setup-ASoftware.ps1"));
+            !string.IsNullOrEmpty(dir) && Directory.Exists(dir) && File.Exists(Path.Combine(dir, "installer", "Setup-Nexora.ps1"));
     }
 
     /// <summary>One OS's settings in launcher.json.</summary>

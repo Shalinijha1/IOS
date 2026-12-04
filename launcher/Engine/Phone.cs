@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
     /// <summary>An Android phone over adb, the ASoftware iOS app on it (GitHub's newest release), and
     /// scripts\Send-ToPhone.ps1 for what this PC has installed.</summary>
@@ -126,7 +126,7 @@ namespace ASoftware.Engine
             var part = file + ".part";
             using (var h = new HttpClient { Timeout = Timeout.InfiniteTimeSpan })
             {
-                h.DefaultRequestHeaders.UserAgent.ParseAdd("ASoftware-launcher/" + Updates.AppVersion);
+                h.DefaultRequestHeaders.UserAgent.ParseAdd("Nexora-launcher/" + Updates.AppVersion);
                 using (var r = await h.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, stop))
                 {
                     r.EnsureSuccessStatusCode();
@@ -150,7 +150,7 @@ namespace ASoftware.Engine
             File.Move(part, file);
         }
 
-        /// <summary>Google's platform-tools into ASoftware's own folder.</summary>
+        /// <summary>Google's platform-tools into Nexora's own folder.</summary>
         public static async Task GetTools(Action<double> fraction, CancellationToken stop)
         {
             var zip = Path.Combine(AppPaths.LocalData, "platform-tools.zip");

@@ -4,9 +4,9 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
-using ASoftware.Engine;
+using Nexora.Engine;
 
-namespace ASoftware
+namespace Nexora
 {
     public partial class App : Application
     {
@@ -47,7 +47,7 @@ namespace ASoftware
             bool shot = Arg("-shot") != null;
 
             // one launcher per config: a second start shows the first one's window
-            var id = "ASoftwareLauncher-" + (AppPaths.ConfigFile.ToLowerInvariant().GetHashCode() & 0x7fffffff);
+            var id = "NexoraLauncher-" + (AppPaths.ConfigFile.ToLowerInvariant().GetHashCode() & 0x7fffffff);
             Mutex one = null;
             EventWaitHandle show = null;
             if (!shot)

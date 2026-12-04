@@ -9,7 +9,7 @@
 //   vbo         the same from a vertex buffer object
 //   elements    the same as glDrawElements with 16-bit indices in an element buffer
 // Each line counts the texels of each colour and gives the box the non-blue ones lie in.
-// Copyright (c) 2026 ASoftware. MIT License, see LICENSE.
+// Copyright (c) 2026 Nexora. MIT License, see LICENSE.
 #define GLES_SILENCE_DEPRECATION 1
 #import <Foundation/Foundation.h>
 #import <OpenGLES/EAGL.h>

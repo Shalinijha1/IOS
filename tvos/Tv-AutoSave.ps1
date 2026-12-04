@@ -1,4 +1,4 @@
-# ASoftware tvOS: the automatic quick save, as visionOS's (visionos\Vision-AutoSave.ps1) and watchOS's.
+# Nexora tvOS: the automatic quick save, as visionOS's (visionos\Vision-AutoSave.ps1) and watchOS's.
 # Start-tvOS.ps1 starts it, hidden, after a cold start with quick boot on, on a disk with no save yet (a save
 # already there is the way back, and only closing the window replaces it). After a start tvOS works through its
 # own start-up (Home after about a minute at 1080p, 1.5 at 4K, on 4 vCPUs on the hand-built disk, then its services'

@@ -1,4 +1,4 @@
-# ASoftware iOS: build the iOS disk from an IPSW, on Windows alone. Our QEMU starts the
+# Nexora iOS: build the iOS disk from an IPSW, on Windows alone. Our QEMU starts the
 # helper VM (installer/helper: a small arm64 Linux), which reads the IPSW in place,
 # unpacks what it must, and writes the iOS root onto a new qcow2 disk. No WSL, no admin.
 #   powershell -ExecutionPolicy Bypass -File installer\Build-iOSDisk.ps1 -Ipsw X.ipsw -Out root.qcow2

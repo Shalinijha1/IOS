@@ -6,9 +6,9 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using ASoftware.Engine;
+using Nexora.Engine;
 
-namespace ASoftware.Views
+namespace Nexora.Views
 {
     public sealed class Relay : ICommand
     {
@@ -212,8 +212,8 @@ namespace ASoftware.Views
                     Line1 = Os == "ios16" ? L.T("About 40 min · 6.4 GB from Apple · 13 GB of disk", "Yaklaşık 40 dk · Apple'dan 6,4 GB · 13 GB disk")
                           : Os == "ios26" ? L.T("About 1.5–2.5 h · 11 GB from Apple · 23 GB of disk; a Vulkan GPU", "Yaklaşık 1,5–2,5 sa · Apple'dan 11 GB · 23 GB disk; Vulkan GPU")
                           // (visionOS, as the watch, needs only the base it shares with iOS 26: made here when none is there;
-                          // the figures are Setup-ASoftware.ps1's own, from its visionOS question and its menu's entry)
-                          // (tvOS likewise: Setup-ASoftware.ps1's tvOS question and menu entry; Apple's OTA is 4.97 GB, the base
+                          // the figures are Setup-Nexora.ps1's own, from its visionOS question and its menu's entry)
+                          // (tvOS likewise: Setup-Nexora.ps1's tvOS question and menu entry; Apple's OTA is 4.97 GB, the base
                           // adds what iOS 26 shares)
                           : Os == "tv" ? (Guests.HasBase(Os) ? L.T("About 1.5 h · 5 GB from Apple · 13 GB of disk", "Yaklaşık 1,5 sa · Apple'dan 5 GB · 13 GB disk")
                                                              : L.T("About 1.5 h · 6 GB from Apple; no\u00a0iOS 26 needed", "Yaklaşık 1,5 sa · Apple'dan 6 GB; iOS 26 gerekmez"))

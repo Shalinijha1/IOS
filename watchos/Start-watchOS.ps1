@@ -1,4 +1,4 @@
-# ASoftware watchOS launcher: watchOS 27.2 (Apple Watch Series 9) in a drawn watch case, from the work
+# Nexora watchOS launcher: watchOS 27.2 (Apple Watch Series 9) in a drawn watch case, from the work
 # folder Install-watchOS.ps1 built it in (the base it shares with iOS 26, with its watchos\ folder).
 #   Start-watchOS.cmd [-Work D:\ios26] [-Snapshot] [-Name RUN] [-NoNet] [-Smp 4|8] [-NoQuickBoot] [-NoAutoSave]
 # The mouse is the touchscreen; the wheel over the watch, or a drag on the drawn crown, turns the
@@ -20,7 +20,7 @@
 # bar's Save state makes them). A state loads only with its own vCPUs and RAM.
 param(
     [string]$Work = '',
-    [string]$Config = (Join-Path $env:LOCALAPPDATA 'ASoftware iOS 26\ios26.config.json'),
+    [string]$Config = (Join-Path $env:LOCALAPPDATA 'Nexora iOS 26\ios26.config.json'),
     [string]$Name = '',
     [string]$Disk = 'watchos\watch.qcow2',
     [string]$Tc = 'watchos\rootw.tc',
@@ -43,7 +43,7 @@ $ErrorActionPreference = 'Stop'
 if (-not $Work) {
     if (Test-Path $Config) { try { $Work = [string](Get-Content $Config -Raw | ConvertFrom-Json).Work } catch { } }
 }
-$installIt = 'install it with Install-ASoftware.cmd (watchOS alone needs only the base it shares with iOS 26, not iOS 26), or watchos\Install-watchOS.cmd -Work <folder>'
+$installIt = 'install it with Install-Nexora.cmd (watchOS alone needs only the base it shares with iOS 26, not iOS 26), or watchos\Install-watchOS.cmd -Work <folder>'
 if (-not $Work -or -not (Test-Path -LiteralPath ([IO.Path]::Combine($Work, 'watchos')))) {
     throw "no watchOS install found$(if ($Work) { " in $Work" }): $installIt (or give -Work)"
 }
@@ -55,7 +55,7 @@ if (-not $Exe) {
     if (-not (Test-Path $Exe)) { $Exe = In-Work 'qemu-watch\qemu-system-aarch64.exe' }
 }
 $dtree = if ($Smp -eq 8) { 'watchos\dtree-w8' } else { 'watchos\dtree-w' }
-$goOn = 'run watchos\Install-watchOS.cmd (or Install-ASoftware.cmd) again: it goes on where it stopped'
+$goOn = 'run watchos\Install-watchOS.cmd (or Install-Nexora.cmd) again: it goes on where it stopped'
 $need = @($Exe, (In-Work 'watchos\bootkc-w'), (In-Work $dtree), (In-Work 'fw\sptm'), (In-Work 'fw\txm'),
           (In-Work 'rd-shell.hfs'), (In-Work $Disk), (In-Work $Tc))
 if ($Disk -ceq 'watchos\watch.qcow2') { $need += @((In-Work 'watchos\rootw-p.qcow2'), (In-Work 'watchos\rootw.qcow2')) }
@@ -174,6 +174,8 @@ function Qemu-Probe([string]$path, [string[]]$argv, [int]$ms = 20000) {
     $out.Result + "`n" + $err.Result
 }
 $probeExe = Join-Path (Split-Path $Exe) 'qemu-system-aarch64.exe'
+# Nexora's logo as the QEMU window's icon and side-bar logo (our QEMU reads asoftware.png beside its exe)
+try { $nx = Join-Path $PSScriptRoot '..\assets\logo-256.png'; if (Test-Path $nx) { Copy-Item $nx (Join-Path (Split-Path $Exe) 'asoftware.png') -Force -ErrorAction Stop } } catch { }
 if ((Test-Path $probeExe) -and ((Qemu-Probe $probeExe @('-M', 'vresearch,help')) -cmatch '\bloadvm-date=')) { $machine += ',loadvm-date=on' }
 # x-tlbi-filter, as Start-iOS26.ps1's (qemu-sptm 4993dd8): a broadcast TLB flush in one address space stops only the
 # vCPUs in it. On by default since 2026-11-10 and not measured on watchOS: experimental, 8 vCPUs may now be faster than
@@ -187,7 +189,7 @@ if (-not $NoTlbiFilter -and (Test-Path $probeExe)) {
     } else { Write-Host 'TLBI filter: this QEMU has no x-tlbi-filter' }
 }
 $qargs = @(
-    '-name', (Q 'ASoftware watchOS 27.2'),
+    '-name', (Q 'Nexora watchOS 27.2'),
     '-M', $machine,
     '-bootkc', (Q (In-Work 'watchos\bootkc-w')), '-sptm', (Q (In-Work 'fw\sptm')), '-txm', (Q (In-Work 'fw\txm')),
     '-dtree', (Q (In-Work $dtree)), '-tc', (Q (In-Work $Tc)), '-ramdisk', (Q (In-Work 'rd-shell.hfs')),

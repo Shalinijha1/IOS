@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
     /// <summary>A running guest: the QEMU process, what it was started with, and whether the launcher started it.</summary>
     public class GuestRun

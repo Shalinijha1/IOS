@@ -1,4 +1,4 @@
-# ASoftware iOS installer: everything to run iOS 16 on this PC, in one folder, with no
+# Nexora iOS installer: everything to run iOS 16 on this PC, in one folder, with no
 # admin rights, WSL or Mac:
 #   1. the app (launcher, tools, kernel, helper VM, ios26\) and our QEMU build
 #   2. Python (python.org's embeddable package) for the launcher's tools
@@ -8,13 +8,13 @@
 #   5. iOS's first start, which sets up its app database once (20-30 min)
 #   6. a desktop shortcut
 # Each step is skipped when its result is there already, so running it again resumes.
-# Setup-ASoftware.ps1 (Install-ASoftware.cmd) runs this for iOS 16, and its step 1 alone
+# Setup-Nexora.ps1 (Install-Nexora.cmd) runs this for iOS 16, and its step 1 alone
 # (-AppOnly) before iOS 26, which shares the work folder and its QEMU.
-#   powershell -ExecutionPolicy Bypass -File installer\Install-ASoftware.ps1 [-Dir D:\ASoftware] [-Ipsw X.ipsw]
+#   powershell -ExecutionPolicy Bypass -File installer\Install-Nexora.ps1 [-Dir D:\Nexora] [-Ipsw X.ipsw]
 #     -List     the steps and which are done      -Check   what this PC has; changes nothing
 #     -DryRun   what each step would do; does nothing
 param(
-    [string]$Dir = "$env:LOCALAPPDATA\ASoftware iOS",
+    [string]$Dir = "$env:LOCALAPPDATA\Nexora iOS",
     [string]$Ipsw = '',
     # our QEMU build with its DLLs (the one iOS 26 runs on too): the release package's qemu\bin,
     # else a folder of one (ios26/scripts/win-build.sh's dist); with neither, the package
@@ -69,7 +69,7 @@ $ready = "$work\root\ios16-base.ready"
 $downloaded = "$work\ipsw\iPhone10,3_16.7.16_20H392_Restore.ipsw"
 $qemuDir = "$work\qemu"
 $qemuZip = "$work\downloads\asoft-qemu-$($QemuRelease.Version).zip"
-$shortcut = "$([Environment]::GetFolderPath('Desktop'))\ASoftware iOS.lnk"
+$shortcut = "$([Environment]::GetFolderPath('Desktop'))\Nexora iOS.lnk"
 $Steps = @(
     @{ N = 1; Id = 'app'; Title = 'App files' }
     @{ N = 2; Id = 'python'; Title = 'Python' }
@@ -89,17 +89,17 @@ function Step-Done([string]$id) {
     }
 }
 
-# "== N/6 title" on the screen, and a line in work\install16.log that Setup-ASoftware.ps1 reads
+# "== N/6 title" on the screen, and a line in work\install16.log that Setup-Nexora.ps1 reads
 # (which step runs, since when)
 function Step([string]$text) {
-    # ASoftware.exe: the previous step is done, this one starts (or it asked for a pause before it)
+    # Nexora.exe: the previous step is done, this one starts (or it asked for a pause before it)
     if ($text -cmatch '^(\d)/6 ') {
         $n = [int]$Matches[1]
         if ($n -gt 1) { Emit 'step', 'ios16', ($n - 1), 6, $Steps[$n - 2].Id, 'done', $Steps[$n - 2].Title }
         if ($n -gt 1 -and -not $DryRun -and (Pause-Requested)) {
             Emit 'paused', 'ios16', $Steps[$n - 1].Id
             Write-Host ''
-            Write-Host "Paused before step $n (ASoftware.exe). Run this again to go on from it." -ForegroundColor Yellow
+            Write-Host "Paused before step $n (Nexora.exe). Run this again to go on from it." -ForegroundColor Yellow
             exit 5
         }
         Emit 'step', 'ios16', $n, 6, $Steps[$n - 1].Id, 'start', $Steps[$n - 1].Title
@@ -110,10 +110,10 @@ function Step([string]$text) {
         Add-Content "$work\install16.log" ('{0:yyyy-MM-dd HH:mm:ss} {1}' -f (Get-Date), $text) -Encoding ASCII
     }
 }
-# Progress for ASoftware.exe, which sets ASOFT_PROGRESS=1: ##asoft|kind|field|..., one line each
+# Progress for Nexora.exe, which sets ASOFT_PROGRESS=1: ##asoft|kind|field|..., one line each
 # (step|ios16|N|6|ID|start/done|TITLE, pct|ios16|ID|0-100|TEXT, paused|ios16|ID, stop|TEXT, end|ios16|CODE)
 function Emit([object[]]$f) { if ($env:ASOFT_PROGRESS -ceq '1') { Write-Host ('##asoft|' + (@($f | ForEach-Object { "$_" -replace '[|\r\n]', ' ' }) -join '|')) } }
-# ASoftware.exe's "pause after this step": the file ASOFT_PAUSE_FILE names is there before a step starts
+# Nexora.exe's "pause after this step": the file ASOFT_PAUSE_FILE names is there before a step starts
 function Pause-Requested { [bool]($env:ASOFT_PAUSE_FILE -and (Test-Path -LiteralPath $env:ASOFT_PAUSE_FILE)) }
 function Show([string]$text) { Write-Host "  > $text" -ForegroundColor DarkGray }
 # Our QEMU in a folder: BUILD.txt's first line (the commits it was built from), or ''
@@ -227,24 +227,24 @@ if ($src.Path -ne $Dir) {
     $hasTv = Test-Path -LiteralPath "$($src.Path)\tvos\Install-tvOS.ps1" -PathType Leaf
     $tvCmd = if ($hasTv) { ' Start-tvOS.cmd,' } else { '' }
     $tvDir = if ($hasTv) { ' tvos,' } else { '' }
-    Show "copy ASoftware.exe, Start-iOS.cmd, Start-watchOS.cmd, Start-visionOS.cmd,$tvCmd Install-ASoftware.cmd, LICENSE, README.md, scripts, tools, assets, ios26, watchos, visionos,$tvDir installer, the helper VM and the newest kernel -> $Dir"
+    Show "copy Nexora.exe, Start-iOS.cmd, Start-watchOS.cmd, Start-visionOS.cmd,$tvCmd Install-Nexora.cmd, LICENSE, README.md, scripts, tools, assets, ios26, watchos, visionos,$tvDir installer, the helper VM and the newest kernel -> $Dir"
     if (-not $DryRun) {
-        # ASoftware.exe: the launcher (install, start, settings), in the release package's root
-        foreach ($item in 'ASoftware.exe', 'Start-iOS.cmd', 'Start-watchOS.cmd', 'Start-visionOS.cmd', 'Start-tvOS.cmd', 'Install-ASoftware.cmd', 'LICENSE', 'README.md') {
+        # Nexora.exe: the launcher (install, start, settings), in the release package's root
+        foreach ($item in 'Nexora.exe', 'Start-iOS.cmd', 'Start-watchOS.cmd', 'Start-visionOS.cmd', 'Start-tvOS.cmd', 'Install-Nexora.cmd', 'LICENSE', 'README.md') {
             if (-not (Test-Path "$src\$item")) { continue }
             try { Copy-Item "$src\$item" $Dir -Force }
             catch {
-                # an ASoftware.exe that runs from there (an older one) stays until it is closed
-                if ($item -cne 'ASoftware.exe') { throw }
-                Write-Host "  $Dir\ASoftware.exe is in use (it runs from there): kept; close it and run this again to update it" -ForegroundColor Yellow
+                # an Nexora.exe that runs from there (an older one) stays until it is closed
+                if ($item -cne 'Nexora.exe') { throw }
+                Write-Host "  $Dir\Nexora.exe is in use (it runs from there): kept; close it and run this again to update it" -ForegroundColor Yellow
             }
         }
-        # ios26, watchos, visionos, tvos: their installers and launchers, run from here (Setup-ASoftware.ps1)
+        # ios26, watchos, visionos, tvos: their installers and launchers, run from here (Setup-Nexora.ps1)
         foreach ($folder in 'scripts', 'tools', 'assets', 'ios26', 'watchos', 'visionos', 'tvos') {
             if (Test-Path "$src\$folder") { robocopy "$src\$folder" "$Dir\$folder" /MIR /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null }
         }
         New-Item -ItemType Directory -Force "$Dir\installer\helper\out", "$Dir\xnu" | Out-Null
-        # (asoft-setup.json too: the visionOS installer and Setup-ASoftware.ps1 run from here read the release
+        # (asoft-setup.json too: the visionOS installer and Setup-Nexora.ps1 run from here read the release
         # packages it names, such as visionOS's QEMU)
         Copy-Item "$src\installer\*.ps1", "$src\installer\asoft-setup.json" "$Dir\installer\" -Force
         Copy-Item "$src\installer\helper\out\Image.gz", "$src\installer\helper\out\initrd.gz" "$Dir\installer\helper\out\" -Force
@@ -428,13 +428,13 @@ if (-not $NoShortcut) {
         $link.TargetPath = "$Dir\Start-iOS.cmd"
         $link.WorkingDirectory = $Dir
         $link.IconLocation = "$Dir\assets\logo.ico,0"
-        $link.Description = 'ASoftware iOS: iOS 16 in a window'
+        $link.Description = 'Nexora iOS: iOS 16 in a window'
         $link.Save()
-        Write-Host 'Desktop shortcut: ASoftware iOS'
+        Write-Host 'Desktop shortcut: Nexora iOS'
     }
 }
 Write-Host ''
 Emit 'step', 'ios16', 6, 6, 'shortcut', 'done', $Steps[5].Title
 Emit 'end', 'ios16', 0
 if ($DryRun) { Write-Host 'Dry run: nothing was done.' -ForegroundColor Cyan; exit 0 }
-Write-Host 'ASoftware iOS is installed. Start it from the desktop shortcut or Start-iOS.cmd.' -ForegroundColor Green
+Write-Host 'Nexora iOS is installed. Start it from the desktop shortcut or Start-iOS.cmd.' -ForegroundColor Green

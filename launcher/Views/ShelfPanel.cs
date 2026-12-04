@@ -2,7 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 
-namespace ASoftware.Views
+namespace Nexora.Views
 {
     /// <summary>The shelf's panel: a WrapPanel of equal-width cards whose last, shorter row stands in the middle (five systems
     /// as three over two, not three over two on the left).</summary>

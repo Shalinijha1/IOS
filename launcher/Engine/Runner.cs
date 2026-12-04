@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
     /// <summary>One of the scripts (installers, start scripts) as a child process with no window: its output lines,
     /// its machine-readable progress lines (##asoft|...), its exit. The launcher stops only the processes it started.</summary>

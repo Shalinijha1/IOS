@@ -28,7 +28,7 @@ libdir=\${prefix}/lib
 includedir=\${prefix}/include
 
 Name: reims-vgpu
-Description: reims-vgpu C API (rvg_*), Vulkan platform, x86_64-pc-windows-gnu (ASoftware port)
+Description: reims-vgpu C API (rvg_*), Vulkan platform, x86_64-pc-windows-gnu (Nexora port)
 Version: 0.1.0
 Libs: -L\${libdir} -lreims_vgpu
 Libs.private: $LIBS

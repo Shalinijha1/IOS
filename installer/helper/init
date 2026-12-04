@@ -1,5 +1,5 @@
 #!/bin/sh
-# ASoftware helper VM: a small Linux that QEMU starts to do what Windows cannot, like
+# Nexora helper VM: a small Linux that QEMU starts to do what Windows cannot, like
 # building the iOS disk from an IPSW. The job comes on the kernel command line
 # (asoft.job=NAME, runs /asoft/job-NAME.sh); disks are found by their virtio serial
 # (-device virtio-blk-device,serial=ipsw). Everything is logged to the serial console:

@@ -7,12 +7,12 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
-    /// <summary>The newest release of alpersamur3/asoft-ios on GitHub (read only: the public API, no sign-in).</summary>
+    /// <summary>The newest release of Shalinijha1/IOS on GitHub (read only: the public API, no sign-in).</summary>
     public static class Updates
     {
-        public const string Repo = "alpersamur3/asoft-ios";
+        public const string Repo = "Shalinijha1/IOS";
 
         public static string AppVersion
         {
@@ -37,7 +37,7 @@ namespace ASoftware.Engine
         {
             using (var h = new HttpClient { Timeout = TimeSpan.FromSeconds(15) })
             {
-                h.DefaultRequestHeaders.UserAgent.ParseAdd("ASoftware-launcher/" + AppVersion);
+                h.DefaultRequestHeaders.UserAgent.ParseAdd("Nexora-launcher/" + AppVersion);
                 h.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
                 var text = await h.GetStringAsync("https://api.github.com/repos/" + repo + "/releases/latest");
                 return Json.Parse(text) as Dictionary<string, object>;
@@ -57,7 +57,7 @@ namespace ASoftware.Engine
             else
                 using (var h = new HttpClient { Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = 1 << 20 })
                 {
-                    h.DefaultRequestHeaders.UserAgent.ParseAdd("ASoftware-launcher/" + AppVersion);
+                    h.DefaultRequestHeaders.UserAgent.ParseAdd("Nexora-launcher/" + AppVersion);
                     h.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
                     text = await h.GetStringAsync("https://api.github.com/repos/" + Repo + "/releases?per_page=10");
                 }

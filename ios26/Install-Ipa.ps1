@@ -92,7 +92,7 @@ if (-not $qemuImg) { Fail 'no qemu-img.exe (looked next to the launcher and in P
 # where the offline edit runs: -Linux as given; else the config's LinuxMode, or the other one when
 # that one cannot run here and the other can (a config from another PC or install); else WSL if it
 # has the distro, else the helper VM
-$cfgFile = Join-Path $env:LOCALAPPDATA 'ASoftware iOS 26\ios26.config.json'
+$cfgFile = Join-Path $env:LOCALAPPDATA 'Nexora iOS 26\ios26.config.json'
 $cfg = if (Test-Path $cfgFile) { Get-Content $cfgFile -Raw | ConvertFrom-Json } else { $null }
 $distroFrom = if ($WslDistro) { '-WslDistro' } elseif ($cfg -and $cfg.Distro) { "Distro in $cfgFile" } else { 'the default' }
 if (-not $WslDistro) { $WslDistro = if ($cfg -and $cfg.Distro) { [string]$cfg.Distro } else { 'ios-emu' } }

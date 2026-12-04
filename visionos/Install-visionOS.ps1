@@ -1,4 +1,4 @@
-# ASoftware visionOS installer: visionOS 27.2 (24N120) as an Apple Vision Pro (RealityDevice14,1) on -M vresearch,
+# Nexora visionOS installer: visionOS 27.2 (24N120) as an Apple Vision Pro (RealityDevice14,1) on -M vresearch,
 # built on this PC's iOS 26 install or only its base (Install-iOS26.ps1's work folder; its -Base is enough). From
 # it: cloudOS 26.4b's research kernel (which kc-vision.py patches into visionOS's), SPTM, TXM, the device trees
 # (dtree-smp4/8 and fw\dtree.orig, which dt-vision.py gives the Vision Pro's identity), the shell ramdisk,
@@ -28,7 +28,7 @@
 # start afresh.
 param(
     [string]$Work = '',
-    [string]$Config = (Join-Path $env:LOCALAPPDATA 'ASoftware iOS 26\ios26.config.json'),
+    [string]$Config = (Join-Path $env:LOCALAPPDATA 'Nexora iOS 26\ios26.config.json'),
     [string]$QemuDir = '',
     [string]$AudioPlugin = '',
     [string]$CdnEdge = '',
@@ -84,7 +84,7 @@ $Space = @{ qemu = 0.6; rooms = 8.0; rootfs = 18.0; patches = 1.5; firstboot = 1
 
 # --- Output, running tools (as Install-watchOS.ps1) --------------------------------------------------
 function Step([string]$text) { Write-Host ''; Write-Host "== $text" -ForegroundColor Cyan }
-# Progress for ASoftware.exe, which sets ASOFT_PROGRESS=1: ##asoft|kind|field|..., one line each
+# Progress for Nexora.exe, which sets ASOFT_PROGRESS=1: ##asoft|kind|field|..., one line each
 # (step|vision|N|OF|ID|start|TITLE, step|...|done/skip/fail, pct|vision|ID|0-100|TEXT, paused|vision|ID, end|vision|CODE)
 function Emit([object[]]$f) { if ($env:ASOFT_PROGRESS -ceq '1') { Write-Host ('##asoft|' + (@($f | ForEach-Object { "$_" -replace '[|\r\n]', ' ' }) -join '|')) } }
 function Pause-Requested { [bool]($env:ASOFT_PAUSE_FILE -and (Test-Path -LiteralPath $env:ASOFT_PAUSE_FILE)) }
@@ -323,7 +323,7 @@ function Do-Check {
               'tools\qemu-sptm\scripts\darwin\vresearch_dt_fixup.py')
     $missing = @($need | Where-Object { -not (Test-Path (In-Work $_)) })
     if ($missing) {
-        Stop-Here ("this has no iOS 26 base ($Work lacks $($missing -join ', ')): make it with Install-ASoftware.cmd -Version visionos " +
+        Stop-Here ("this has no iOS 26 base ($Work lacks $($missing -join ', ')): make it with Install-Nexora.cmd -Version visionos " +
                    '(or install iOS 26), or give its folder with -Work')
     }
     $mode = Ios-Mark 'linux'
@@ -855,14 +855,14 @@ function Do-Shortcut {
     Say "start it with $cmd (-Sound for the sound disk$(if (-not (Test-Path (In-Vision 'vision.qcow2'))) { ', which this install does not have' }))"
     if ($NoShortcut -or $DryRun) { return }
     try {
-        $dir = Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs\ASoftware'
+        $dir = Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs\Nexora'
         New-Item -ItemType Directory -Force $dir | Out-Null
-        $s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $dir 'ASoftware visionOS.lnk'))
+        $s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $dir 'Nexora visionOS.lnk'))
         $s.TargetPath = $cmd
         $s.Arguments = "-Work `"$Work`""
         $s.WorkingDirectory = $repo
         $s.Save()
-        Say "Start menu: ASoftware\ASoftware visionOS"
+        Say "Start menu: Nexora\Nexora visionOS"
     } catch {
         Say "no Start menu shortcut ($($_.Exception.Message)): start it with $cmd" Yellow
     }
@@ -927,7 +927,7 @@ if ($List) {
 }
 
 # --- Run -----------------------------------------------------------------------------------------
-Write-Host "ASoftware visionOS installer$(if ($DryRun) { ' (dry run: nothing is run)' })" -ForegroundColor Cyan
+Write-Host "Nexora visionOS installer$(if ($DryRun) { ' (dry run: nothing is run)' })" -ForegroundColor Cyan
 Write-Host "  Work $Work (WSL: $(To-Wsl $Work)), WSL distro $Distro, Linux scratch $LinuxDir"
 $fromIdx = if ($From) { [array]::IndexOf($ids, $From) } else { -1 }
 $chainRedone = $false
@@ -951,7 +951,7 @@ for ($i = 0; $i -lt $Steps.Count; $i++) {
     if (-not $DryRun -and (Pause-Requested)) {
         Emit 'paused', 'vision', $s.Id
         Write-Host ''
-        Write-Host "Paused before step $($s.Id) (ASoftware.exe). Run this again to go on from it." -ForegroundColor Yellow
+        Write-Host "Paused before step $($s.Id) (Nexora.exe). Run this again to go on from it." -ForegroundColor Yellow
         exit 5
     }
     Step $label
@@ -977,7 +977,7 @@ for ($i = 0; $i -lt $Steps.Count; $i++) {
         Write-Host ''
         Write-Host "Step $($s.Id) failed: $($_.Exception.Message)" -ForegroundColor Red
         if ($script:Log) { Write-Host "  log: $script:Log" }
-        Write-Host ("  Fix the cause and run Install-ASoftware.cmd (or visionos\Install-visionOS.cmd) again: it goes on " +
+        Write-Host ("  Fix the cause and run Install-Nexora.cmd (or visionos\Install-visionOS.cmd) again: it goes on " +
                     "from this step (Install-visionOS.cmd -Only $($s.Id) redoes just this one).") -ForegroundColor Yellow
         Emit 'step', 'vision', ($i + 1), $Steps.Count, $s.Id, 'fail', $_.Exception.Message
         Emit 'end', 'vision', 1

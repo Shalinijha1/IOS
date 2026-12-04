@@ -1,5 +1,5 @@
 <#
-  Send-ToPhone.ps1: the iOS 16 this PC has installed (ASoftware iOS for Windows) as one file the
+  Send-ToPhone.ps1: the iOS 16 this PC has installed (Nexora iOS for Windows) as one file the
   Android app imports, sent to the phone over adb when one is attached.
 
   The app: ASoftware iOS for Android (com.asoft.ios). Its Set up screen takes the file.
@@ -40,7 +40,7 @@ $CmdLine = 'debug=0xc serial=3 cpus=4 keepsyms=1 -enable_kprintf_spam -noprogres
     'sweetfb_keepon=1'
 
 function Say($s) { Write-Host $s }
-# ASoftware.exe follows these (ASOFT_PROGRESS=1); on a console they are not printed
+# Nexora.exe follows these (ASOFT_PROGRESS=1); on a console they are not printed
 function Emit([object[]]$f) { if ($env:ASOFT_PROGRESS -ceq '1') { Write-Host ('##asoft|' + (@($f | ForEach-Object { "$_" -replace '[|\r\n]', ' ' }) -join '|')) } }
 $script:StepsOf = if ($NoSend) { 3 } else { 4 }
 $script:StepNo = 0
@@ -64,7 +64,7 @@ function Run([string]$exe, [string[]]$a) {
 
 # -- iOS 26 / watchOS: the install's work folder (ios26\Install-iOS26.ps1's), packed as the phone's setup leaves them
 function Make-Bundle26 {
-    $config = Join-Path $env:LOCALAPPDATA 'ASoftware iOS 26\ios26.config.json'
+    $config = Join-Path $env:LOCALAPPDATA 'Nexora iOS 26\ios26.config.json'
     $w = $Work
     if (-not $w -and (Test-Path $config)) { $w = [string](Get-Content $config -Raw | ConvertFrom-Json).Work }
     if (-not $w -or -not (Test-Path $w)) { throw "No iOS 26 install found ($config has no work folder): install iOS 26 on this PC first, or give -Work" }
@@ -123,12 +123,12 @@ if ($OS -ne '16') {
     # -- where the PC install is: the folder this script is in (an install or a checkout), else the installer's record
     if (-not $Dir -and (Test-Path (Join-Path $PSScriptRoot '..\tools\mkpayload.py'))) { $Dir = (Resolve-Path "$PSScriptRoot\..").Path }
     if (-not $Dir) {
-        $setup = Join-Path $env:LOCALAPPDATA 'ASoftware\setup.json'
+        $setup = Join-Path $env:LOCALAPPDATA 'Nexora\setup.json'
         if (Test-Path $setup) { $Dir = (Get-Content $setup -Raw | ConvertFrom-Json).Dir }
-        if (-not $Dir -or -not (Test-Path $Dir)) { $Dir = Join-Path $env:LOCALAPPDATA 'ASoftware iOS' }
+        if (-not $Dir -or -not (Test-Path $Dir)) { $Dir = Join-Path $env:LOCALAPPDATA 'Nexora iOS' }
     }
     if (-not (Test-Path "$Dir\tools\mkpayload.py")) {
-        throw "No ASoftware iOS install in ${Dir}: install iOS 16 on this PC first, or give -Dir"
+        throw "No Nexora iOS install in ${Dir}: install iOS 16 on this PC first, or give -Dir"
     }
     if (-not $Work) { $Work = if ($env:ASOFT_WORK) { $env:ASOFT_WORK } else { "$Dir\work" } }
 

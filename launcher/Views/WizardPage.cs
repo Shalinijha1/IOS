@@ -9,12 +9,12 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using ASoftware.Engine;
+using Nexora.Engine;
 
-namespace ASoftware.Views
+namespace Nexora.Views
 {
     /// <summary>The install: what (iOS 16, iOS 26, watchOS, visionOS, tvOS), how and where, a check of this PC (GPU, Setup's
-    /// own estimates), then the run with its steps, pause and log. Setup-ASoftware.ps1 does the work.</summary>
+    /// own estimates), then the run with its steps, pause and log. Setup-Nexora.ps1 does the work.</summary>
     public class WizardPage : UserControl, IRetext
     {
         readonly MainWindow main;
@@ -129,7 +129,7 @@ namespace ASoftware.Views
         static string DefaultDir()
         {
             var best = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady).OrderByDescending(d => d.AvailableFreeSpace).FirstOrDefault();
-            return Path.Combine(best?.Name ?? "C:\\", "ASoftware");
+            return Path.Combine(best?.Name ?? "C:\\", "Nexora");
         }
 
         void DetectWsl()
@@ -250,7 +250,7 @@ namespace ASoftware.Views
                     choice.Watch = v;
                     if (v && Guests.Installed("ios26")) FromIos26Install();
                 });
-            // (the figures are Setup-ASoftware.ps1's own: its visionOS question with a base, its menu's entry without)
+            // (the figures are Setup-Nexora.ps1's own: its visionOS question with a base, its menu's entry without)
             cv = OsChoice("vision", choice.Vision, L.T("Apple Vision Pro: its rooms and windows drawn by your PC's GPU in a 1920x1080 view. A research preview on an emulated CPU, so it is slow. Needs only the base it shares with iOS 26.",
                                                        "Apple Vision Pro: odaları ve pencereleri PC'nizin GPU'suyla 1920x1080 bir görünümde çizilir. Öykünülen bir işlemcide araştırma önizlemesi, bu yüzden yavaş. iOS 26'nın yalnız ortak tabanını ister."),
                 Guests.HasBase("vision") ? L.T("about 2 h · 17.7 GB download · WSL", "yaklaşık 2 sa · 17,7 GB indirme · WSL")
@@ -259,7 +259,7 @@ namespace ASoftware.Views
                     choice.Vision = v;
                     if (v && Guests.Installed("ios26")) FromIos26Install();
                 });
-            // (Setup-ASoftware.ps1's own figures: its tvOS question with a base, its menu's entry without; Apple's OTA is 4.97 GB)
+            // (Setup-Nexora.ps1's own figures: its tvOS question with a base, its menu's entry without; Apple's OTA is 4.97 GB)
             ct = !Guests.HasTv ? null : OsChoice("tv", choice.Tv, L.T("Apple TV 4K on a drawn TV with its Siri Remote: Home and Settings, drawn by your PC's GPU at 1080p or 4K; the keyboard is the remote. A research preview, not a usable Apple TV: About shows Activation failed, Search and the Apple TV app say they are not available, keys answer slowly, and saves are untested. Needs only the base it shares with iOS 26.",
                                                "Çizilmiş bir TV'de Siri Remote'lu Apple TV 4K: Home ve Ayarlar PC'nizin GPU'suyla 1080p ya da 4K çizilir; klavye kumandadır. Araştırma önizlemesi, kullanılabilir bir Apple TV değil: Hakkında'da Activation failed yazar, Search ve Apple TV uygulaması kullanılamıyor der, tuşlar geç yanıt verir, kayıtlar sınanmadı. iOS 26'nın yalnız ortak tabanını ister."),
                 Guests.HasBase("tv") ? L.T("about 1.5 h · 5 GB download · WSL", "yaklaşık 1,5 sa · 5 GB indirme · WSL")
@@ -664,7 +664,7 @@ namespace ASoftware.Views
             {
                 case "done": runHead.Text = L.T("Installed", "Kuruldu"); runSub.Text = L.T($"In {L.Duration(el.TotalSeconds)}. Start it from its card.", $"{L.Duration(el.TotalSeconds)} sürdü. Kartından başlatın."); break;
                 case "paused": runHead.Text = L.T("Paused", "Duraklatıldı"); runSub.Text = L.T("Resume goes on from the next step.", "Sürdür bir sonraki adımdan devam eder."); break;
-                case "restart": runHead.Text = L.T("Restart Windows", "Windows'u yeniden başlatın"); runSub.Text = L.T("WSL is installed; after the restart open ASoftware: the install goes on.", "WSL kuruldu; yeniden başlattıktan sonra ASoftware'i açın: kurulum sürer."); break;
+                case "restart": runHead.Text = L.T("Restart Windows", "Windows'u yeniden başlatın"); runSub.Text = L.T("WSL is installed; after the restart open Nexora: the install goes on.", "WSL kuruldu; yeniden başlattıktan sonra Nexora'yı açın: kurulum sürer."); break;
                 case "failed": runHead.Text = L.T("The install stopped", "Kurulum durdu"); runSub.Text = j.Message + "  " + L.T("Fix the cause and resume: it goes on from this step.", "Nedenini giderip sürdürün: bu adımdan devam eder."); break;
                 default:
                     runHead.Text = L.T("Installing ", "Kuruluyor: ") + string.Join(" + ", new[] { j.Choice.Ios16 ? "iOS 16" : null, j.Choice.Ios26 ? "iOS 26" : null, j.Choice.Watch ? "watchOS" : null, j.Choice.Vision ? "visionOS" : null, j.Choice.Tv ? "tvOS" : null }.Where(x => x != null));

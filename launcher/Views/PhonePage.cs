@@ -7,9 +7,9 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using ASoftware.Engine;
+using Nexora.Engine;
 
-namespace ASoftware.Views
+namespace Nexora.Views
 {
     /// <summary>Install on a phone: find it over adb, put the app on it, send it what this PC has installed.</summary>
     public class PhonePage : UserControl, IRetext
@@ -113,8 +113,8 @@ namespace ASoftware.Views
             back.Margin = new Thickness(-8, 0, 0, 10);
             p.Children.Add(back);
             p.Children.Add(new TextBlock { Text = L.T("Install on a phone", "Telefona kur"), Style = Ui.S("H1") });
-            p.Children.Add(Ui.Text(L.T("Puts the ASoftware iOS app on your Android phone and sends it the system this PC has installed.",
-                "ASoftware iOS uygulamasını Android telefonunuza kurar ve bu PC'de kurulu sistemi ona gönderir."), "Sub", 4));
+            p.Children.Add(Ui.Text(L.T("Puts the ASoftware iOS app (Android) on your Android phone and sends it the system this PC has installed.",
+                "ASoftware iOS (Android) uygulamasını Android telefonunuza kurar ve bu PC'de kurulu sistemi ona gönderir."), "Sub", 4));
             p.Children.Add(new Border { Height = 18 });
 
             if (job != null) p.Children.Add(JobPanel(job));
@@ -135,8 +135,8 @@ namespace ASoftware.Views
             if (adb == "")
             {
                 var note = toolsError != "" ? toolsError
-                    : L.T("adb from Google's platform-tools, about 7 MB, into ASoftware's own folder. Google's terms for it apply.",
-                          "Google'ın platform-tools paketindeki adb, yaklaşık 7 MB, ASoftware'in kendi klasörüne. Google'ın kullanım koşulları geçerlidir.");
+                    : L.T("adb from Google's platform-tools, about 7 MB, into Nexora's own folder. Google's terms for it apply.",
+                          "Google'ın platform-tools paketindeki adb, yaklaşık 7 MB, Nexora'nın kendi klasörüne. Google'ın kullanım koşulları geçerlidir.");
                 var stack = new StackPanel { Orientation = Orientation.Horizontal };
                 var get = Ui.Btn(gettingTools ? L.T("Downloading…", "İndiriliyor…") : L.T("Download", "İndir"), GetTools, "BtnPrimary", "");
                 get.IsEnabled = !gettingTools;
@@ -207,7 +207,7 @@ namespace ASoftware.Views
                 AutomationProperties.SetAutomationId(b, "phone-install-app");
                 right = b;
             }
-            var row = Ui.Row("ASoftware iOS", desc, right);
+            var row = Ui.Row("ASoftware iOS (Android)", desc, right);
             if (apkFraction >= 0)
             {
                 apkBar = new ProgressBar { Style = Ui.S("Bar"), Maximum = 1, Value = apkFraction, Margin = new Thickness(0, 10, 0, 0) };

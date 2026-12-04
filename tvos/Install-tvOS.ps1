@@ -1,4 +1,4 @@
-# ASoftware tvOS installer: tvOS 27.2 (24K122) as an Apple TV 4K (3rd generation, AppleTV14,1, J255) on
+# Nexora tvOS installer: tvOS 27.2 (24K122) as an Apple TV 4K (3rd generation, AppleTV14,1, J255) on
 # -M vresearch, built on this PC's iOS 26 install or only its base (Install-iOS26.ps1's work folder; its -Base is
 # enough). From it: cloudOS 26.4b's research kernel (which visionOS's kc-vision.py patches; the same bytes as
 # visionos\bootkc-v, which is taken when visionOS is installed), SPTM, TXM, the device trees (dtree-smp4/8 and
@@ -32,7 +32,7 @@
 # tvos\tv.qcow2.old (an earlier .old stays: .old2, .old3, ...): the new one starts afresh.
 param(
     [string]$Work = '',
-    [string]$Config = (Join-Path $env:LOCALAPPDATA 'ASoftware iOS 26\ios26.config.json'),
+    [string]$Config = (Join-Path $env:LOCALAPPDATA 'Nexora iOS 26\ios26.config.json'),
     [string]$QemuDir = '',
     [string]$OtaFile = '',
     [string]$CdnEdge = '',
@@ -93,7 +93,7 @@ $Space = @{ qemu = 0.6; download = 5.0; decrypt = 5.1; unpack = 14.0; rootfs = 1
 
 # --- Output, running tools (as Install-visionOS.ps1) -------------------------------------------------
 function Step([string]$text) { Write-Host ''; Write-Host "== $text" -ForegroundColor Cyan }
-# Progress for ASoftware.exe, which sets ASOFT_PROGRESS=1: ##asoft|kind|field|..., one line each
+# Progress for Nexora.exe, which sets ASOFT_PROGRESS=1: ##asoft|kind|field|..., one line each
 # (step|tv|N|OF|ID|start|TITLE, step|...|done/skip/fail, pct|tv|ID|0-100|TEXT, paused|tv|ID, end|tv|CODE)
 function Emit([object[]]$f) { if ($env:ASOFT_PROGRESS -ceq '1') { Write-Host ('##asoft|' + (@($f | ForEach-Object { "$_" -replace '[|\r\n]', ' ' }) -join '|')) } }
 function Pause-Requested { [bool]($env:ASOFT_PAUSE_FILE -and (Test-Path -LiteralPath $env:ASOFT_PAUSE_FILE)) }
@@ -341,7 +341,7 @@ function Do-Check {
               'tools\qemu-sptm\scripts\darwin\vresearch_dt_fixup.py')
     $missing = @($need | Where-Object { -not (Test-Path (In-Work $_)) })
     if ($missing) {
-        Stop-Here ("this has no iOS 26 base ($Work lacks $($missing -join ', ')): make it with Install-ASoftware.cmd -Version tvos " +
+        Stop-Here ("this has no iOS 26 base ($Work lacks $($missing -join ', ')): make it with Install-Nexora.cmd -Version tvos " +
                    '(or install iOS 26), or give its folder with -Work')
     }
     $mode = Ios-Mark 'linux'
@@ -839,14 +839,14 @@ function Do-Shortcut {
     Say "start it with $cmd"
     if ($NoShortcut -or $DryRun) { return }
     try {
-        $dir = Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs\ASoftware'
+        $dir = Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs\Nexora'
         New-Item -ItemType Directory -Force $dir | Out-Null
-        $s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $dir 'ASoftware tvOS.lnk'))
+        $s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $dir 'Nexora tvOS.lnk'))
         $s.TargetPath = $cmd
         $s.Arguments = "-Work `"$Work`""
         $s.WorkingDirectory = $repo
         $s.Save()
-        Say "Start menu: ASoftware\ASoftware tvOS"
+        Say "Start menu: Nexora\Nexora tvOS"
     } catch {
         Say "no Start menu shortcut ($($_.Exception.Message)): start it with $cmd" Yellow
     }
@@ -939,7 +939,7 @@ if ($List -or $Estimate) {
 }
 
 # --- Run -----------------------------------------------------------------------------------------
-Write-Host "ASoftware tvOS installer$(if ($DryRun) { ' (dry run: nothing is run)' })" -ForegroundColor Cyan
+Write-Host "Nexora tvOS installer$(if ($DryRun) { ' (dry run: nothing is run)' })" -ForegroundColor Cyan
 # said on the first screen and again at the end: what tvOS here is (TVOS.md, measured 2026-11-12)
 function Preview-Notice {
     Write-Host '  tvOS is a RESEARCH PREVIEW, not a usable Apple TV. It reaches Home and Settings. What does not work:' -ForegroundColor Yellow
@@ -968,7 +968,7 @@ for ($i = 0; $i -lt $Steps.Count; $i++) {
     if (-not $DryRun -and (Pause-Requested)) {
         Emit 'paused', 'tv', $s.Id
         Write-Host ''
-        Write-Host "Paused before step $($s.Id) (ASoftware.exe). Run this again to go on from it." -ForegroundColor Yellow
+        Write-Host "Paused before step $($s.Id) (Nexora.exe). Run this again to go on from it." -ForegroundColor Yellow
         exit 5
     }
     Step $label
@@ -993,7 +993,7 @@ for ($i = 0; $i -lt $Steps.Count; $i++) {
         Write-Host ''
         Write-Host "Step $($s.Id) failed: $($_.Exception.Message)" -ForegroundColor Red
         if ($script:Log) { Write-Host "  log: $script:Log" }
-        Write-Host ("  Fix the cause and run Install-ASoftware.cmd (or tvos\Install-tvOS.cmd) again: it goes on " +
+        Write-Host ("  Fix the cause and run Install-Nexora.cmd (or tvos\Install-tvOS.cmd) again: it goes on " +
                     "from this step (Install-tvOS.cmd -Only $($s.Id) redoes just this one).") -ForegroundColor Yellow
         Emit 'step', 'tv', ($i + 1), $Steps.Count, $s.Id, 'fail', $_.Exception.Message
         Emit 'end', 'tv', 1

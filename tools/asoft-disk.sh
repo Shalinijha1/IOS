@@ -7,7 +7,7 @@
 #   asoft-disk.sh name      DISK.qcow2 "NAME"         the device name (Settings > General > About > Name)
 #   asoft-disk.sh nodim     DISK.qcow2                no lock screen dimming or auto-lock (always on power)
 #
-# DISK may also be the directory where an iOS root is mounted read-write (the ASoftware
+# DISK may also be the directory where an iOS root is mounted read-write (the Nexora
 # helper VM, which has it mounted already).
 #
 # At the next boot asoftinstalld installs every inbox .ipa through installd and
@@ -22,14 +22,14 @@
 # gets them replayed first with fsck.hfsplus. Use an overlay, not the base image,
 # and never one that another overlay sits on.
 #
-# Copyright (c) 2026 ASoftware. MIT License, see LICENSE.
+# Copyright (c) 2026 Nexora. MIT License, see LICENSE.
 set -euo pipefail
 cmd=${1:-}; disk=${2:-}
 [ -n "$cmd" ] && { [ -f "$disk" ] || [ -d "$disk" ]; } || { sed -n '2,12p' "$0"; exit 2; }
 shift 2
 MNT=/mnt/asoft-disk
 DEV=/dev/nbd2
-ROOT=/private/var/mobile/Media/ASoftware
+ROOT=/private/var/mobile/Media/Nexora
 OLD_ROOT=/private/var/mobile/Media/Sweet
 JOB=com.asoftware.installd
 OLD_JOB=com.sweet.installd

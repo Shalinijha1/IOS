@@ -1,14 +1,16 @@
 <p align="center">
-  <img src="assets/banner.png" alt="ASoftware iOS for Windows: visionOS, iOS 26 and watchOS in their windows on Windows 11" width="100%">
+  <img src="assets/banner.svg" alt="Nexora: Beyond the Ordinary. iOS, watchOS, visionOS and tvOS in a window on your Windows PC" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/alpersamur3/asoft-ios/releases/latest"><b>Download</b></a>
+  <a href="https://github.com/Shalinijha1/IOS/releases/latest"><b>Download</b></a>
   &nbsp;·&nbsp; <a href="#will-it-run-on-my-pc">Will it run on my PC?</a>
   &nbsp;·&nbsp; <a href="#if-something-goes-wrong">If something goes wrong</a>
   &nbsp;·&nbsp; <a href="https://github.com/alpersamur3/asoft-ios-android">Android version</a>
   &nbsp;·&nbsp; <a href="#turkce">Türkçe</a>
 </p>
+
+**Nexora — Beyond the Ordinary.**
 
 Real iOS in a window on your Windows PC. iOS 16 is drawn by the CPU and runs on most PCs; iOS 26,
 watchOS, visionOS and tvOS are drawn by your PC's GPU through Vulkan. The installer downloads iOS from
@@ -37,15 +39,15 @@ PCs hit problems we have not solved yet (listed below). Not affiliated with Appl
 1. In PowerShell:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -c "irm https://github.com/alpersamur3/asoft-ios/releases/latest/download/Get-ASoftware.ps1 | iex"
+   powershell -ExecutionPolicy Bypass -c "irm https://github.com/Shalinijha1/IOS/releases/latest/download/Get-Nexora.ps1 | iex"
    ```
 
    It downloads the newest release, checks it against `SHA256SUMS.txt` and starts the installer. Or
-   download `ASoftware-iOS-<version>-win64.zip` from [Releases](https://github.com/alpersamur3/asoft-ios/releases/latest),
-   unpack it and run `Install-ASoftware.cmd`.
+   download `Nexora-iOS-<version>-win64.zip` from [Releases](https://github.com/Shalinijha1/IOS/releases/latest),
+   unpack it and run `Install-Nexora.cmd`.
 2. Pick the system. For iOS 26 it also asks *Fast install (WSL)* or *Install without WSL*.
 3. Leave the PC on. Stopped, or restarted for WSL? Run it again: it goes on where it stopped.
-4. When it is done, open **ASoftware** from the Desktop or the Start menu and press **Start** on the system.
+4. When it is done, open **Nexora** from the Desktop or the Start menu and press **Start** on the system.
 
 On our PC (i7-13700HX) iOS 16 takes about an hour, watchOS about an hour, iOS 26 two to three hours.
 
@@ -54,7 +56,7 @@ On our PC (i7-13700HX) iOS 16 takes about an hour, watchOS about an hour, iOS 26
 - The mouse is the touchscreen, the wheel scrolls, the PC keyboard is a hardware keyboard and Ctrl+V
   types the PC's clipboard. The side bar has Home (F1), Lock (F2), the volume (F3/F4), Screenshot
   (Ctrl+S) and Full screen (F11).
-- Closing the window saves iOS as it is: the next start goes on in seconds. ASoftware's **Save and
+- Closing the window saves iOS as it is: the next start goes on in seconds. Nexora's **Save and
   close** does the same, and **Go back** returns to the last save.
 - Apps: decrypted `.ipa` files through *Install .ipa…* in the side bar. iOS 26 takes them at its next
   start, which then sits on the Apple logo for about 11 minutes (longer on slower PCs): do not close it.
@@ -63,7 +65,7 @@ On our PC (i7-13700HX) iOS 16 takes about an hour, watchOS about an hour, iOS 26
 ## If something goes wrong
 
 1. Read the installer's message: it says why it stopped, and for most stops what to do.
-2. Send us the logs: ASoftware's **Report a problem** opens a GitHub issue with your PC's details filled
+2. Send us the logs: Nexora's **Report a problem** opens a GitHub issue with your PC's details filled
    in, and **Pack logs (.zip)** puts the logs in a zip on your Desktop (look through it before you attach it).
 3. Check the known problems first:
    - Windows or Chrome calls the zip a virus ([#5](https://github.com/alpersamur3/asoft-ios/issues/5), [#7](https://github.com/alpersamur3/asoft-ios/issues/7)):
@@ -78,8 +80,8 @@ On our PC (i7-13700HX) iOS 16 takes about an hour, watchOS about an hour, iOS 26
    - Intel UHD 630 loses the GPU during the install ([#12](https://github.com/alpersamur3/asoft-ios/issues/12)): still open.
    - AMD ([#1](https://github.com/alpersamur3/asoft-ios/issues/1)): fixed in 0.3.0 but not tried on a real AMD card since: a report is welcome.
    - There is no delete button yet ([#14](https://github.com/alpersamur3/asoft-ios/issues/14)). To remove
-     everything, delete the install folder (`X:\ASoftware`), `ASoftware.lnk` on the Desktop and in the Start
-     menu, `%LOCALAPPDATA%\ASoftware` and, if WSL was used, run `wsl --unregister ios-emu`.
+     everything, delete the install folder (`X:\Nexora`), `Nexora.lnk` on the Desktop and in the Start
+     menu, `%LOCALAPPDATA%\Nexora` and, if WSL was used, run `wsl --unregister ios-emu`.
 
 ---
 
@@ -87,8 +89,8 @@ The rest of this page is the technical detail: what each system is, what the ins
 keys, the disk, how it works and the licenses.
 
 <p align="center">
-<img src="ios26/screenshots/ios26-gpu.gif" width="420" alt="iOS 26 in the ASoftware window: Settings, scrolling, General, the home screen"><br>
-<sub>iOS 26.6.2 in the ASoftware window on Windows 11, in real time with the pauses between gestures cut: iOS's own Metal draws the interface, on an NVIDIA RTX 4080 through Vulkan.</sub>
+<img src="ios26/screenshots/ios26-gpu.gif" width="420" alt="iOS 26 in the Nexora window: Settings, scrolling, General, the home screen"><br>
+<sub>iOS 26.6.2 in the Nexora window on Windows 11, in real time with the pauses between gestures cut: iOS's own Metal draws the interface, on an NVIDIA RTX 4080 through Vulkan.</sub>
 </p>
 
 ## Two iOS versions
@@ -120,19 +122,19 @@ not been run end to end yet. See [`visionos/`](visionos/README.md).
 Siri Remote beside it, at 1080p or 4K, on the same GPU path; the keyboard is the remote. What does not work: About shows
 Activation: Failed, Search and the Apple TV app say they are not available, a key can take 3 to 20 seconds to show, and
 saves have not been tested. It needs only the base it shares with iOS 26, and WSL: iOS 26 itself does not have to be
-installed. It is in the release package and the launcher (`Install-ASoftware.cmd -Version tvos`, which makes that base
+installed. It is in the release package and the launcher (`Install-Nexora.cmd -Version tvos`, which makes that base
 when it is not there). Its installer ran to its end on our PC with Apple's files already downloaded and decrypted; its
 download and decrypt steps have not been run from the package. See [`tvos/`](tvos/README.md).
 <!-- tvos:end -->
 
-**`ASoftware.exe`** is the launcher: it installs, starts and closes each system, holds its settings and
+**`Nexora.exe`** is the launcher: it installs, starts and closes each system, holds its settings and
 saves, sends iOS to an Android phone ([ASoftware iOS for Android](https://github.com/alpersamur3/asoft-ios-android))
 and packs a problem report. The `.cmd` scripts below still work without it. One QEMU build runs all five
 systems ([QEMU](#qemu)).
 
 The rest of this page is about iOS 16; iOS 26 has [its own page](ios26/README.md).
 
-ASoftware iOS boots the real, unmodified iOS 16.7.16 of the iPhone X on QEMU, on an ordinary
+Nexora iOS boots the real, unmodified iOS 16.7.16 of the iPhone X on QEMU, on an ordinary
 Windows PC: SpringBoard, Settings, Safari and the apps you install. The kernel is Apple's
 open-source XNU with the patches of [ios-sweet](https://github.com/dipa-studio/ios-sweet), which
 first brought this userland up on a Redmi Note 10 Pro, plus our own for QEMU's virtual hardware.
@@ -151,7 +153,7 @@ first brought this userland up on a Redmi Note 10 Pro, plus our own for QEMU's v
 | **Apps** | Install `.ipa` files from Windows while iOS runs: the side bar's *Install .ipa…* or a folder |
 | **Input** | Mouse as the touchscreen, the wheel to scroll, the PC keyboard as a hardware keyboard, text pasted from the PC |
 | **Window** | Phone-shaped, with a side bar in iOS's own dark style: Home, Lock, App switcher, volume, screenshots |
-| **Quick boot** | Closing the window saves iOS as it is; the next start goes on from there in seconds. The save stays as a way back: after a *Shut down*, `ASoftware.exe`'s *Go back* returns to it until the next save replaces it |
+| **Quick boot** | Closing the window saves iOS as it is; the next start goes on from there in seconds. The save stays as a way back: after a *Shut down*, `Nexora.exe`'s *Go back* returns to it until the next save replaces it |
 | **States** | Pause and resume, save the whole machine and go back to it later; the clock catches up after either |
 | **Clock** | Your PC's time zone, region format and 12/24-hour clock |
 | **Disk** | What iOS writes is kept between starts; *Shut down* turns iOS off cleanly |
@@ -167,17 +169,17 @@ Not yet: audio, GPU acceleration, the App Store and Apple ID services.
 - About **27 GB** free while installing and **14 GB** once installed (see [Disk space](#disk-space))
 - iOS 26 also wants a GPU whose Vulkan driver has version 1.2 and `VK_EXT_external_memory_host`, 8 or
   more logical processors and about 50 GB free while installing; the installer checks these first. It
-  gets 4 GB of RAM unless you choose 3, 6 or 8 GB in `ASoftware.exe`, which checks for that much plus
+  gets 4 GB of RAM unless you choose 3, 6 or 8 GB in `Nexora.exe`, which checks for that much plus
   about 3.5 GB of free memory before it starts
 
 ## The installer
 
-One installer for all of them: `Install-ASoftware.cmd`. Run it from `ASoftware-iOS-*-win64.zip`
-([Releases](https://github.com/alpersamur3/asoft-ios/releases)), from a checkout of `main` (there
+One installer for all of them: `Install-Nexora.cmd`. Run it from `Nexora-iOS-*-win64.zip`
+([Releases](https://github.com/Shalinijha1/IOS/releases)), from a checkout of `main` (there
 without *Install without WSL*), or in PowerShell:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -c "irm https://github.com/alpersamur3/asoft-ios/releases/latest/download/Get-ASoftware.ps1 | iex"
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/Shalinijha1/IOS/releases/latest/download/Get-Nexora.ps1 | iex"
 ```
 
 If an earlier install stopped, it first asks whether to go on or start over. Then:
@@ -218,20 +220,20 @@ built for your WSL kernel) and about 7 GB on the drive WSL keeps its distros on.
 
 While it runs, the window title shows the step, the time so far and the time left. At the end it
 prints what it took and where everything is (also `install-summary.txt`). Everything goes into one
-folder: `-Dir`, or `X:\ASoftware` on the drive with the most room (no spaces, for iOS 26).
+folder: `-Dir`, or `X:\Nexora` on the drive with the most room (no spaces, for iOS 26).
 Stopped, or restarted for WSL? Run it again: it goes on where it stopped.
 
 | Option | Does |
 | --- | --- |
 | `-Version ios16\|ios26\|both\|watchos\|ios16-watchos\|visionos\|ios16-visionos\|tvos\|ios16-tvos`, `-Watch yes\|no`, `-Vision yes\|no`, `-Tv yes\|no`, `-Linux wsl\|helper`, `-IfNoWsl install\|nowsl` | Answers the questions (`watchos`, `visionos`, `tvos`: without iOS 26) |
 | `-WatchQemu`, `-VisionQemu`, `-TvQemu <folder>` | watchOS, visionOS, tvOS from a checkout: a build of our QEMU with their options (release packages from 0.3.0 on have one in `qemu\bin`, which the installer finds itself) |
-| `-Dir D:\ASoftware` | The install folder |
+| `-Dir D:\Nexora` | The install folder |
 | `-Lang en\|tr` | The installer's language (Windows' by default) |
 | `-Yes` | Asks nothing |
 | `-Estimate` | Shows what it takes and stops |
 | `-DryRun`, `-List`, `-Check` | What it would run, the steps, what is done; changes nothing |
 
-iOS 16's part is `installer\Install-ASoftware.ps1`, which also runs alone (iOS 26's is
+iOS 16's part is `installer\Install-Nexora.ps1`, which also runs alone (iOS 26's is
 [`ios26\Install-iOS26.ps1`](ios26/README.md)):
 
 1. the app, our QEMU build and Python
@@ -239,7 +241,7 @@ iOS 16's part is `installer\Install-ASoftware.ps1`, which also runs alone (iOS 2
    phone's device tree from it
 3. the iOS disk, built from it by a small Linux VM in QEMU (21 min)
 4. iOS's first start, which sets up its app database once (22 min)
-5. a shortcut (through `Install-ASoftware.cmd`: `ASoftware` on the Desktop and in the Start menu)
+5. a shortcut (through `Install-Nexora.cmd`: `Nexora` on the Desktop and in the Start menu)
 
 A 4-core CPU takes longer. After that iOS starts in seconds with quick boot.
 
@@ -278,7 +280,7 @@ A 4-core CPU takes longer. After that iOS starts in seconds with quick boot.
 
 ```
 Windows ── QEMU (-M virt, TCG; our window: side bar, phone shape, power key, quick boot)
-             └─ XNU kernel (ios-sweet + ASoftware patches: virtio disk/net/input, ramfb, AMFI, ...)
+             └─ XNU kernel (ios-sweet + Nexora patches: virtio disk/net/input, ramfb, AMFI, ...)
                   └─ iOS 16.7.16 userland of the iPhone X, unmodified, on one HFS+ disk
                        └─ asoftinstalld (ours): .ipa installs, time zone, region, clock
 ```
@@ -290,9 +292,9 @@ Windows ── QEMU (-M virt, TCG; our window: side bar, phone shape, power key,
 | `tools/` | Device tree, boot payload, QEMU launcher, iOS root builder, disk tool |
 | `apps/` | Our iOS programs: `asoftinstalld` and a test app |
 | `scripts/` | iOS 16's start script, .ipa server, WSL disk build, sending iOS to a phone; `dev/` for benchmarks and debugging |
-| `launcher/` | `ASoftware.exe` |
+| `launcher/` | `Nexora.exe` |
 | `ios26/`, `watchos/`, `visionos/`, `tvos/` | Each system's installer, start script and page |
-| `assets/` | The logo and the banner |
+| `assets/` | The Nexora logo (SVG, PNG, ICO), the wordmarks for dark and light backgrounds, the banner, and `make-logo.py` that draws them |
 
 Builds: the kernel and the iOS apps on macOS (`.github/workflows/xnu.yml`, `ios-apps.yml`),
 QEMU on Windows ([below](#qemu)), the helper VM on Linux (`installer/helper/build-*.sh`).
@@ -324,7 +326,7 @@ that branch now, unchanged:
 | 0005 | [`41c7c5b`](https://github.com/alpersamur3/qemu-sptm/commit/41c7c5b) | `zoom-to-fit` opens the window at the phone's shape |
 | 0006 | [`e35ca2b`](https://github.com/alpersamur3/qemu-sptm/commit/e35ca2b) | The side bar with the phone's buttons |
 | 0007 | [`96015e5`](https://github.com/alpersamur3/qemu-sptm/commit/96015e5) | The *Screen off* cover, from the kernel's Scroll Lock LED |
-| 0008 | [`ec0de47`](https://github.com/alpersamur3/qemu-sptm/commit/ec0de47) | ASoftware's look: logo, icon, dark side bar |
+| 0008 | [`ec0de47`](https://github.com/alpersamur3/qemu-sptm/commit/ec0de47) | Nexora's look: logo, icon, dark side bar |
 | 0009 | [`b817605`](https://github.com/alpersamur3/qemu-sptm/commit/b817605) | Quick boot, saved states, pause, app switcher, wheel swipes, pasted text |
 
 `qemu/patches/`, `qemu/build-windows.sh` and the `qemu-win` workflow (stock and patched QEMU
@@ -337,7 +339,10 @@ refresh was measured against (2026-10-21).
 
 - [ios-sweet](https://github.com/dipa-studio/ios-sweet) by dipa-studio and contributors (MIT): the
   XNU port this project is built on.
-- This repository: MIT, see [LICENSE](LICENSE) (dipa-studio and ASoftware).
+- Nexora is based on [ASoftware iOS](https://github.com/alpersamur3/asoft-ios) by ASoftware (MIT): the
+  installers, the launcher, the scripts and the patches here are theirs, renamed and restyled as Nexora.
+- This repository: MIT, see [LICENSE](LICENSE) (dipa-studio, ASoftware and Nexora).
+- The Nexora logo and banner come from [`assets/make-logo.py`](assets/make-logo.py).
 - `xnu/patches/` modify Apple's XNU (Apple Public Source License 2.0); a kernel built from them is
   under the APSL too. Our QEMU, [alpersamur3/qemu-sptm](https://github.com/alpersamur3/qemu-sptm)
   (a fork of [jprx/qemu-sptm](https://github.com/jprx/qemu-sptm)), is QEMU's GPL v2.
@@ -380,16 +385,16 @@ bilgisayarlar henüz çözemediğimiz sorunlara takılır (aşağıda). Apple il
 1. PowerShell'de:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -c "irm https://github.com/alpersamur3/asoft-ios/releases/latest/download/Get-ASoftware.ps1 | iex"
+   powershell -ExecutionPolicy Bypass -c "irm https://github.com/Shalinijha1/IOS/releases/latest/download/Get-Nexora.ps1 | iex"
    ```
 
    En yeni sürümü indirir, `SHA256SUMS.txt` ile karşılaştırır ve kurucuyu başlatır. Ya da
-   [Releases](https://github.com/alpersamur3/asoft-ios/releases/latest) sayfasından
-   `ASoftware-iOS-<sürüm>-win64.zip`'i indirin, açın ve `Install-ASoftware.cmd`'yi çalıştırın.
+   [Releases](https://github.com/Shalinijha1/IOS/releases/latest) sayfasından
+   `Nexora-iOS-<sürüm>-win64.zip`'i indirin, açın ve `Install-Nexora.cmd`'yi çalıştırın.
 2. Sistemi seçin. iOS 26 için ayrıca *Hızlı kurulum (WSL)* ya da *WSL'siz kurulum* sorar.
 3. Bilgisayarı açık bırakın. Durdu mu, ya da WSL için yeniden başlatıldı mı? Yeniden çalıştırın: kaldığı
    yerden sürer.
-4. Bitince Masaüstünden ya da Başlat menüsünden **ASoftware**'i açın ve sistemin **Start** düğmesine basın.
+4. Bitince Masaüstünden ya da Başlat menüsünden **Nexora**'i açın ve sistemin **Start** düğmesine basın.
 
 Bizim bilgisayarda (i7-13700HX) iOS 16 yaklaşık bir saat, watchOS yaklaşık bir saat, iOS 26 iki üç saat sürer.
 
@@ -399,7 +404,7 @@ Bizim bilgisayarda (i7-13700HX) iOS 16 yaklaşık bir saat, watchOS yaklaşık b
   metni yazar. Kenar çubuğunda Home (F1), kilit (F2), ses (F3/F4), ekran görüntüsü (Ctrl+S) ve tam ekran
   (F11) var.
 - Pencereyi kapatmak iOS'u olduğu gibi kaydeder: sonraki açılış saniyeler içinde oradan devam eder.
-  ASoftware'deki **Save and close** aynısını yapar, **Go back** son kayda döner.
+  Nexora'daki **Save and close** aynısını yapar, **Go back** son kayda döner.
 - Uygulamalar: kenar çubuğundaki *Install .ipa…* ile şifresi çözülmüş `.ipa` dosyaları. iOS 26 onları bir
   sonraki açılışta alır; o açılış Apple logosunda yaklaşık 11 dakika bekler (yavaş bilgisayarlarda daha
   uzun): kapatmayın.
@@ -408,7 +413,7 @@ Bizim bilgisayarda (i7-13700HX) iOS 16 yaklaşık bir saat, watchOS yaklaşık b
 ### Bir sorun çıkarsa
 
 1. Kurucunun mesajını okuyun: neden durduğunu ve çoğu durumda ne yapılacağını söyler.
-2. Bize logları gönderin: ASoftware'deki **Report a problem** bilgisayarınızın bilgileri dolu bir GitHub
+2. Bize logları gönderin: Nexora'daki **Report a problem** bilgisayarınızın bilgileri dolu bir GitHub
    issue'su açar, **Pack logs (.zip)** logları Masaüstünüzde bir zip'e koyar (eklemeden önce içine bakın).
 3. Önce bilinen sorunlara bakın:
    - Windows ya da Chrome zip'e virüs diyor ([#5](https://github.com/alpersamur3/asoft-ios/issues/5), [#7](https://github.com/alpersamur3/asoft-ios/issues/7)):
@@ -423,8 +428,8 @@ Bizim bilgisayarda (i7-13700HX) iOS 16 yaklaşık bir saat, watchOS yaklaşık b
    - Intel UHD 630 kurulum sırasında ekran kartını kaybediyor ([#12](https://github.com/alpersamur3/asoft-ios/issues/12)): hâlâ açık.
    - AMD ([#1](https://github.com/alpersamur3/asoft-ios/issues/1)): 0.3.0'da düzeltildi ama o zamandan beri gerçek bir AMD kartta denenmedi: rapor gelirse seviniriz.
    - Henüz silme düğmesi yok ([#14](https://github.com/alpersamur3/asoft-ios/issues/14)). Her şeyi kaldırmak
-     için kurulum klasörünü (`X:\ASoftware`), Masaüstündeki ve Başlat menüsündeki `ASoftware.lnk`'yi,
-     `%LOCALAPPDATA%\ASoftware`'i silin ve WSL kullanıldıysa `wsl --unregister ios-emu` çalıştırın.
+     için kurulum klasörünü (`X:\Nexora`), Masaüstündeki ve Başlat menüsündeki `Nexora.lnk`'yi,
+     `%LOCALAPPDATA%\Nexora`'i silin ve WSL kullanıldıysa `wsl --unregister ios-emu` çalıştırın.
 
 ---
 
@@ -459,19 +464,19 @@ WSL'i ister. Yavaştır (soğuk açılışta Home'a yaklaşık 5 dakika, hızlı
 bir pencerede Apple TV 4K'nın Home'u ve Ayarlar'ı, 1080p ya da 4K, aynı GPU yolunda; klavye kumandadır. Çalışmayanlar:
 About'ta Activation: Failed yazar, Search ve Apple TV uygulaması kullanılamıyor der, bir tuşun görünmesi 3 ile 20 saniye
 sürebilir ve kayıtlar denenmedi. Yalnız iOS 26 ile paylaştığı tabanı ve WSL'i ister: iOS 26'nın kurulu olması gerekmez.
-Sürüm paketinde ve başlatıcıdadır (`Install-ASoftware.cmd -Version tvos`; taban yoksa onu da kurar). Kurucusu bizim
+Sürüm paketinde ve başlatıcıdadır (`Install-Nexora.cmd -Version tvos`; taban yoksa onu da kurar). Kurucusu bizim
 bilgisayarda Apple'ın dosyaları önceden indirilip şifresi çözülmüşken sonuna kadar çalıştı; indirme ve şifre çözme
 adımları paketten çalıştırılmadı. Bkz. [`tvos/`](tvos/README.md).
 <!-- tvos:end -->
 
-**`ASoftware.exe`** başlatıcıdır: her sistemi kurar, açar ve kapatır, ayarlarını ve kayıtlarını tutar,
+**`Nexora.exe`** başlatıcıdır: her sistemi kurar, açar ve kapatır, ayarlarını ve kayıtlarını tutar,
 iOS'u Android telefona gönderir ([ASoftware iOS for Android](https://github.com/alpersamur3/asoft-ios-android))
 ve sorun raporu hazırlar. Aşağıdaki `.cmd` betikleri onsuz da çalışır. Beş sistemi de tek bir QEMU
 derlemesi çalıştırır ([QEMU](#qemu-1)).
 
 Aşağısı iOS 16 hakkında.
 
-ASoftware iOS, iPhone X'in gerçek ve değiştirilmemiş iOS 16.7.16'sını sıradan bir Windows
+Nexora iOS, iPhone X'in gerçek ve değiştirilmemiş iOS 16.7.16'sını sıradan bir Windows
 PC'de, QEMU'da açar: SpringBoard, Ayarlar, Safari ve kurduğunuz uygulamalar. Çekirdek, Apple'ın
 açık kaynak XNU'su; üzerinde bu sistemi ilk kez bir Redmi Note 10 Pro'da açan
 [ios-sweet](https://github.com/dipa-studio/ios-sweet) yamaları ve QEMU'nun sanal donanımı için
@@ -490,7 +495,7 @@ bizim yamalarımız var.
 | **Uygulamalar** | iOS açıkken Windows'tan `.ipa` kurma: kenar çubuğundaki *Install .ipa…* ya da bir klasör |
 | **Giriş** | Fare dokunmatik ekran, tekerlek kaydırma, PC klavyesi donanım klavyesi, PC'den metin yapıştırma |
 | **Pencere** | Telefon biçiminde, iOS'un kendi koyu tarzında kenar çubuğu: Home, kilit, uygulama değiştirici, ses, ekran görüntüsü |
-| **Hızlı açılış** | Pencereyi kapatmak iOS'u olduğu gibi kaydeder; sonraki açılış saniyeler içinde oradan devam eder. Kayıt geri dönüş olarak kalır: *Shut down* sonrası `ASoftware.exe`'deki *Go back*, sonraki kayıt yerini alana kadar ona döner |
+| **Hızlı açılış** | Pencereyi kapatmak iOS'u olduğu gibi kaydeder; sonraki açılış saniyeler içinde oradan devam eder. Kayıt geri dönüş olarak kalır: *Shut down* sonrası `Nexora.exe`'deki *Go back*, sonraki kayıt yerini alana kadar ona döner |
 | **Durumlar** | Duraklatma ve devam, tüm makineyi kaydedip sonra ona dönme; ikisinden sonra da saat kendini düzeltir |
 | **Saat** | PC'nizin saat dilimi, bölge biçimi ve 12/24 saat ayarı |
 | **Disk** | iOS'un yazdıkları açılışlar arasında saklanır; *Shut down* iOS'u düzgünce kapatır |
@@ -506,17 +511,17 @@ Henüz yok: ses, GPU hızlandırma, App Store ve Apple Kimliği hizmetleri.
 - Kurulum sırasında yaklaşık **27 GB**, kurulumdan sonra **14 GB** boş alan ([Disk alanı](#disk-alanı))
 - iOS 26 ayrıca Vulkan sürücüsü 1.2 sürümünde ve `VK_EXT_external_memory_host` destekli bir ekran kartı,
   8 ya da daha fazla mantıksal işlemci ve kurulum sırasında yaklaşık 50 GB boş alan ister; kurucu bunlara
-  önce bakar. `ASoftware.exe`'de 3, 6 ya da 8 GB seçilmezse 4 GB RAM kullanır; açmadan önce bu kadarına
+  önce bakar. `Nexora.exe`'de 3, 6 ya da 8 GB seçilmezse 4 GB RAM kullanır; açmadan önce bu kadarına
   ek yaklaşık 3,5 GB boş bellek arar
 
 ### Kurucu
 
-Hepsi için tek kurucu: `Install-ASoftware.cmd`.
-[Releases](https://github.com/alpersamur3/asoft-ios/releases) sayfasındaki `ASoftware-iOS-*-win64.zip`'ten,
+Hepsi için tek kurucu: `Install-Nexora.cmd`.
+[Releases](https://github.com/alpersamur3/asoft-ios/releases) sayfasındaki `Nexora-iOS-*-win64.zip`'ten,
 `main`'in bir kopyasından (orada *WSL'siz kurulum* olmadan) ya da PowerShell'de çalıştırın:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -c "irm https://github.com/alpersamur3/asoft-ios/releases/latest/download/Get-ASoftware.ps1 | iex"
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/Shalinijha1/IOS/releases/latest/download/Get-Nexora.ps1 | iex"
 ```
 
 Önceden başlamış bir kurulum durduysa önce devam mı, baştan mı diye sorar. Sonra:
@@ -558,20 +563,20 @@ iOS 26 için yeni bir WSL dağıtımı indirmeye 0,9 GB, süreye yaklaşık 15 d
 
 Çalışırken pencere başlığı adımı, geçen ve kalan süreyi gösterir. Sonunda ne kadar sürdüğünü ve her
 şeyin nerede olduğunu yazar (`install-summary.txt`'ye de). Her şey tek klasöre gider: `-Dir`, ya da en
-çok boş yeri olan sürücüde `X:\ASoftware` (iOS 26 için boşluksuz). Durdu mu, ya da WSL için yeniden
+çok boş yeri olan sürücüde `X:\Nexora` (iOS 26 için boşluksuz). Durdu mu, ya da WSL için yeniden
 başlatıldı mı? Yeniden çalıştırın: kaldığı yerden sürer.
 
 | Seçenek | Ne yapar |
 | --- | --- |
 | `-Version ios16\|ios26\|both\|watchos\|ios16-watchos\|visionos\|ios16-visionos\|tvos\|ios16-tvos`, `-Watch yes\|no`, `-Vision yes\|no`, `-Tv yes\|no`, `-Linux wsl\|helper`, `-IfNoWsl install\|nowsl` | Soruları yanıtlar (`watchos`, `visionos`, `tvos`: iOS 26'sız) |
 | `-WatchQemu`, `-VisionQemu`, `-TvQemu <klasör>` | Depo kopyasından watchOS, visionOS, tvOS: seçeneklerini içeren QEMU derlememiz (0.3.0'dan itibaren sürüm paketlerinde `qemu\bin` içinde vardır, kurucu kendisi bulur) |
-| `-Dir D:\ASoftware` | Kurulum klasörü |
+| `-Dir D:\Nexora` | Kurulum klasörü |
 | `-Lang en\|tr` | Kurucunun dili (varsayılan Windows'unki) |
 | `-Yes` | Hiçbir şey sormaz |
 | `-Estimate` | Ne gerektirdiğini gösterip durur |
 | `-DryRun`, `-List`, `-Check` | Ne çalıştıracağı, adımlar, ne yapıldığı; hiçbir şeyi değiştirmez |
 
-iOS 16'nın kısmı `installer\Install-ASoftware.ps1`; tek başına da çalışır (iOS 26'nınki
+iOS 16'nın kısmı `installer\Install-Nexora.ps1`; tek başına da çalışır (iOS 26'nınki
 [`ios26\Install-iOS26.ps1`](ios26/README.md#turkce)):
 
 1. uygulama, QEMU derlememiz ve Python
@@ -579,7 +584,7 @@ iOS 16'nın kısmı `installer\Install-ASoftware.ps1`; tek başına da çalış�
    telefonun cihaz ağacı
 3. iOS diski, QEMU'daki küçük bir Linux VM'i tarafından kurulur (21 dk)
 4. iOS'un ilk açılışı; uygulama veritabanını bir kez kurar (22 dk)
-5. kısayol (`Install-ASoftware.cmd` ile: Masaüstünde ve Başlat menüsünde `ASoftware`)
+5. kısayol (`Install-Nexora.cmd` ile: Masaüstünde ve Başlat menüsünde `Nexora`)
 
 4 çekirdekli işlemcide daha uzun sürer. Sonrasında iOS hızlı açılışla saniyeler içinde açılır.
 
@@ -638,7 +643,9 @@ emek olurdu. Son hâlleri geçmişte duruyor (`git show 4dd2fce:qemu/patches`).
 
 - dipa-studio ve katkıda bulunanların [ios-sweet](https://github.com/dipa-studio/ios-sweet) projesi
   (MIT): bu projenin üzerine kurulduğu XNU uyarlaması.
-- Bu repo: MIT, bkz. [LICENSE](LICENSE) (dipa-studio ve ASoftware).
+- Nexora, ASoftware'ın [ASoftware iOS](https://github.com/alpersamur3/asoft-ios) projesine (MIT) dayanır:
+  buradaki kurucular, başlatıcı, betikler ve yamalar onlarındır; Nexora adıyla ve görünümüyle yeniden düzenlenmiştir.
+- Bu repo: MIT, bkz. [LICENSE](LICENSE) (dipa-studio, ASoftware ve Nexora).
 - `xnu/patches/` Apple'ın XNU'sunu değiştirir (Apple Public Source License 2.0); bunlardan derlenen
   çekirdek de APSL'dir. QEMU'muz, [alpersamur3/qemu-sptm](https://github.com/alpersamur3/qemu-sptm)
   ([jprx/qemu-sptm](https://github.com/jprx/qemu-sptm) çatalı), QEMU'nun GPL v2 lisansındadır.

@@ -5,7 +5,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
     /// <summary>A short QMP session on 127.0.0.1:port (QEMU takes one client at a time; this one leaves at once).</summary>
     public static class Qmp

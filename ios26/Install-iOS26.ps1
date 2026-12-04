@@ -1,4 +1,4 @@
-# ASoftware iOS 26 installer: from a fresh Windows PC to a bootable iOS 26 (the research preview),
+# Nexora iOS 26 installer: from a fresh Windows PC to a bootable iOS 26 (the research preview),
 # as far as that can be scripted. It runs README.md's Build steps in order (the Linux ones through
 # bash scripts it writes to <Work>\install\sh, run in WSL or in the helper VM: -Linux) and leaves a
 # marker per step in <Work>\install, so running it again goes on where it stopped; redoing a disk
@@ -43,7 +43,7 @@
 #     -KeepSystemAppMigrator  leave iOS's SystemAppMigrator plugin in the disk (and copy the staged
 #                    system apps): DataMigration then runs it, ~33 min of waiting, as before (also
 #                    ASOFT_KEEP_SYSTEMAPPMIGRATOR=1); for comparing times
-# Folders, saved in the menu's config (%LOCALAPPDATA%\ASoftware iOS 26\ios26.config.json):
+# Folders, saved in the menu's config (%LOCALAPPDATA%\Nexora iOS 26\ios26.config.json):
 #   -Work (ASOFT26)      Apple's files, the disks and the runs; a drive-letter path without
 #                        spaces. Default: the config's, else <fixed drive with most room>:\ios26.
 #                        It never rebuilds disks it did not make: a folder with disks but no
@@ -56,7 +56,7 @@ param(
     [string]$Src = '',
     [string]$Distro = '',
     [string]$LinuxDir = '',
-    [string]$Config = (Join-Path $env:LOCALAPPDATA 'ASoftware iOS 26\ios26.config.json'),
+    [string]$Config = (Join-Path $env:LOCALAPPDATA 'Nexora iOS 26\ios26.config.json'),
     [string]$QemuFrom = 'auto',
     [string]$CloudOsIpsw = '',
     [string]$IPhoneIpsw = '',
@@ -176,10 +176,10 @@ $Space = @{ cloudos = 1.1; iphone = 10.3; decrypt = 10.3; rootfs = 23.5; partiti
 
 # --- Output, running tools ---------------------------------------------------------------------
 function Step([string]$text) { Write-Host ''; Write-Host "== $text" -ForegroundColor Cyan }
-# Progress for ASoftware.exe, which sets ASOFT_PROGRESS=1: ##asoft|kind|field|..., one line each
+# Progress for Nexora.exe, which sets ASOFT_PROGRESS=1: ##asoft|kind|field|..., one line each
 # (step|ios26|N|OF|ID|start|TITLE, step|...|done/skip/fail, pct|ios26|ID|0-100|TEXT, paused|ios26|ID, end|ios26|CODE)
 function Emit([object[]]$f) { if ($env:ASOFT_PROGRESS -ceq '1') { Write-Host ('##asoft|' + (@($f | ForEach-Object { "$_" -replace '[|\r\n]', ' ' }) -join '|')) } }
-# ASoftware.exe's "pause after this step": the file ASOFT_PAUSE_FILE names is there before a step starts
+# Nexora.exe's "pause after this step": the file ASOFT_PAUSE_FILE names is there before a step starts
 function Pause-Requested { [bool]($env:ASOFT_PAUSE_FILE -and (Test-Path -LiteralPath $env:ASOFT_PAUSE_FILE)) }
 function Say([string]$text, [string]$color = 'Gray') { Write-Host "  $text" -ForegroundColor $color }
 function Fail([string]$why) { throw $why }
@@ -772,7 +772,7 @@ function Guest([int]$wait, [string[]]$cmds, [switch]$NoFail) {
     Py 'guest-shell.py' (@('4451', "$wait") + $cmds) -NoFail:$NoFail
 }
 # How much slower this PC is than ours, from its first boot (Do-FirstBoot writes install\firstboot.sec: the
-# step's seconds, 106 on ours, $Ref26 in Setup-ASoftware.ps1); 1 when there is none
+# step's seconds, 106 on ours, $Ref26 in Setup-Nexora.ps1); 1 when there is none
 $FirstBootRefSec = 106
 function Get-BootFactor {
     $f = In-Work 'install\firstboot.sec'
@@ -1070,7 +1070,7 @@ function Do-Linux {
     if ($LinuxMode -ceq 'helper') { Do-Helper } else { Do-Wsl }
 }
 # -Linux helper: ipsw.exe, the helper VM (installer\helper\out, from build-kernel.sh and
-# build-rootfs.sh or the ASoftware release package), and its self-test
+# build-rootfs.sh or the Nexora release package), and its self-test
 function Do-Helper {
     $zip = In-Work 'downloads\ipsw_3.1.739_windows_x86_64.zip'
     Get-File $Pin.Ipsw[0] $zip $Pin.Ipsw[1]
@@ -1085,7 +1085,7 @@ function Do-Helper {
         foreach ($f in 'Image.gz', 'initrd.gz') {
             if (-not (Test-Path (Join-Path $from $f))) {
                 Fail ("no helper VM in $from ($f): build it (installer\helper\build-kernel.sh and build-rootfs.sh, " +
-                      'README.md "Without WSL"), copy it there from the ASoftware release package, or use -Linux wsl')
+                      'README.md "Without WSL"), copy it there from the Nexora release package, or use -Linux wsl')
             }
         }
         New-Item -ItemType Directory -Force $h | Out-Null
@@ -1766,7 +1766,7 @@ function Do-Shortcut {
     if ($missing) { Say "not ready: $missing file(s) missing (the steps above make them)" Yellow }
     if ($NoShortcut) { return }
     $cmd = Join-Path $here 'Start-iOS26.cmd'
-    $lnk = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\ASoftware iOS 26.lnk'
+    $lnk = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Nexora iOS 26.lnk'
     Show-Cmd "shortcut $lnk -> $cmd"
     if ($DryRun) { return }
     try {
@@ -1993,7 +1993,7 @@ if ($Check) {
 # --- Run ---------------------------------------------------------------------------------------
 # -Collections is remembered (a later run that redoes the disk builds the Collections one again)
 if ($Collections -and $NoCollections) { throw 'give -Collections or -NoCollections, not both' }
-Write-Host "ASoftware iOS 26 installer$(if ($DryRun) { ' (dry run: nothing is run)' })" -ForegroundColor Cyan
+Write-Host "Nexora iOS 26 installer$(if ($DryRun) { ' (dry run: nothing is run)' })" -ForegroundColor Cyan
 if ($LinuxMode -ceq 'helper') {
     Write-Host "  Work $Work, the Linux steps in the helper VM (-Linux $Linux), sources $Src"
 } else {
@@ -2036,7 +2036,7 @@ for ($i = 0; $i -lt $Steps.Count; $i++) {
     if (-not $DryRun -and (Pause-Requested)) {
         Emit 'paused', 'ios26', $s.Id
         Write-Host ''
-        Write-Host "Paused before step $($s.Id) (ASoftware.exe). Run this again to go on from it." -ForegroundColor Yellow
+        Write-Host "Paused before step $($s.Id) (Nexora.exe). Run this again to go on from it." -ForegroundColor Yellow
         exit 5
     }
     Step $label

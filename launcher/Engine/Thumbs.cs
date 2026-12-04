@@ -9,7 +9,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
     /// <summary>Each system's last screen, for its device in the launcher: thumbs\&lt;os&gt;.jpg beside the launcher.json in use
     /// (a run with -config keeps its own). Taken with QMP's screendump while the guest runs. QEMU's QMP serves one client at

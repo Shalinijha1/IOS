@@ -9,9 +9,9 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
-using ASoftware.Engine;
+using Nexora.Engine;
 
-namespace ASoftware.Views
+namespace Nexora.Views
 {
     /// <summary>One OS's page (the card's More): its settings, saves, apps and logs.</summary>
     public class OsPage : UserControl, IRetext
@@ -481,7 +481,7 @@ namespace ASoftware.Views
             var dir = Path.GetDirectoryName(work.TrimEnd('\\'));
             if (!Path.GetFileName(work.TrimEnd('\\')).Equals("work", StringComparison.OrdinalIgnoreCase) || !AppPaths.IsAppFolder(dir))
             {
-                Dialog.Show(main, L.T("Not here", "Burada olmaz"), L.T("This iOS 26 was not installed by Install-ASoftware (its work folder is not <install>\\work): run ios26\\Install-iOS26.cmd in it.", "Bu iOS 26 Install-ASoftware ile kurulmamış (çalışma klasörü <kurulum>\\work değil): içinde ios26\\Install-iOS26.cmd'yi çalıştırın."), L.K("OK"));
+                Dialog.Show(main, L.T("Not here", "Burada olmaz"), L.T("This iOS 26 was not installed by Install-Nexora (its work folder is not <install>\\work): run ios26\\Install-iOS26.cmd in it.", "Bu iOS 26 Install-Nexora ile kurulmamış (çalışma klasörü <kurulum>\\work değil): içinde ios26\\Install-iOS26.cmd'yi çalıştırın."), L.K("OK"));
                 return;
             }
             if (Machines.Runs.ContainsKey(os)) { Dialog.Show(main, L.T("iOS 26 is running", "iOS 26 çalışıyor"), L.T("Turn it off first: the rebuild replaces its disk's layers.", "Önce kapatın: yeniden kurulum diskinin katmanlarını değiştirir."), L.K("OK")); return; }
@@ -519,7 +519,7 @@ namespace ASoftware.Views
                 }))),
                 Ui.Row(L.K("AppFolder"), L.T("Where its start script is (an install's folder); the launcher's own when empty.", "Başlatma betiğinin olduğu yer (bir kurulumun klasörü); boşsa başlatıcınınki."), Ui.Hstack(app, Ui.Btn(L.K("Browse"), () =>
                 {
-                    var f = Ui.Pick(L.T("An ASoftware install folder (with installer\\Setup-ASoftware.ps1)", "Bir ASoftware kurulum klasörü (installer\\Setup-ASoftware.ps1 içeren)"), c.App);
+                    var f = Ui.Pick(L.T("An Nexora install folder (with installer\\Setup-Nexora.ps1)", "Bir Nexora kurulum klasörü (installer\\Setup-Nexora.ps1 içeren)"), c.App);
                     if (f == null) return;
                     if (!AppPaths.IsAppFolder(f)) { Dialog.Show(main, L.T("Not an install folder", "Kurulum klasörü değil"), f, L.K("OK")); return; }
                     c.App = f; Changed(); ShowSettings();

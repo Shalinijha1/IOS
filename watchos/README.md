@@ -1,4 +1,4 @@
-# watchOS 27.2 on ASoftware (research preview)
+# watchOS 27.2 on Nexora (research preview)
 
 watchOS 27.2 (24S118) as an Apple Watch Series 9 (Watch7,1, 41 mm) on QEMU's `-M vresearch`, drawn
 by your PC's GPU (reims-vgpu and metal2vulkan, Vulkan), in a drawn watch case that hangs from the
@@ -9,11 +9,11 @@ already. Nothing of Apple's is in this repository: the installers download it fr
 
 ## Install
 
-Choose **watchOS 27.2 only** in `Install-ASoftware.cmd` (`-Version watchos`; `ios16-watchos` adds iOS
+Choose **watchOS 27.2 only** in `Install-Nexora.cmd` (`-Version watchos`; `ios16-watchos` adds iOS
 16), or **iOS 26** and answer **yes** to watchOS. With iOS 26 (or the base) installed already, it goes
 into the same folder and downloads only the watch's files. By hand:
 
-    watchos\Install-watchOS.cmd [-Work D:\ASoftware\work]
+    watchos\Install-watchOS.cmd [-Work D:\Nexora\work]
 
 finds the work folder through iOS 26's config; a work folder without the base gets it first (its check
 step runs `ios26\Install-iOS26.ps1 -Base`).
@@ -26,7 +26,7 @@ It needs:
   14 GB when it is done (16 GB with the base)
 - our QEMU build with the watch's machine options (`qemu-watch\`): a copy of the work folder's `qemu\`
   or of the package's `qemu\bin`, from the 0.3.0 package on. For an older install or a checkout give one with `-QemuFrom <folder>`
-  (`Install-ASoftware.cmd -WatchQemu <folder>`); a folder without the watch's devices is refused before
+  (`Install-Nexora.cmd -WatchQemu <folder>`); a folder without the watch's devices is refused before
   anything is copied
 
 Like the iOS 26 installer it leaves a marker per step (`work\install\watch-*.done`) and goes on where it
@@ -47,7 +47,7 @@ stopped; `-List` shows the steps, `-DryRun` the commands, `-From STEP` / `-Only 
 | trustcache | `rootw.tc`: Apple's trust cache + the signed sysroot, patched subcache and driver |
 | firstboot | boots once on `watch.qcow2`, an overlay on `rootw-p.qcow2`, which is the disk you use, until mobileactivationd has made its data ark and the watch face is up: DataMigration and the face's first start hold the Apple logo for 14 min here, after which a start takes 6 |
 | activation | seeds the activation record into that container (the step fails if there is none) |
-| cleanup, shortcut | removes the build's leftovers; Start menu "ASoftware watchOS" |
+| cleanup, shortcut | removes the build's leftovers; Start menu "Nexora watchOS" |
 
 Redoing a disk step (`-From`/`-Only` rootfs, patches or firstboot) after a finished install keeps the
 watch's disk as `watchos\watch.qcow2.old` (what the watch wrote, on the old layers) and starts a new one;
@@ -69,7 +69,7 @@ save does not run. What it did: `watchos\runs\<run>\autosave.log`. A saved
 state takes about 4 GB on the drive; with less than 5 GB free quick boot is off for that start. Saving takes
 about 7 seconds, resuming about 20.
 A save is resumed once; then it stays as a way back until closing the window saves again: a start after
-*Turn off* boots the watch from its disk as it was left, and `-LoadState asoft-quick` (ASoftware.exe: *Go
+*Turn off* boots the watch from its disk as it was left, and `-LoadState asoft-quick` (Nexora.exe: *Go
 back*) goes back to the save, undoing what was done since. `watchos\watch.qcow2.quick-used` names the save
 that is the way back. `-NoQuickBoot` boots every time (a save stays as the way back); `-NoAutoSave` keeps
 only the save at closing.

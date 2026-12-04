@@ -7,7 +7,7 @@ using System.Management;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
     /// <summary>What a problem report needs: a short description of this PC, and the logs in one zip on the desktop.
     /// The user name is taken out of paths in both.</summary>
@@ -28,7 +28,7 @@ namespace ASoftware.Engine
         {
             var sb = new StringBuilder();
             var m = Native.Memory();
-            sb.AppendLine($"ASoftware {Updates.AppVersion}");
+            sb.AppendLine($"Nexora {Updates.AppVersion}");
             sb.AppendLine($"Windows {Environment.OSVersion.Version}");
             sb.AppendLine($"CPU {Wmi("SELECT Name FROM Win32_Processor", o => Convert.ToString(o["Name"]).Trim())} ({Environment.ProcessorCount} threads)");
             sb.AppendLine("RAM " + (m.total / 1073741824.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " GB");
@@ -56,7 +56,7 @@ namespace ASoftware.Engine
         /// the launcher's own log and config. Text files up to 20 MB, the tail of bigger ones.</summary>
         public static string Make(string os)
         {
-            var zip = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), $"ASoftware-logs-{os ?? "all"}-{DateTime.Now:yyyyMMdd-HHmmss}.zip");
+            var zip = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), $"Nexora-logs-{os ?? "all"}-{DateTime.Now:yyyyMMdd-HHmmss}.zip");
             var latin = Encoding.GetEncoding(28591);
             using (var z = ZipFile.Open(zip, ZipArchiveMode.Create))
             {

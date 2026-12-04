@@ -6,7 +6,7 @@ using System.IO;
 using System.Text;
 using System.Web.Script.Serialization;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
     /// <summary>JSON through the framework's JavaScriptSerializer, written indented (the config is read by people too).</summary>
     public static class Json

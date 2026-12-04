@@ -1,4 +1,4 @@
-# visionOS 27.2 on ASoftware (research preview)
+# visionOS 27.2 on Nexora (research preview)
 
 visionOS 27.2 (24N120) as an Apple Vision Pro (RealityDevice14,1) on QEMU's `-M vresearch`, its 3D compositor
 drawn by your PC's GPU (reims-vgpu and metal2vulkan, Vulkan) into a 1920x1080 window: the headset's view. It is
@@ -8,11 +8,11 @@ OS image from Apple's IPSW and the rooms from Apple's Simulator Runtime on your 
 
 ## Install
 
-Choose **visionOS** in `Install-ASoftware.cmd` (it installs the iOS 26 base it needs), or answer **yes** to
+Choose **visionOS** in `Install-Nexora.cmd` (it installs the iOS 26 base it needs), or answer **yes** to
 visionOS with iOS 26; with iOS 26 or its base installed already, run `visionos\Install-visionOS.cmd` (it finds the
 install through its config):
 
-    visionos\Install-visionOS.cmd [-Work D:\ASoftware\work] [-AudioPlugin <folder>] [-QemuDir <folder>]
+    visionos\Install-visionOS.cmd [-Work D:\Nexora\work] [-AudioPlugin <folder>] [-QemuDir <folder>]
 
 It needs:
 - an iOS 26 install or base whose Linux steps ran in WSL 2, with a GPU driver (GPU-less iOS 26 is not enough:
@@ -54,7 +54,7 @@ your DNS's is slow.
 | persona | the persona manifest, MobileGestalt, activation record, keyboard intro, environments' first-use gates, the audio ProductID |
 | homeboot | boots again until Home is up (4-6 min), then 2 min more |
 | disks | the Accessibility Shortcut off; `rootv-s.qcow2` (silent: VirtualAudio off, churn3) and, with the plug-in, `rootv-a.qcow2` (sound); on them the disks you use, `vision-silent.qcow2` and `vision.qcow2`. A plug-in that came after a finished silent install makes only `rootv-a.qcow2` (with the plug-in on it) and `vision.qcow2`, and `rootv.tc` gains its CDHash: `vision-silent.qcow2`, the layers under it and its saves stay as they are |
-| cleanup, shortcut | removes the build's leftovers; Start menu "ASoftware visionOS" |
+| cleanup, shortcut | removes the build's leftovers; Start menu "Nexora visionOS" |
 
 Redoing a disk step after a finished install (`-From`/`-Only`) keeps your disks as `visionos\vision.qcow2.old` and
 `vision-silent.qcow2.old` (what visionOS wrote, on the old layers) and starts new ones; an `.old` an earlier redo

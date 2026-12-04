@@ -5,7 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 
-namespace ASoftware.Views
+namespace Nexora.Views
 {
     /// <summary>One system's device, drawn the way the app's logo draws its iPhone (as the Android app's DeviceView): a
     /// metal frame, a black front, and on its screen what the system last showed (Engine\Thumbs). iOS 26 is an iPhone

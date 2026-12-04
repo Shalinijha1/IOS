@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
     /// <summary>English and Turkish. XAML binds {Binding [Key], Source={x:Static e:L.I}}; code calls L.T(en, tr).</summary>
     public sealed class L : INotifyPropertyChanged

@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
     public class PlanStep
     {
@@ -30,7 +30,7 @@ namespace ASoftware.Engine
         public int Code;
     }
 
-    /// <summary>The install the launcher runs: installer\Setup-ASoftware.ps1 with the wizard's answers, followed by its
+    /// <summary>The install the launcher runs: installer\Setup-Nexora.ps1 with the wizard's answers, followed by its
     /// progress lines. One at a time; it survives the wizard being closed (the cards show it).</summary>
     public sealed class InstallJob
     {
@@ -48,7 +48,7 @@ namespace ASoftware.Engine
 
         InstallJob(InstallChoice c) { Choice = c; }
 
-        static string Setup => Path.Combine(AppPaths.Root, "installer", "Setup-ASoftware.ps1");
+        static string Setup => Path.Combine(AppPaths.Root, "installer", "Setup-Nexora.ps1");
 
         public static string Args(InstallChoice c, string mode)
         {

@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
     /// <summary>What the launcher knows of each OS: its scripts, folders, ports and disks, as the scripts lay them out.</summary>
     public static class Guests
@@ -35,7 +35,7 @@ namespace ASoftware.Engine
         public static int[] RamChoices(string os) => os == "watch" ? new[] { 2048, 3072, 4096 } : new[] { 3072, 4096, 6144, 8192 };
         /// <summary>The vCPU counts a start takes: visionOS has a device tree for 4, 6 and 8 (Start-visionOS.ps1 -Cpus), tvOS for 4, 6 and 8 too (Start-tvOS.ps1 -Cpus, 4 measured).</summary>
         public static int[] CpuChoices(string os) => os == "vision" || os == "tv" ? new[] { 4, 6, 8 } : new[] { 4, 8 };
-        public static string[] Windows(string os) => os == "ios16" ? new[] { "ASoftware iOS" } : os == "ios26" ? new[] { "ASoftware iOS 26" } : os == "vision" ? new[] { "ASoftware visionOS 27.2" } : os == "tv" ? new[] { "ASoftware tvOS 27.2" } : new[] { "ASoftware watchOS" };
+        public static string[] Windows(string os) => os == "ios16" ? new[] { "Nexora iOS" } : os == "ios26" ? new[] { "Nexora iOS 26" } : os == "vision" ? new[] { "Nexora visionOS 27.2" } : os == "tv" ? new[] { "Nexora tvOS 27.2" } : new[] { "Nexora watchOS" };
 
         /// <summary>Saves of the whole machine: the quick save closing the window makes, the way back, the Saves tab and a
         /// start that resumes one. Every control of that kind asks this, so a system without them is one place to say.

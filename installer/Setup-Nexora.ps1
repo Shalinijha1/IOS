@@ -1,28 +1,28 @@
-﻿# ASoftware iOS setup: one installer for iOS 16, iOS 26 or both, and watchOS 27.2, visionOS 27.2 and tvOS 27.2
+﻿# Nexora iOS setup: one installer for iOS 16, iOS 26 or both, and watchOS 27.2, visionOS 27.2 and tvOS 27.2
 # with iOS 26 or without it (then only the base they share with iOS 26: Install-iOS26.ps1 -Base, about 1 GB from
-# Apple) (Install-ASoftware.cmd runs it).
+# Apple) (Install-Nexora.cmd runs it).
 # It asks which, and for iOS 26 how the build runs its Linux tools: in WSL (fast; installing WSL
 # needs an administrator and a restart) or in a small Linux VM in our QEMU (no WSL). Before
 # anything starts it shows what each choice costs on this PC: the download (exact, from the two
 # installers' own tables), the disk space at the peak and after, and the time (measured per step on
 # our PC, scaled by this PC's cores and a 10 MB probe of Apple's CDN). Then it runs the two
 # installers as they are, each still usable on its own:
-#   installer\Install-ASoftware.ps1 (iOS 16), ios26\Install-iOS26.ps1 (iOS 26, or its -Base),
+#   installer\Install-Nexora.ps1 (iOS 16), ios26\Install-iOS26.ps1 (iOS 26, or its -Base),
 #   watchos\Install-watchOS.ps1 (watchOS), visionos\Install-visionOS.ps1 (visionOS) and tvos\Install-tvOS.ps1
 #   (tvOS), all on that base
 # from the install folder, in one work folder (<Dir>\work) that holds our QEMU once for both.
 # Both resume where they stopped, and so does this after a stop or a restart: its choices are in
-# %LOCALAPPDATA%\ASoftware\setup.json. While it runs, the window title shows the step, the time
+# %LOCALAPPDATA%\Nexora\setup.json. While it runs, the window title shows the step, the time
 # so far and the time left; at the end it prints what it took and where everything is.
 #
-#   Install-ASoftware.cmd [-Version ios16|ios26|both|watchos|ios16-watchos|visionos|ios16-visionos|tvos|ios16-tvos]
+#   Install-Nexora.cmd [-Version ios16|ios26|both|watchos|ios16-watchos|visionos|ios16-visionos|tvos|ios16-tvos]
 #                         [-Watch yes|no] [-Vision yes|no] [-Tv yes|no]
-#                         [-Linux wsl|helper] [-Dir D:\ASoftware] [-Lang en|tr] [-Yes] [-Estimate] [-List] [-Check] [-DryRun]
+#                         [-Linux wsl|helper] [-Dir D:\Nexora] [-Lang en|tr] [-Yes] [-Estimate] [-List] [-Check] [-DryRun]
 #     -Version, -Watch, -Vision, -Tv, -Linux   the answers to the questions (else it asks; -Watch, -Vision and -Tv
 #                        are for ios26 and both; watchos, ios16-watchos, visionos, ios16-visionos, tvos and ios16-tvos
 #                        install theirs without iOS 26)
 #     -Dir               the install folder: the app, and work\ for both iOS (default: <the fixed
-#                        drive with the most room>:\ASoftware; no spaces, as iOS 26's build wants;
+#                        drive with the most room>:\Nexora; no spaces, as iOS 26's build wants;
 #                        watchOS without iOS 26: the folder whose work\ has the base already, if any)
 #     -Yes               ask nothing: the defaults, and the answer to the WSL question is -IfNoWsl
 #     -IfNoWsl install|nowsl   when WSL is missing: install it now, or go on without it
@@ -31,7 +31,7 @@
 #     -Mbps N / -NoProbe the bandwidth to estimate with, instead of probing Apple's CDN
 #     -Pretend nowsl,novirt,helper   tests: as if WSL were missing, virtualization were off in
 #                        the firmware, or Install-iOS26.ps1 had the install without WSL
-#   iOS 16's options go to Install-ASoftware.ps1 (-Ipsw, -KeepIpsw, -QemuDist, -Cpus), iOS 26's to
+#   iOS 16's options go to Install-Nexora.ps1 (-Ipsw, -KeepIpsw, -QemuDist, -Cpus), iOS 26's to
 #   Install-iOS26.ps1 (-CloudOsIpsw, -IPhoneIpsw, -GpuPlugin, -Collections, -KeepBuildFiles,
 #   -BakeMinutes, -Ios26Config as its -Config), watchOS's to Install-watchOS.ps1 (-WatchIpsw,
 #   -WatchDir DIR[|DIR], -WatchQemu FOLDER as its -QemuFrom: our QEMU build with the watch's devices,
@@ -76,11 +76,11 @@ param(
     [string]$TvQemu = '',
     [string]$TvOta = '',
     [switch]$NoShortcut,
-    [string]$State = (Join-Path $env:LOCALAPPDATA 'ASoftware\setup.json')
+    [string]$State = (Join-Path $env:LOCALAPPDATA 'Nexora\setup.json')
 )
 $ErrorActionPreference = 'Stop'
 $src = (Resolve-Path "$PSScriptRoot\..").Path
-$Inst16 = Join-Path $src 'installer\Install-ASoftware.ps1'
+$Inst16 = Join-Path $src 'installer\Install-Nexora.ps1'
 $Inst26 = Join-Path $src 'ios26\Install-iOS26.ps1'
 $InstW = Join-Path $src 'watchos\Install-watchOS.ps1'
 $InstV = Join-Path $src 'visionos\Install-visionOS.ps1'
@@ -99,13 +99,13 @@ if (-not $Lang) {
     $Lang = if ((Get-UICulture).TwoLetterISOLanguageName -eq 'tr' -or (Get-Culture).TwoLetterISOLanguageName -eq 'tr') { 'tr' } else { 'en' }
 }
 function L([string]$en, [string]$tr) { if ($Lang -eq 'tr') { $tr } else { $en } }
-# Progress for ASoftware.exe, which sets ASOFT_PROGRESS=1 (the installers write theirs, ##asoft|step|..., too):
+# Progress for Nexora.exe, which sets ASOFT_PROGRESS=1 (the installers write theirs, ##asoft|step|..., too):
 #   plan|VER|ID|SECONDS|DOWNLOAD BYTES|ADD GB|KEEP GB|DONE 0/1|TITLE   the chosen steps, in order (VER ios16, ios26, watch, vision, tv)
 #   option|KEY|DOWNLOAD|SECONDS|PEAK|AFTER   each row of the estimate table (ios16, ios26-wsl, ios26-helper, watch, vision, tv)
 #   total|DOWNLOAD|SECONDS|PEAK|AFTER|NEED|FREE|BANDWIDTH NOTE   the choice as a whole (bytes, seconds)
 #   warn|TEXT, stop|TEXT, end|VER|CODE (each installer), end|setup|CODE, wsl-restart
 function Emit([object[]]$f) { if ($env:ASOFT_PROGRESS -ceq '1') { Write-Host ('##asoft|' + (@($f | ForEach-Object { "$_" -replace '[|\r\n]', ' ' }) -join '|')) } }
-# ASoftware.exe's "pause after this step": the file ASOFT_PAUSE_FILE names (the installers stop before their
+# Nexora.exe's "pause after this step": the file ASOFT_PAUSE_FILE names (the installers stop before their
 # next step with exit 5; this before the next installer)
 function Pause-Requested { [bool]($env:ASOFT_PAUSE_FILE -and (Test-Path -LiteralPath $env:ASOFT_PAUSE_FILE)) }
 function Fail([string]$why, [int]$code = 1) { Emit 'stop', $why; Emit 'end', 'setup', $code; Write-Host ''; Write-Host $why -ForegroundColor Red; exit $code }
@@ -126,7 +126,7 @@ $Pretends = @($Pretend -split '[,\s]+' | Where-Object { $_ })
 foreach ($p in $Pretends) { if (@('nowsl', 'novirt', 'helper') -cnotcontains $p) { Fail "-Pretend $p`: nowsl, novirt or helper" } }
 $ReadOnly = $Estimate -or $List -or $Check -or $DryRun
 # iOS 26's settings (Install-iOS26.ps1's -Config), which the base watchOS shares with it names too
-$Cfg26File = if ($Ios26Config) { [IO.Path]::GetFullPath($Ios26Config) } else { Join-Path $env:LOCALAPPDATA 'ASoftware iOS 26\ios26.config.json' }
+$Cfg26File = if ($Ios26Config) { [IO.Path]::GetFullPath($Ios26Config) } else { Join-Path $env:LOCALAPPDATA 'Nexora iOS 26\ios26.config.json' }
 
 # --- Running tools ---------------------------------------------------------------------------
 # A native tool's output lines and exit code; Windows PowerShell 5.1 turns its stderr into
@@ -695,17 +695,17 @@ function Tv-Sources([string]$qemuDir) {
        TvQemu = $(if ($WantTv -and $qemuDir) { $qemuDir } else { '' })
        TvOta = $(if ($WantTv -and $TvOta) { [IO.Path]::GetFullPath($TvOta) } else { '' }) }
 }
-# The install folder when -Dir does not say: <the fixed drive with the most room>:\ASoftware
+# The install folder when -Dir does not say: <the fixed drive with the most room>:\Nexora
 function Default-Dir {
     $best = [IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady } |
         Sort-Object AvailableFreeSpace -Descending | Select-Object -First 1
-    Join-Path $best.Name 'ASoftware'
+    Join-Path $best.Name 'Nexora'
 }
 
 # --- Start -------------------------------------------------------------------------------------
-$host.UI.RawUI.WindowTitle = L 'ASoftware iOS setup' 'ASoftware iOS kurulumu'
+$host.UI.RawUI.WindowTitle = L 'Nexora iOS setup' 'Nexora iOS kurulumu'
 Write-Host ''
-Write-Host (L 'ASoftware iOS setup' 'ASoftware iOS kurulumu') -ForegroundColor Cyan
+Write-Host (L 'Nexora iOS setup' 'Nexora iOS kurulumu') -ForegroundColor Cyan
 if ($Pretends) { Write-Host "  (-Pretend $($Pretends -join ','))" -ForegroundColor Yellow }
 $Pc = Get-Pc
 Write-Host ("  {0}; {1} {2}, {3} GB RAM; Windows {4}" -f $Pc.Cpu, $Pc.Cores, (L 'logical processors' 'mantıksal işlemci'), $Pc.Ram, $Pc.Os) -ForegroundColor DarkGray
@@ -907,7 +907,7 @@ if ($Want26) {
                 }
                 if ($code -ne 0 -and $code -ne 3010) { Fail ((L "wsl --install ended with $code." "wsl --install $code ile bitti.") + ' ' + (L 'Run it in an administrator PowerShell to see why: wsl --install --no-distribution' 'Nedenini görmek için yönetici PowerShell''de çalıştırın: wsl --install --no-distribution')) }
                 Write-Host ''
-                Write-Host (L 'WSL is installed. Restart Windows, then run Install-ASoftware.cmd again (or the same one-liner): it goes on where it stopped.' 'WSL kuruldu. Windows''u yeniden başlatın, sonra Install-ASoftware.cmd''yi (ya da aynı tek satırı) yeniden çalıştırın: kaldığı yerden devam eder.') -ForegroundColor Green
+                Write-Host (L 'WSL is installed. Restart Windows, then run Install-Nexora.cmd again (or the same one-liner): it goes on where it stopped.' 'WSL kuruldu. Windows''u yeniden başlatın, sonra Install-Nexora.cmd''yi (ya da aynı tek satırı) yeniden çalıştırın: kaldığı yerden devam eder.') -ForegroundColor Green
                 Emit 'wsl-restart'
                 exit 3010
             }
@@ -920,8 +920,8 @@ if (-not $Dir) { $Dir = Default-Dir }
 $Dir = [IO.Path]::GetFullPath($Dir).TrimEnd('\')
 $Work = Join-Path $Dir 'work'
 if ($Want26 -and $Work -cnotmatch '^[A-Za-z]:\\[^\s''"`$;&|<>()]+$') {
-    Fail ((L "iOS 26's build needs an install folder on a drive letter, without spaces or shell characters: $Dir. Give another with -Dir (say D:\ASoftware)." `
-             "iOS 26 kurulumu sürücü harfli, boşluk ve kabuk karakteri içermeyen bir klasör ister: $Dir. -Dir ile başka birini verin (örneğin D:\ASoftware).")) 2
+    Fail ((L "iOS 26's build needs an install folder on a drive letter, without spaces or shell characters: $Dir. Give another with -Dir (say D:\Nexora)." `
+             "iOS 26 kurulumu sürücü harfli, boşluk ve kabuk karakteri içermeyen bir klasör ister: $Dir. -Dir ile başka birini verin (örneğin D:\Nexora).")) 2
 }
 $QemuThere = Test-Path (Join-Path $Work 'qemu\qemu-system-aarch64.exe')
 # watchOS's QEMU: -WatchQemu, else -QemuDist (the package's qemu\bin) when it is a watch build, else what
@@ -1058,7 +1058,7 @@ if ($Estimate -or $DryRun) {
         }
     }
 }
-# (ASoftware.exe's estimate goes on through the preflight below, for its warnings)
+# (Nexora.exe's estimate goes on through the preflight below, for its warnings)
 if ($Estimate -and $env:ASOFT_PROGRESS -cne '1') { exit 0 }
 
 # --- 5. Preflight ------------------------------------------------------------------------------
@@ -1201,7 +1201,7 @@ if (-not $Has26Linux -and $Want26 -and $Linux -eq 'helper') {
 if ($List -or $Check) {
     $mode = if ($List) { '-List' } else { '-Check' }
     $rc = 0
-    if ($Want16) { Write-Host ''; Write-Host "== iOS 16 ($mode)" -ForegroundColor Cyan; $rc = [Math]::Max($rc, (Run-Installer (Join-Path $runFrom 'installer\Install-ASoftware.ps1') ($Args16 + $mode))) }
+    if ($Want16) { Write-Host ''; Write-Host "== iOS 16 ($mode)" -ForegroundColor Cyan; $rc = [Math]::Max($rc, (Run-Installer (Join-Path $runFrom 'installer\Install-Nexora.ps1') ($Args16 + $mode))) }
     if ($Want26) { Write-Host ''; Write-Host "== iOS 26 ($mode)" -ForegroundColor Cyan; $rc = [Math]::Max($rc, (Run-Installer (Join-Path $runFrom 'ios26\Install-iOS26.ps1') ($Args26 + $mode))) }
     # (Install-watchOS.ps1 lists its steps for both)
     if ($WantWatch) { Write-Host ''; Write-Host '== watchOS (-List)' -ForegroundColor Cyan; $rc = [Math]::Max($rc, (Run-Installer (Join-Path $runFrom 'watchos\Install-watchOS.ps1') ($ArgsW + '-List'))) }
@@ -1297,8 +1297,8 @@ $titler = [powershell]::Create()
                     for ($i = $idx + 1; $i -lt $plan.Count; $i++) { $left += $plan[$i].Est }
                     $name = switch ($plan[$idx].Ver) { 'ios16' { 'iOS 16' } 'watch' { 'watchOS' } 'vision' { 'visionOS' } 'tv' { 'tvOS' } default { $name26 } }
                     $el = T ((Get-Date) - $t0).TotalSeconds
-                    [Console]::Title = if ($tr) { "ASoftware $name - adım $($idx + 1)/$($plan.Count) $($plan[$idx].Id) - $el geçti, ~$(T $left) kaldı" }
-                                       else { "ASoftware $name - step $($idx + 1)/$($plan.Count) $($plan[$idx].Id) - $el elapsed, ~$(T $left) left" }
+                    [Console]::Title = if ($tr) { "Nexora $name - adım $($idx + 1)/$($plan.Count) $($plan[$idx].Id) - $el geçti, ~$(T $left) kaldı" }
+                                       else { "Nexora $name - step $($idx + 1)/$($plan.Count) $($plan[$idx].Id) - $el elapsed, ~$(T $left) left" }
                 }
             }
         } catch { }
@@ -1317,7 +1317,7 @@ try {
     # the app and our QEMU, once for both (the iOS 16 installer's step 1)
     if ($DryRun) {
         if ($Want26 -and -not $Want16) {
-            Write-Host ''; Write-Host '== app (installer\Install-ASoftware.ps1 -AppOnly)' -ForegroundColor Cyan
+            Write-Host ''; Write-Host '== app (installer\Install-Nexora.ps1 -AppOnly)' -ForegroundColor Cyan
             $rc = Run-Installer $Inst16 ($Args16 + '-AppOnly', '-KeepQemuZip', '-DryRun')
         }
     } else {
@@ -1332,13 +1332,13 @@ try {
     foreach ($v in @('ios16', 'ios26', 'watch', 'vision', 'tv')) {
         if (($v -eq 'ios16' -and -not $Want16) -or ($v -eq 'ios26' -and -not $Want26) -or ($v -eq 'watch' -and -not $WantWatch) -or ($v -eq 'vision' -and -not $WantVision) -or ($v -eq 'tv' -and -not $WantTv)) { continue }
         $name = switch ($v) { 'ios16' { 'iOS 16' } 'ios26' { if ($BaseOnly) { L "The base $SysEn share with iOS 26" "$SysTr'un iOS 26 ile paylaştığı taban" } else { 'iOS 26' } } 'watch' { 'watchOS' } 'vision' { 'visionOS' } 'tv' { 'tvOS' } }
-        # ASoftware.exe asked for a pause: before the next installer, as the installers do before a step
+        # Nexora.exe asked for a pause: before the next installer, as the installers do before a step
         if (-not $DryRun -and (Pause-Requested)) { $rc = 5; Emit 'paused', $v, ''; break }
         Write-Host ''
         Write-Host ("=== $name" + $(if ($v -eq 'ios26') { ' (' + (Linux-Name $Linux) + ')' }) + $(if ($DryRun) { ' -DryRun' })) -ForegroundColor Cyan
         $sync.PhaseStart = Get-Date; $sync.Phase = $v
         $ts = Get-Date
-        if ($v -eq 'ios16') { $rc = Run-Installer (Join-Path $runFrom 'installer\Install-ASoftware.ps1') ($Args16 + $(if ($DryRun) { '-DryRun' } else { @() })) }
+        if ($v -eq 'ios16') { $rc = Run-Installer (Join-Path $runFrom 'installer\Install-Nexora.ps1') ($Args16 + $(if ($DryRun) { '-DryRun' } else { @() })) }
         elseif ($v -eq 'ios26') { $rc = Run-Installer (Join-Path $runFrom 'ios26\Install-iOS26.ps1') ($Args26 + $(if ($DryRun) { '-DryRun' } else { @() })) }
         elseif ($v -eq 'watch') { $rc = Run-Installer (Join-Path $runFrom 'watchos\Install-watchOS.ps1') ($ArgsW + $(if ($DryRun) { '-DryRun' } else { @() })) }
         elseif ($v -eq 'vision') { $rc = Run-Installer (Join-Path $runFrom 'visionos\Install-visionOS.ps1') ($ArgsV + $(if ($DryRun) { '-DryRun' } else { @() })) }
@@ -1365,7 +1365,7 @@ if ($DryRun) {
 # --- 7. What it took ---------------------------------------------------------------------------
 $t1 = Get-Date
 $lines = @()
-$lines += (L 'ASoftware iOS setup' 'ASoftware iOS kurulumu') + " $(Version-Name $Version)$(if ($WantWatch -and $Version -cne 'watchos' -and $Version -cne 'ios16-watchos') { ' + watchOS' })$(if ($WantVision -and -not $VisionVer) { ' + visionOS' })$(if ($WantTv -and -not $TvVer) { ' + tvOS' })$(if ($Want26) { ' (' + (Linux-Name $Linux) + ')' }): $($t0.ToString('yyyy-MM-dd HH:mm')) - $($t1.ToString('HH:mm'))"
+$lines += (L 'Nexora iOS setup' 'Nexora iOS kurulumu') + " $(Version-Name $Version)$(if ($WantWatch -and $Version -cne 'watchos' -and $Version -cne 'ios16-watchos') { ' + watchOS' })$(if ($WantVision -and -not $VisionVer) { ' + visionOS' })$(if ($WantTv -and -not $TvVer) { ' + tvOS' })$(if ($Want26) { ' (' + (Linux-Name $Linux) + ')' }): $($t0.ToString('yyyy-MM-dd HH:mm')) - $($t1.ToString('HH:mm'))"
 $lines += (L 'Time' 'Süre') + ": $(Fmt-Time ($t1 - $t0).TotalSeconds) (" + (L 'estimate' 'tahmin') + " $(Fmt-Time $Total.S))"
 foreach ($v in $results.Keys) {
     $r = $results[$v]
@@ -1407,12 +1407,12 @@ if ($null -ne $net0) {
 }
 $lines += (L 'Where' 'Nerede') + ':'
 $lines += "  $Dir   (" + (L 'the app' 'uygulama') + '), ' + "$Work   (" + (L 'disks, downloads, runs' 'diskler, indirilenler, çalışmalar') + ')'
-if ($Want16) { $lines += '  iOS 16: ' + (Join-Path $Dir 'Start-iOS.cmd') + $(if (-not $NoShortcut) { ' (' + (L 'desktop shortcut "ASoftware iOS"' 'masaüstü kısayolu "ASoftware iOS"') + ')' }) }
-if ($Want26 -and -not $BaseOnly) { $lines += '  iOS 26: ' + (Join-Path $Dir 'ios26\Start-iOS26.cmd') + $(if (-not $NoShortcut) { ' (' + (L 'Start menu "ASoftware iOS 26"' 'Başlat menüsü "ASoftware iOS 26"') + ')' }) + '; ' + (L 'logs' 'loglar') + ': ' + (Join-Path $Work 'install\logs') }
-if ($WantWatch) { $lines += '  watchOS: ' + (Join-Path $Dir 'Start-watchOS.cmd') + $(if (-not $NoShortcut) { ' (' + (L 'Start menu "ASoftware watchOS"' 'Başlat menüsü "ASoftware watchOS"') + ')' }) }
-if ($WantVision) { $lines += '  visionOS: ' + (Join-Path $Dir 'Start-visionOS.cmd') + $(if (-not $NoShortcut) { ' (' + (L 'Start menu "ASoftware visionOS"' 'Başlat menüsü "ASoftware visionOS"') + ')' }) }
+if ($Want16) { $lines += '  iOS 16: ' + (Join-Path $Dir 'Start-iOS.cmd') + $(if (-not $NoShortcut) { ' (' + (L 'desktop shortcut "Nexora iOS"' 'masaüstü kısayolu "Nexora iOS"') + ')' }) }
+if ($Want26 -and -not $BaseOnly) { $lines += '  iOS 26: ' + (Join-Path $Dir 'ios26\Start-iOS26.cmd') + $(if (-not $NoShortcut) { ' (' + (L 'Start menu "Nexora iOS 26"' 'Başlat menüsü "Nexora iOS 26"') + ')' }) + '; ' + (L 'logs' 'loglar') + ': ' + (Join-Path $Work 'install\logs') }
+if ($WantWatch) { $lines += '  watchOS: ' + (Join-Path $Dir 'Start-watchOS.cmd') + $(if (-not $NoShortcut) { ' (' + (L 'Start menu "Nexora watchOS"' 'Başlat menüsü "Nexora watchOS"') + ')' }) }
+if ($WantVision) { $lines += '  visionOS: ' + (Join-Path $Dir 'Start-visionOS.cmd') + $(if (-not $NoShortcut) { ' (' + (L 'Start menu "Nexora visionOS"' 'Başlat menüsü "Nexora visionOS"') + ')' }) }
 if ($WantTv) {
-    $lines += '  tvOS: ' + (Join-Path $Dir 'Start-tvOS.cmd') + $(if (-not $NoShortcut) { ' (' + (L 'Start menu "ASoftware tvOS"' 'Başlat menüsü "ASoftware tvOS"') + ')' })
+    $lines += '  tvOS: ' + (Join-Path $Dir 'Start-tvOS.cmd') + $(if (-not $NoShortcut) { ' (' + (L 'Start menu "Nexora tvOS"' 'Başlat menüsü "Nexora tvOS"') + ')' })
     $lines += '    ' + (L 'tvOS is a research preview: Home and Settings only. About shows Activation: Failed, Search and the Apple TV app say they are not available, keys answer slowly, saves are untested.' 'tvOS bir araştırma önizlemesi: yalnız Home ve Ayarlar. Hakkında Activation: Failed yazar, Search ve Apple TV uygulaması kullanılamıyor der, tuşlar yavaş yanıt verir, kayıtlar sınanmadı.')
 }
 Write-Host ''
@@ -1421,7 +1421,7 @@ try { Set-Content (Join-Path $Dir 'install-summary.txt') $lines -Encoding UTF8 }
 if ($rc -eq 5) {
     Save-State @{ Stage = 'paused' }
     Write-Host ''
-    Write-Host (L 'The install is paused. Run Install-ASoftware.cmd (or ASoftware.exe) again to go on where it stopped.' 'Kurulum duraklatıldı. Kaldığı yerden sürdürmek için Install-ASoftware.cmd''yi (ya da ASoftware.exe''yi) yeniden çalıştırın.') -ForegroundColor Yellow
+    Write-Host (L 'The install is paused. Run Install-Nexora.cmd (or Nexora.exe) again to go on where it stopped.' 'Kurulum duraklatıldı. Kaldığı yerden sürdürmek için Install-Nexora.cmd''yi (ya da Nexora.exe''yi) yeniden çalıştırın.') -ForegroundColor Yellow
     Emit 'end', 'setup', 5
     exit 5
 }
@@ -1429,23 +1429,23 @@ if ($rc) {
     Emit 'end', 'setup', $rc
     Save-State @{ Stage = 'failed' }
     Write-Host ''
-    Write-Host (L 'The install stopped. Fix what the installer says above and run Install-ASoftware.cmd again: it goes on where it stopped.' 'Kurulum durdu. Kurucunun yukarıda söylediğini düzeltip Install-ASoftware.cmd''yi yeniden çalıştırın: kaldığı yerden devam eder.') -ForegroundColor Yellow
+    Write-Host (L 'The install stopped. Fix what the installer says above and run Install-Nexora.cmd again: it goes on where it stopped.' 'Kurulum durdu. Kurucunun yukarıda söylediğini düzeltip Install-Nexora.cmd''yi yeniden çalıştırın: kaldığı yerden devam eder.') -ForegroundColor Yellow
     exit $rc
 }
-# ASoftware.exe: one place to start, set up and save every OS (the package has it from this version on)
-$appExe = Join-Path $Dir 'ASoftware.exe'
+# Nexora.exe: one place to start, set up and save every OS (the package has it from this version on)
+$appExe = Join-Path $Dir 'Nexora.exe'
 if (-not $NoShortcut -and (Test-Path -LiteralPath $appExe)) {
     try {
         $shell = New-Object -ComObject WScript.Shell
         foreach ($place in [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs')) {
-            $link = $shell.CreateShortcut((Join-Path $place 'ASoftware.lnk'))
+            $link = $shell.CreateShortcut((Join-Path $place 'Nexora.lnk'))
             $link.TargetPath = $appExe
             $link.WorkingDirectory = $Dir
             $link.Description = L 'Install, start and set up iOS, watchOS and visionOS' 'iOS, watchOS ve visionOS kur, başlat, ayarla'
             $link.Save()
         }
-        Write-Host (L 'ASoftware is on the desktop and in the Start menu.' 'ASoftware masaüstünde ve Başlat menüsünde.')
-    } catch { Write-Host "ASoftware.lnk: $($_.Exception.Message)" -ForegroundColor Yellow }
+        Write-Host (L 'Nexora is on the desktop and in the Start menu.' 'Nexora masaüstünde ve Başlat menüsünde.')
+    } catch { Write-Host "Nexora.lnk: $($_.Exception.Message)" -ForegroundColor Yellow }
 }
 Save-State @{ Stage = 'done' }
 Emit 'end', 'setup', 0

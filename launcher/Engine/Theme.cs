@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using Microsoft.Win32;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
     /// <summary>Dark and light, following Windows (Settings > Personalization > Colors, "app mode") unless chosen.
     /// The brushes are application resources the XAML takes as DynamicResource, so a switch repaints at once.</summary>
@@ -50,8 +50,8 @@ namespace ASoftware.Engine
                 B("Line", "#26262A"); B("LineStrong", "#3A3A3F");
                 B("Text", "#F5F5F7"); B("Text2", "#A1A1A6"); B("Text3", "#86868B");
                 B("Hover", "#12FFFFFF"); B("Pressed", "#20FFFFFF");
-                B("Accent", "#6CB2FF");
-                B("Good", "#32D74B"); B("Warn", "#FF9F0A"); B("Bad", "#FF5A50"); B("Info", "#6CB2FF");
+                B("Accent", "#8C9DFF");
+                B("Good", "#32D74B"); B("Warn", "#FF9F0A"); B("Bad", "#FF5A50"); B("Info", "#8C9DFF");
                 B("Idle", "#48484A");
                 B("Track", "#2A2A2E"); B("SwitchOff", "#39393D"); B("SegOn", "#3A3A3F");
                 // the main button: a light capsule
@@ -66,8 +66,8 @@ namespace ASoftware.Engine
                 B("Line", "#E2E2E7"); B("LineStrong", "#C7C7CC");
                 B("Text", "#1D1D1F"); B("Text2", "#48484C"); B("Text3", "#6E6E73");
                 B("Hover", "#0A000000"); B("Pressed", "#16000000");
-                B("Accent", "#0A6CDE");
-                B("Good", "#1FA83C"); B("Warn", "#B86E00"); B("Bad", "#D70015"); B("Info", "#0A6CDE");
+                B("Accent", "#4F46E5");
+                B("Good", "#1FA83C"); B("Warn", "#B86E00"); B("Bad", "#D70015"); B("Info", "#4F46E5");
                 B("Idle", "#C7C7CC");
                 B("Track", "#E5E5EA"); B("SwitchOff", "#E5E5EA"); B("SegOn", "#FFFFFF");
                 B("Fill", "#1D1D1F"); B("FillHover", "#3A3A3C"); B("FillPressed", "#505053"); B("FillText", "#FFFFFF");

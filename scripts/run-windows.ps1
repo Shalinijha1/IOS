@@ -1,4 +1,4 @@
-# ASoftware iOS: boot iOS 16 in a QEMU window on Windows (native QEMU, no WSL at run time).
+# Nexora iOS: boot iOS 16 in a QEMU window on Windows (native QEMU, no WSL at run time).
 #   powershell -ExecutionPolicy Bypass -File scripts\run-windows.ps1 [-Cpus 4] [-Kernel PATH] [-Keep]
 # The window shows the ramfb scanout of the framebuffer; the kernel log goes to
 # <out>\run\serial.txt. Guest writes are discarded unless -Keep is given.
@@ -14,7 +14,7 @@ param(
     # the BQL held), and with window-close=off closing the window powers iOS down (0003). An older
     # install's QEMU 11.1.2 (work\qemu\v11.1.2-asoft) when there is no newer one; the installed QEMU
     # when neither is there.
-    # 0004 titles the window with -name alone ("ASoftware iOS")
+    # 0004 titles the window with -name alone ("Nexora iOS")
     [string]$Qemu = $(if (Test-Path "$Work\qemu\qemu-system-aarch64.exe") { "$Work\qemu\qemu-system-aarch64.exe" }
                       else { "$Work\qemu\v11.1.2-asoft\qemu-system-aarch64.exe" }),
     # 0102 tells QEMU when iOS turns the display off (side bar: Screen off, Wake); 0103 sets the
@@ -26,7 +26,7 @@ param(
     # kernel 0099 so wallpaper posters and widgets are registered; v3, asoftinstalld that starts at
     # boot; v4, the asoftinstalld that also sets the time zone and keeps the display from dimming;
     # v5, tools/sweet-root-tweaks.py again (no driverkitd, no crash-looping plug-ins)
-    # The installer's disk is ios16-base.qcow2 (installer/Install-ASoftware.ps1).
+    # The installer's disk is ios16-base.qcow2 (installer/Install-Nexora.ps1).
     [string]$Disk = $(if (Test-Path "$Work\root\ios16-base.qcow2") { "$Work\root\ios16-base.qcow2" }
                       else { "$Work\root\ios16-root-20H392-v5.qcow2" }),
     # gl=on: the GPU scales the 1080x2400 frame; plain gtk scales it on the QEMU main loop and
@@ -201,6 +201,8 @@ function Watch-Running([int]$port, [string]$file) {
 if ($quickBoot) { $Display += ',quick-boot=on' }
 
 $repo = Resolve-Path "$PSScriptRoot\.."
+# Nexora's logo as the QEMU window's icon and side-bar logo (our QEMU reads asoftware.png beside its exe)
+try { $nx = Join-Path $PSScriptRoot '..\assets\logo-256.png'; if (Test-Path $nx) { Copy-Item $nx (Join-Path (Split-Path $Qemu) 'asoftware.png') -Force -ErrorAction Stop } } catch { }
 $out = "$Work\runs\win-$(Get-Date -Format yyyyMMdd-HHmmss)"
 New-Item -ItemType Directory -Force $out | Out-Null
 
@@ -258,7 +260,7 @@ try {
     Invoke-Tool $python tools\mkpayload.py $Kernel "$out\qemu.adt" "$out\payload.bin" --cmdline $bootArgs
     $qemuArgs = @("$out\payload.bin", "$out\run", '--disk', $Disk, '--smp', $Cpus,
         '--display', $Display, '--qemu-log', 'guest_errors,unimp', '--qmp-tcp', $QmpPort,
-        '--name', 'ASoftware iOS')
+        '--name', 'Nexora iOS')
     if (-not $Keep) { $qemuArgs += '--snapshot' }
     if ($NoNet) { $qemuArgs += '--net', 'none' }
     # From here on the disk goes on from this start: a quick save, resumed now or not, is the way back

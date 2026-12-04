@@ -1,5 +1,5 @@
 @echo off
-rem ASoftware iOS. One click: boot iOS 16 in a QEMU window, keeping what iOS writes (settings, apps) in
+rem Nexora iOS. One click: boot iOS 16 in a QEMU window, keeping what iOS writes (settings, apps) in
 rem the user disk root\ios16-user.qcow2 of the work folder (ASOFT_WORK, default work\ here).
 rem "Start-iOS.cmd -Reset" starts over with a new user disk.
 rem In the window: side bar buttons, or F1 Home, F2 side button, F3/F4 volume; mouse = touch.

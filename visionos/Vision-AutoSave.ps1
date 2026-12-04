@@ -1,4 +1,4 @@
-# ASoftware visionOS: the automatic quick save, as watchOS's (watchos\Watch-AutoSave.ps1).
+# Nexora visionOS: the automatic quick save, as watchOS's (watchos\Watch-AutoSave.ps1).
 # Start-visionOS.ps1 starts it, hidden, after a cold start with quick boot on, on a disk with no save yet
 # (a save already there is the way back, and only closing the window replaces it). After a start visionOS
 # works through its own start-up: the room after about 4 minutes, Home after about 5 on 8 vCPUs, and then

@@ -1,4 +1,4 @@
-# ASoftware tvOS launcher: tvOS 27.2 (Apple TV 4K, 3rd generation, AppleTV14,1) on -M vresearch, from the work
+# Nexora tvOS launcher: tvOS 27.2 (Apple TV 4K, 3rd generation, AppleTV14,1) on -M vresearch, from the work
 # folder Install-tvOS.ps1 built it in (the iOS 26 install's, with its tvos\ folder), on the install's one QEMU
 # (<work>\qemu, which runs iOS 16, iOS 26, watchOS and visionOS too).
 #   Start-tvOS.cmd [-Work D:\ios26] [-Resolution 1080|2160] [-Cpus 4|6|8] [-NoNet] [-NoFrame] [-Snapshot]
@@ -34,7 +34,7 @@
 # resumes it in seconds instead of booting. A save is resumed once; then it stays as a way back (-LoadState
 # asoft-quick goes back to it) until the next save replaces it, and a start boots tvOS from its disk as it was left.
 # -LoadState NAME resumes another saved state (the TV window's side bar, Save state, makes them). A state loads only
-# into the machine it was saved from: its resolution, -Cpus, RAM, network and -HostGpu (as ASoftware.exe keeps a
+# into the machine it was saved from: its resolution, -Cpus, RAM, network and -HostGpu (as Nexora.exe keeps a
 # save's settings). What a start does not give on its command line it takes from the state it resumes; a start that
 # gives other values boots instead, and the quick save stays as the way back (a changed setting never removes a
 # save; -LoadState with other values stops and says which). Each start of the disk notes its settings and time in
@@ -46,7 +46,7 @@
 # in tvos\runs\<Name> (serial.log, qemu.log, stderr.log, cmdline.txt). Prints "started EXE pid N -> RUN FOLDER".
 param(
     [string]$Work = '',
-    [string]$Config = (Join-Path $env:LOCALAPPDATA 'ASoftware iOS 26\ios26.config.json'),
+    [string]$Config = (Join-Path $env:LOCALAPPDATA 'Nexora iOS 26\ios26.config.json'),
     [string]$Name = '',
     [ValidateSet(4, 6, 8)][int]$Cpus = 4,
     # '' (not given): see -Resolution above
@@ -104,7 +104,7 @@ $TvPorts = @(4501, 4502, 4503)
 if (-not $Work) {
     if (Test-Path $Config) { try { $Work = [string](Get-Content $Config -Raw | ConvertFrom-Json).Work } catch { } }
 }
-$installIt = 'run Install-ASoftware.cmd and answer yes to tvOS (it is built on iOS 26''s base), or tvos\Install-tvOS.cmd on an iOS 26 install'
+$installIt = 'run Install-Nexora.cmd and answer yes to tvOS (it is built on iOS 26''s base), or tvos\Install-tvOS.cmd on an iOS 26 install'
 if (-not $Work -or -not (Test-Path -LiteralPath ([IO.Path]::Combine($Work, 'tvos')))) {
     throw "no tvOS install found$(if ($Work) { " in $Work" }): $installIt (or give -Work)"
 }
@@ -119,7 +119,7 @@ $userDisk = -not $Disk
 if (-not $Disk) { $Disk = 'tvos\tv.qcow2' }
 if (-not $Tc) { $Tc = 'tvos\roott.tc' }
 $diskPath = In-Work $Disk
-$goOn = 'run tvos\Install-tvOS.cmd (or Install-ASoftware.cmd) again: it goes on where it stopped'
+$goOn = 'run tvos\Install-tvOS.cmd (or Install-Nexora.cmd) again: it goes on where it stopped'
 function Need-Files([string[]]$files) {
     foreach ($n in @($files | Where-Object { -not (Test-Path -LiteralPath $_) })) {
         if ($userDisk -and $n -ceq "$diskPath.ready") {
@@ -182,7 +182,7 @@ function Remove-QuickState {
 # --- The settings a state depends on ---------------------------------------------------------------
 # A state loads only into the machine it was saved from (QEMU refuses another vCPU count or set of devices; another
 # frame buffer and device tree would leave tvOS drawing for the screen it was saved on): the mode, the vCPUs, the
-# RAM, the network card and the PC's GPU, written as ASoftware.exe writes a save's settings (Guests.Shape, with
+# RAM, the network card and the PC's GPU, written as Nexora.exe writes a save's settings (Guests.Shape, with
 # res=). <disk>.starts has one line per start of the install's disk, "<unix time> <settings>", the time taken just
 # before QEMU starts: a state saved in a run (closing the window, Tv-AutoSave.ps1, the side bar) is newer than its
 # start's line and older than the next one's.
@@ -309,6 +309,8 @@ function Qemu-Probe([string]$path, [string[]]$argv, [int]$ms = 20000) {
     $out.Result + "`n" + $err.Result
 }
 $probeExe = Join-Path (Split-Path $Exe) 'qemu-system-aarch64.exe'
+# Nexora's logo as the QEMU window's icon and side-bar logo (our QEMU reads asoftware.png beside its exe)
+try { $nx = Join-Path $PSScriptRoot '..\assets\logo-256.png'; if (Test-Path $nx) { Copy-Item $nx (Join-Path (Split-Path $Exe) 'asoftware.png') -Force -ErrorAction Stop } } catch { }
 if (-not (Test-Path $probeExe)) { $probeExe = $Exe }
 $machineHelp = Qemu-Probe $probeExe @('-M', 'vresearch,help')
 if ($machineHelp -cnotmatch '\bunauth-root=') {
@@ -401,7 +403,7 @@ $machine = "vresearch,fb=$($mode.Fb),unauth-root=on,pvg=reims,aks-stub=on,amfi-l
            $(if ($loadDate) { ',loadvm-date=on' }) + $(if ($MaxFps) { ",max-fps=$MaxFps" }) + $(if ($ppiValue) { ",ppi=$ppiValue" })
 function Q([string]$a) { '"' + $a + '"' }
 $qargs = @(
-    '-name', (Q 'ASoftware tvOS 27.2'),
+    '-name', (Q 'Nexora tvOS 27.2'),
     '-M', $machine,
     '-bootkc', (Q (In-Work 'tvos\bootkc-t')), '-sptm', (Q (In-Work 'fw\sptm')), '-txm', (Q (In-Work 'fw\txm')),
     '-dtree', (Q (In-Work $tree)), '-tc', (Q (In-Work $Tc)), '-ramdisk', (Q (In-Work 'rd-shell.hfs')),

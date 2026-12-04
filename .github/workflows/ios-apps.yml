@@ -1,6 +1,6 @@
 name: ios-apps
 
-# Our own iOS binaries (ASoftware): asoftinstalld (installs .ipa files dropped into
+# Our own iOS binaries (Nexora): asoftinstalld (installs .ipa files dropped into
 # an inbox, see apps/asoftinstalld/main.m) and Hello.ipa (a minimal UIKit app to
 # test it). Both are ad-hoc signed; SWEET accepts any signer. Both carry an
 # __TEXT,__asoftware section and a copyright in their Info.plist.

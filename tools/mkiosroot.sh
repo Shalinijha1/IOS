@@ -4,7 +4,7 @@
 #
 #   mkiosroot.sh OS.dmg SYSTEMOS.dmg APPOS.dmg OUT.img [SIZE]     (SIZE default 16G)
 #
-# OUT may also be a block device (the ASoftware helper VM builds onto its virtio
+# OUT may also be a block device (the Nexora helper VM builds onto its virtio
 # disk), which is used whole. The .dmg arguments may be block devices too.
 #
 # The IPSW images are raw APFS with LZBITMAP-compressed files: they are read

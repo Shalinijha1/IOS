@@ -1,7 +1,7 @@
-<Application x:Class="ASoftware.App"
+<Application x:Class="Nexora.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:v="clr-namespace:ASoftware.Views"
+             xmlns:v="clr-namespace:Nexora.Views"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
         <!-- the colours are set by Engine\Theme.cs (dark / light) as these keys; these are the dark ones -->

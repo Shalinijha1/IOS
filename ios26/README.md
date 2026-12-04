@@ -1,10 +1,10 @@
 <div align="center">
 
-# ASoftware iOS 26 (research preview)
+# Nexora iOS 26 (research preview)
 
 **iOS 26 in a window on a Windows PC, its interface drawn by the PC's own GPU.**
 
-<img src="screenshots/ios26-gpu.gif" width="420" alt="iOS 26 in the ASoftware window: Settings, scrolling, General, the home screen">
+<img src="screenshots/ios26-gpu.gif" width="420" alt="iOS 26 in the Nexora window: Settings, scrolling, General, the home screen">
 
 <sub>In real time, the pauses between gestures cut, on Windows 11 with an RTX 4080 Laptop: Settings (opened once before), scrolling, General, Home, the home screen's pages.</sub>
 
@@ -34,7 +34,7 @@ same GPU stack on Linux; this is the Windows host.
 | **iOS** | Lock screen, home screen with the system apps, Settings and its pages, Weather |
 | **Input** | Mouse as the touchscreen (tap, swipe, scroll), the PC keyboard, Home, side button and volume |
 | **Gestures** | A Face ID iPhone's (an iPhone 16 Pro's layout: Dynamic Island, its status bar): swipe up to open and to go home, swipe up and hold for the app switcher, Control Center from the top right, Notification Center from the top left, back from the left edge. A drag from the display's left edge becomes iOS's back gesture (a quick swipe is too fast for the emulated app), and the side bar has Back and App switcher |
-| **Window** | The ASoftware window and side bar of the iOS 16 build: Home, Lock, App switcher, volume, screenshots, full screen, pasted text |
+| **Window** | The Nexora window and side bar of the iOS 16 build: Home, Lock, App switcher, volume, screenshots, full screen, pasted text |
 | **Disk** | As the iOS 16 launcher: a throwaway overlay by default, `-Persist` keeps iOS's changes in a user overlay (the start menu's default), `-Keep` writes the base image |
 | **Quick boot** | On a disk that keeps its changes: closing the window saves iOS as it is, and the next start goes on from there, its screen in about 8 s. `-NoQuickBoot`, or `[B]` in the menu, boots iOS every time |
 | **Saved states** | The side bar's *Save state* and *Saved states…* |
@@ -148,7 +148,7 @@ Windows ── QEMU: jprx/qemu-sptm + our -M vresearch machine (TCG)
 
 | Part | Where | What we added |
 | --- | --- | --- |
-| QEMU | [alpersamur3/qemu-sptm](https://github.com/alpersamur3/qemu-sptm/tree/asoft-release), branch `asoft-release` | The `vresearch` machine (boot, device tree, SMP, PVG display and GPU, SEP/keystore/ACM stand-ins, HFS+ data protection), a USB touchscreen and consumer keys, the Windows build, the ASoftware GTK window (iOS 16's too: the same build boots it with `-M virt`) |
+| QEMU | [alpersamur3/qemu-sptm](https://github.com/alpersamur3/qemu-sptm/tree/asoft-release), branch `asoft-release` | The `vresearch` machine (boot, device tree, SMP, PVG display and GPU, SEP/keystore/ACM stand-ins, HFS+ data protection), a USB touchscreen and consumer keys, the Windows build, the Nexora GTK window (iOS 16's too: the same build boots it with `-M virt`) |
 | GPU, host side | [alpersamur3/reims-vgpu](https://github.com/alpersamur3/reims-vgpu/tree/asoft/release-win), branch `asoft/release-win` | A Windows OS layer: guest RAM as section views (`MapViewOfFile3` placeholders), IOSurface backing, read-only imports through a writable twin, the x86-64 build serving 16 KiB guest pages |
 | Metal → Vulkan | [alpersamur3/metal2vulkan](https://github.com/alpersamur3/metal2vulkan/tree/asoft/release-win), branch `asoft/release-win` | The `x86_64-pc-windows-gnu` build |
 | This folder | `ios26/` | The launcher and the scripts that build the disk, device tree, trust cache and ramdisk |
@@ -161,7 +161,7 @@ Windows ── QEMU: jprx/qemu-sptm + our -M vresearch machine (TCG)
 > and a new WSL distro (2026-11-02), and without WSL from an empty folder through the release package
 > (2026-11-04); not yet on a second PC. Read each script before you run it.
 
-The easy way is the repository's one installer, `Install-ASoftware.cmd` at the top of the checkout
+The easy way is the repository's one installer, `Install-Nexora.cmd` at the top of the checkout
 ([Install](../README.md#install)): choose iOS 26 (or both), then *Fast install (WSL)* or *Install
 without WSL*. It checks the PC once, shows the download, the disk space at the peak and after and
 the time before it starts, runs `Install-iOS26.ps1` with the QEMU it shares with iOS 16, shows the
@@ -379,7 +379,7 @@ drops that overlay first; `-Keep` writes the base image itself. On a disk that k
 closing the window saves the machine's state there, as its snapshot `asoft-quick`, and the next start
 resumes it (one it cannot resume, of another build or other options, is dropped and iOS boots). A save
 is resumed once; then it stays as a way back until the next close saves again (`<disk>.quick-used` names
-it): a start boots iOS from its disk as it was left, and `-LoadState asoft-quick` (ASoftware.exe: *Go
+it): a start boots iOS from its disk as it was left, and `-LoadState asoft-quick` (Nexora.exe: *Go
 back*) goes back to the save, undoing what was done since. `-NoQuickBoot`, an `.ipa` install and a new
 time zone boot iOS and keep the save as the way back. Two launchers on one disk refuse to start. `-Net` adds a
 virtio-net NIC on QEMU's user-mode network (see *What works*).
@@ -388,7 +388,7 @@ virtio-net NIC on QEMU's user-mode network (see *What works*).
 
 As the iOS 16 launcher does, `Start-iOS26.cmd` offers the start options every time and remembers
 your setup. The menu's choices (work folder, wallpaper, disk mode, network, vCPUs) are saved in
-`%LOCALAPPDATA%\ASoftware iOS 26\ios26.config.json`, so later starts reuse them; `Start-iOS26.cmd
+`%LOCALAPPDATA%\Nexora iOS 26\ios26.config.json`, so later starts reuse them; `Start-iOS26.cmd
 -NoMenu` starts at once with the saved setup, and `Start-iOS26.ps1 ...` is still the launcher with
 every option.
 
@@ -442,7 +442,7 @@ that is `qemu-system-aarch64.exe` and the windowless `qemu-system-aarch64w.exe` 
 (the launcher's overlays, quick boot's saved states), the ANGLE, GTK and GLib runtime they load (DLLs, `lib\`, `share\`, from MSYS2 UCRT64)
 and `BUILD.txt`. For a new build, `installer\Make-QemuPackage.ps1 -Dist <win-build.sh's dist>
 -Version 2026.11.03 -Url https://...` makes the zip and prints the `$QemuRelease` line with its
-SHA-256; put that line into `Install-iOS26.ps1` and `installer\Install-ASoftware.ps1`.
+SHA-256; put that line into `Install-iOS26.ps1` and `installer\Install-Nexora.ps1`.
 
 The published launcher needs a recent build: qemu-sptm `asoft` **4eee4e5** or later (older QEMU
 rejects the `usb-kbd` `idle-reports` option and will not boot) and reims-vgpu `windows`
@@ -512,7 +512,7 @@ running at the same time, Apple's files from local IPSWs:
 | gpu | 1.3 min | 20 s | |
 
 The Linux steps took 49 minutes in all without WSL and 13 with it (the WSL column: the end-to-end
-run through `Install-ASoftware.cmd` on the same PC the same day); each
+run through `Install-Nexora.cmd` on the same PC the same day); each
 VM run spends about 40 s starting and checking the disk's journal. End to end through the release
 package on 2026-11-04 (an empty folder, Apple's files downloaded, partly with another QEMU running
 alongside), the build without WSL took about 2 h 35 min: 107 min of steps, 46 of them the Linux
@@ -619,7 +619,7 @@ NVIDIA RTX 4080'de çiziliyor. Aynı misafiri aynı GPU yığınıyla Linux'ta
 - **iOS:** kilit ekranı, sistem uygulamalarıyla ana ekran, Ayarlar ve sayfaları, Hava Durumu.
 - **Giriş:** fare dokunmatik ekran gibi çalışıyor (dokunma, kaydırma), PC klavyesi, Home, yan tuş ve
   ses tuşları.
-- **Pencere:** iOS 16 sürümündeki ASoftware penceresi ve yan çubuğu.
+- **Pencere:** iOS 16 sürümündeki Nexora penceresi ve yan çubuğu.
 - **Hız:** i7-13700HX'te kilit ekranı açılıştan yaklaşık 2 dk sonra geliyor, Ayarlar yaklaşık 4 sn'de
   açılıyor, kaydırma 0,3 sn'de tepki veriyor.
 - **Hareketler:** Face ID'li iPhone düzeni (iPhone 16 Pro: Dynamic Island, onun status bar'ı): yukarı
@@ -702,7 +702,7 @@ adımları toplam 49 dk sürdü, 35 dk'sı kök disk (APFS'ten kopya, TCG altın
 13 dk. 2026-11-04'te sürüm paketiyle uçtan uca WSL'siz kurulumda Linux adımları 46 dk sürdü (kök
 disk 30 dk).
 
-**Kolay yol:** depo kökündeki tek kurucu `Install-ASoftware.cmd` ([Kurulum](../README.md#kurulum)):
+**Kolay yol:** depo kökündeki tek kurucu `Install-Nexora.cmd` ([Kurulum](../README.md#kurulum)):
 iOS 26'yı (ya da ikisini) seçin, sonra *Hızlı kurulum (WSL)* ya da *WSL'siz kurulum*. Kurucu
 bilgisayarı bir kez denetler; başlamadan önce indirmeyi, en çok ve sonra kalan disk alanını ve
 süreyi gösterir. Ardından `Install-iOS26.ps1`'i iOS 16 ile ortak QEMU'yla yürütür, pencere

@@ -1,5 +1,5 @@
 # iOS 26 in a window: the research VM (pvg=reims, the guest's Metal on the host GPU) with the
-# ASoftware GTK window and side bar, as the iOS 16 build has.
+# Nexora GTK window and side bar, as the iOS 16 build has.
 #   Mouse: touch (click = tap, drag = swipe), wheel: swipe, F1 Home, F2 side button,
 #   F3/F4 volume, Ctrl+V types the clipboard, Ctrl+S screenshot, F11 full screen.
 # Everything is read from one work folder (-Work, or $env:ASOFT26_WORK), laid out as the build
@@ -85,7 +85,7 @@ param(
     # <tree>-<N>m next to it). A saved state loads only into the RAM it was made with.
     [int]$RamMiB = 0,
     # -LoadState NAME: resume that saved state of the disk (the side bar's Save state makes them,
-    # state-<time>; ASoftware.exe lists them) instead of the quick boot's, or asoft-quick (go back to
+    # state-<time>; Nexora.exe lists them) instead of the quick boot's, or asoft-quick (go back to
     # the quick save); it needs -Persist or -Keep, and the vCPUs and RAM it was saved with. A state
     # that does not load is kept, not deleted.
     [string]$LoadState = '',
@@ -424,13 +424,15 @@ function Qemu-Probe([string]$path, [string[]]$argv, [int]$ms = 20000) {
     $out.Result + "`n" + $err.Result
 }
 $probeExe = Join-Path (Split-Path $exe) 'qemu-system-aarch64.exe'
+# Nexora's logo as the QEMU window's icon and side-bar logo (our QEMU reads asoftware.png beside its exe)
+try { $nx = Join-Path $PSScriptRoot '..\assets\logo-256.png'; if (Test-Path $nx) { Copy-Item $nx (Join-Path (Split-Path $exe) 'asoftware.png') -Force -ErrorAction Stop } } catch { }
 if ((Test-Path $probeExe) -and ((Qemu-Probe $probeExe @('-M', 'vresearch,help')) -cmatch '\bloadvm-date=')) { $machine += ',loadvm-date=on' }
 # x-tlbi-filter (qemu-sptm 4993dd8, visionOS's): iOS's broadcast TLB flush of a page or a range in one address space
 # (ASID) reaches only the vCPUs in that ASID instead of stopping every vCPU. Those stops grow with the vCPU count (iOS 16
 # at 8 vCPUs, 2026-10-21: 53 s of a 60 s profile). vresearch keeps the kernel's TLB entries (x-keep-kernel-tlb), where
 # the filter stays off unless asked for. On by default since 2026-11-10 and not measured on iOS 26: experimental, 8 vCPUs
 # may now be faster than 4, or still slower. A QEMU without it names it in the probe's error instead of the unknown
-# x-asoft-probe (Setup-ASoftware.ps1's probe) and then starts without it.
+# x-asoft-probe (Setup-Nexora.ps1's probe) and then starts without it.
 if (-not $NoTlbiFilter -and $Cpu -cnotmatch 'x-tlbi-filter' -and (Test-Path $probeExe)) {
     $tlbiOut = Qemu-Probe $probeExe @('-M', 'none', '-cpu', 'max,x-tlbi-filter=on,x-asoft-probe=on', '-display', 'none', '-S', '-nodefaults')
     if ($tlbiOut -cmatch 'x-asoft-probe' -and $tlbiOut -cnotmatch "x-tlbi-filter' not found") {
@@ -439,7 +441,7 @@ if (-not $NoTlbiFilter -and $Cpu -cnotmatch 'x-tlbi-filter' -and (Test-Path $pro
     } else { Write-Host 'TLBI filter: this QEMU has no x-tlbi-filter' }
 }
 $qargs = @(
-    '-name', '"ASoftware iOS 26"',
+    '-name', '"Nexora iOS 26"',
     '-M', $machine,
     '-bootkc', "`"$Work\fw\bootkc`"", '-sptm', "`"$Work\fw\sptm`"", '-txm', "`"$Work\fw\txm`"",
     '-dtree', "`"$Work\$dtree`"", '-tc', "`"$Tc`"", '-ramdisk', "`"$Work\rd-shell.hfs`"",

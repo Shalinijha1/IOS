@@ -10,10 +10,10 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using ASoftware.Engine;
+using Nexora.Engine;
 using WF = System.Windows.Forms;
 
-namespace ASoftware.Views
+namespace Nexora.Views
 {
     public partial class MainWindow : Window
     {
@@ -515,7 +515,7 @@ namespace ASoftware.Views
             }
             else if (job != null && job.Result == "restart" || LauncherConfig.Current.Install.Stage == "restart")
                 Banner("Warn", L.T("Restart Windows to finish installing WSL", "WSL kurulumunu bitirmek için Windows'u yeniden başlatın"),
-                    L.T("Then open ASoftware again: the install goes on where it stopped.", "Sonra ASoftware'i yeniden açın: kurulum kaldığı yerden sürer."), null, null, null);
+                    L.T("Then open Nexora again: the install goes on where it stopped.", "Sonra Nexora'yı yeniden açın: kurulum kaldığı yerden sürer."), null, null, null);
             else if (InstallJob.Unfinished() is InstallChoice u && !(Page.Content is WizardPage))
                 Banner("Warn", L.T("An install is not finished", "Bitmemiş bir kurulum var"),
                     L.T($"It stopped in {u.Dir}; it goes on where it stopped.", $"{u.Dir} içinde durdu; kaldığı yerden devam eder."),
@@ -618,7 +618,7 @@ namespace ASoftware.Views
             snackTimer.Stop();
             snackTimer.Interval = TimeSpan.FromSeconds(kind == "error" ? 14 : 7);
             snackTimer.Start();
-            if (!IsVisible) TrayTip("ASoftware", text);
+            if (!IsVisible) TrayTip("Nexora", text);
         }
         void Snack_Hide() => SnackBar.Visibility = Visibility.Collapsed;
         void SnackClose_Click(object sender, RoutedEventArgs e) => Snack_Hide();
@@ -629,7 +629,7 @@ namespace ASoftware.Views
             try
             {
                 var s = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/logo.ico")).Stream;
-                tray = new WF.NotifyIcon { Icon = new System.Drawing.Icon(s), Text = "ASoftware", Visible = true };
+                tray = new WF.NotifyIcon { Icon = new System.Drawing.Icon(s), Text = "Nexora", Visible = true };
                 tray.DoubleClick += (o, e) => Reveal();
                 tray.BalloonTipClicked += (o, e) => Reveal();
                 RefreshTray();
@@ -664,7 +664,7 @@ namespace ASoftware.Views
             tray.ContextMenuStrip = m;
             old?.Dispose();
             var running = Machines.Runs.Values.Where(r => r.QemuPid != 0).Select(r => Guests.Name(r.Os)).ToList();
-            var text = "ASoftware" + (running.Count > 0 ? " · " + string.Join(", ", running) : "");
+            var text = "Nexora" + (running.Count > 0 ? " · " + string.Join(", ", running) : "");
             tray.Text = text.Length > 63 ? text.Substring(0, 63) : text;
         }
 
@@ -689,7 +689,7 @@ namespace ASoftware.Views
             {
                 e.Cancel = true;
                 Hide();
-                if (!trayHinted) { trayHinted = true; TrayTip("ASoftware", L.T("Still running here; your guests and the install go on.", "Burada çalışmaya devam ediyor; konuklar ve kurulum sürer.")); }
+                if (!trayHinted) { trayHinted = true; TrayTip("Nexora", L.T("Still running here; your guests and the install go on.", "Burada çalışmaya devam ediyor; konuklar ve kurulum sürer.")); }
                 return;
             }
             if (InstallJob.Current?.Running ?? false)
@@ -719,7 +719,7 @@ namespace ASoftware.Views
                   : j.Result == "paused" ? L.T("The install is paused.", "Kurulum duraklatıldı.")
                   : j.Result == "restart" ? L.T("Restart Windows to finish installing WSL.", "WSL kurulumunu bitirmek için Windows'u yeniden başlatın.")
                   : L.T("The install stopped: ", "Kurulum durdu: ") + j.Message;
-            if (!IsVisible) TrayTip("ASoftware", t);
+            if (!IsVisible) TrayTip("Nexora", t);
             RefreshTray();
         }
         InstallJob notified;

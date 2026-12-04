@@ -1,4 +1,4 @@
-# ASoftware watchOS installer: watchOS 27.2 (24S118) as an Apple Watch Series 9 (Watch7,1, 41 mm) on
+# Nexora watchOS installer: watchOS 27.2 (24S118) as an Apple Watch Series 9 (Watch7,1, 41 mm) on
 # -M vresearch, built on the base it shares with iOS 26 (Install-iOS26.ps1 -Base's work folder, or a
 # finished iOS 26 install's): iOS 26 itself is not needed. A work folder without the base gets it first
 # (the check step runs Install-iOS26.ps1 -Base: about 1 GB from Apple, no iPhone files). From it: cloudOS
@@ -28,7 +28,7 @@
 # the watch's disk as watchos\watch.qcow2.old: the new one starts afresh.
 param(
     [string]$Work = '',
-    [string]$Config = (Join-Path $env:LOCALAPPDATA 'ASoftware iOS 26\ios26.config.json'),
+    [string]$Config = (Join-Path $env:LOCALAPPDATA 'Nexora iOS 26\ios26.config.json'),
     [string]$WatchIpsw = '',
     [string[]]$WatchDir = @(),
     [string]$QemuFrom = 'auto',
@@ -73,10 +73,10 @@ $Space = @{ download = 5.1; decrypt = 9.0; rootfs = 13.0; patches = 1.5; firstbo
 
 # --- Output, running tools (as Install-iOS26.ps1) ------------------------------------------------
 function Step([string]$text) { Write-Host ''; Write-Host "== $text" -ForegroundColor Cyan }
-# Progress for ASoftware.exe, which sets ASOFT_PROGRESS=1: ##asoft|kind|field|..., one line each
+# Progress for Nexora.exe, which sets ASOFT_PROGRESS=1: ##asoft|kind|field|..., one line each
 # (step|watch|N|OF|ID|start|TITLE, step|...|done/skip/fail, pct|watch|ID|0-100|TEXT, paused|watch|ID, end|watch|CODE)
 function Emit([object[]]$f) { if ($env:ASOFT_PROGRESS -ceq '1') { Write-Host ('##asoft|' + (@($f | ForEach-Object { "$_" -replace '[|\r\n]', ' ' }) -join '|')) } }
-# ASoftware.exe's "pause after this step": the file ASOFT_PAUSE_FILE names is there before a step starts
+# Nexora.exe's "pause after this step": the file ASOFT_PAUSE_FILE names is there before a step starts
 function Pause-Requested { [bool]($env:ASOFT_PAUSE_FILE -and (Test-Path -LiteralPath $env:ASOFT_PAUSE_FILE)) }
 function Say([string]$text, [string]$color = 'Gray') { Write-Host "  $text" -ForegroundColor $color }
 function Fail([string]$why) { throw $why }
@@ -317,14 +317,14 @@ function Make-Base {
     Say 'the base watchOS shares with iOS 26 is not here: making it first (about 1 GB from Apple; iOS 26 itself is not needed)' Yellow
     Show-Cmd ('powershell ' + (@($a | Select-Object -Skip 3 | ForEach-Object { Q $_ }) -join ' '))
     if ($DryRun) { Say '(its own -DryRun shows its steps)' DarkGray; return }
-    # (its own process, as Setup-ASoftware.ps1 runs the installers: waited for itself only)
+    # (its own process, as Setup-Nexora.ps1 runs the installers: waited for itself only)
     $p = Start-Process powershell.exe -ArgumentList ($a | ForEach-Object { Q $_ }) -NoNewWindow -PassThru
     $null = $p.Handle
     $p.WaitForExit()
     if ($p.ExitCode -eq 5) {
         Emit 'paused', 'watch', 'check'
         Write-Host ''
-        Write-Host 'Paused while making the base (ASoftware.exe). Run this again to go on from it.' -ForegroundColor Yellow
+        Write-Host 'Paused while making the base (Nexora.exe). Run this again to go on from it.' -ForegroundColor Yellow
         exit 5
     }
     if ($p.ExitCode) { Fail "making the base stopped (Install-iOS26.ps1 -Base exited with $($p.ExitCode); its output is above): fix that and run this again, it goes on where it stopped" }
@@ -427,7 +427,7 @@ function Do-Qemu {
     if ($QemuFrom -ceq 'auto' -and $have) { Say "have $dst (it has usb-crown)"; return }
     # the QEMU this install runs iOS 26 on is a watch build too from 0.3.0 on: a copy of it, nothing to download
     if ($QemuFrom -ceq 'auto' -and (Qemu-HasWatch (Join-Path (In-Work 'qemu') 'qemu-system-aarch64.exe'))) { $QemuFrom = In-Work 'qemu' }
-    # else the release package's own (qemu\bin beside this installer's folder), as Setup-ASoftware.ps1 takes it
+    # else the release package's own (qemu\bin beside this installer's folder), as Setup-Nexora.ps1 takes it
     $pkg = Join-Path $repo 'qemu\bin'
     if ($QemuFrom -ceq 'auto' -and (Qemu-HasWatch (Join-Path $pkg 'qemu-system-aarch64.exe'))) { $QemuFrom = $pkg }
     if ($QemuFrom -cnotin 'auto', 'release') {
@@ -721,14 +721,14 @@ function Do-Shortcut {
     Say "start it with $cmd"
     if ($NoShortcut -or $DryRun) { return }
     try {
-        $dir = Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs\ASoftware'
+        $dir = Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs\Nexora'
         New-Item -ItemType Directory -Force $dir | Out-Null
-        $s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $dir 'ASoftware watchOS.lnk'))
+        $s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $dir 'Nexora watchOS.lnk'))
         $s.TargetPath = $cmd
         $s.Arguments = "-Work `"$Work`""
         $s.WorkingDirectory = $repo
         $s.Save()
-        Say "Start menu: ASoftware\ASoftware watchOS"
+        Say "Start menu: Nexora\Nexora watchOS"
     } catch {
         Say "no Start menu shortcut ($($_.Exception.Message)): start it with $cmd" Yellow
     }
@@ -766,7 +766,7 @@ if (Test-Path $Config) { try { $cfg = Get-Content $Config -Raw | ConvertFrom-Jso
 if (-not $Work -and $cfg) { $Work = [string]$cfg.Work }
 if (-not $Work) {
     throw ("no work folder ($Config names none): give one with -Work (a new one gets the base watchOS shares with " +
-           'iOS 26 first, about 1 GB from Apple; iOS 26 is not needed), or install with Install-ASoftware.cmd -Version watchos')
+           'iOS 26 first, about 1 GB from Apple; iOS 26 is not needed), or install with Install-Nexora.cmd -Version watchos')
 }
 $Work = [IO.Path]::GetFullPath($Work).TrimEnd('\')
 # WSL reaches it as /mnt/<drive>/..., in scripts that do not quote every path (as Install-iOS26.ps1 checks)
@@ -789,7 +789,7 @@ if ($List) {
 }
 
 # --- Run -----------------------------------------------------------------------------------------
-Write-Host "ASoftware watchOS installer$(if ($DryRun) { ' (dry run: nothing is run)' })" -ForegroundColor Cyan
+Write-Host "Nexora watchOS installer$(if ($DryRun) { ' (dry run: nothing is run)' })" -ForegroundColor Cyan
 Write-Host "  Work $Work (WSL: $(To-Wsl $Work)), WSL distro $Distro, Linux scratch $LinuxDir"
 $fromIdx = if ($From) { [array]::IndexOf($ids, $From) } else { -1 }
 $chainRedone = $false
@@ -809,7 +809,7 @@ for ($i = 0; $i -lt $Steps.Count; $i++) {
     if (-not $DryRun -and (Pause-Requested)) {
         Emit 'paused', 'watch', $s.Id
         Write-Host ''
-        Write-Host "Paused before step $($s.Id) (ASoftware.exe). Run this again to go on from it." -ForegroundColor Yellow
+        Write-Host "Paused before step $($s.Id) (Nexora.exe). Run this again to go on from it." -ForegroundColor Yellow
         exit 5
     }
     Step $label
@@ -834,7 +834,7 @@ for ($i = 0; $i -lt $Steps.Count; $i++) {
         Write-Host ''
         Write-Host "Step $($s.Id) failed: $($_.Exception.Message)" -ForegroundColor Red
         if ($script:Log) { Write-Host "  log: $script:Log" }
-        Write-Host ("  Fix the cause and run Install-ASoftware.cmd (or watchos\Install-watchOS.cmd) again: it goes on " +
+        Write-Host ("  Fix the cause and run Install-Nexora.cmd (or watchos\Install-watchOS.cmd) again: it goes on " +
                     "from this step (Install-watchOS.cmd -Only $($s.Id) redoes just this one).") -ForegroundColor Yellow
         Emit 'step', 'watch', ($i + 1), $Steps.Count, $s.Id, 'fail', $_.Exception.Message
         Emit 'end', 'watch', 1

@@ -1,9 +1,9 @@
-// asoftinstalld: installs the .ipa files dropped into an inbox folder (ASoftware iOS on QEMU).
-// Copyright (c) 2026 ASoftware. MIT License, see LICENSE.
+// asoftinstalld: installs the .ipa files dropped into an inbox folder (Nexora iOS on QEMU).
+// Copyright (c) 2026 Nexora. MIT License, see LICENSE.
 //
 // A root launchd job (RunAtLoad, KeepAlive; tools/asoft-disk.sh adds it). Once
 // SpringBoard has started up (installs asked for earlier never returned), every 10 s
-// it looks at /private/var/mobile/Media/ASoftware/Inbox: each NAME.ipa there is installed
+// it looks at /private/var/mobile/Media/Nexora/Inbox: each NAME.ipa there is installed
 // through LaunchServices (installd does the work) and moved to ../Installed or, after
 // three failed attempts or one that hangs, to ../Failed, with NAME.ipa.log saying what
 // happened. Every message also goes to stderr, which the job sends to
@@ -27,7 +27,7 @@
 #include <unistd.h>
 #include <zlib.h>
 
-static NSString *const kRoot = @"/private/var/mobile/Media/ASoftware";
+static NSString *const kRoot = @"/private/var/mobile/Media/Nexora";
 static const int kAttempts = 3;
 static const char *const kHost = "10.0.2.2";
 static const uint16_t kPort = 8765;

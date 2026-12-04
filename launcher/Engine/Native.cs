@@ -6,7 +6,7 @@ using System.Management;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace ASoftware.Engine
+namespace Nexora.Engine
 {
     public static class Native
     {

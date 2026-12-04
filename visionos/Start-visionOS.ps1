@@ -1,4 +1,4 @@
-# ASoftware visionOS launcher: visionOS 27.2 (Apple Vision Pro, RealityDevice14,1) on -M vresearch, from the work
+# Nexora visionOS launcher: visionOS 27.2 (Apple Vision Pro, RealityDevice14,1) on -M vresearch, from the work
 # folder Install-visionOS.ps1 built it in (the iOS 26 install's, with its visionos\ folder), on the install's one
 # QEMU (<work>\qemu, which runs iOS 16, iOS 26 and watchOS too).
 #   Start-visionOS.cmd [-Work D:\ios26] [-Cpus 4|6|8] [-Sound] [-NoNet] [-NoFrame] [-Snapshot] [-Name RUN]
@@ -31,7 +31,7 @@
 # in visionos\runs\<Name> (serial.log, qemu.log, stderr.log, cmdline.txt). Prints "started EXE pid N -> RUN FOLDER".
 param(
     [string]$Work = '',
-    [string]$Config = (Join-Path $env:LOCALAPPDATA 'ASoftware iOS 26\ios26.config.json'),
+    [string]$Config = (Join-Path $env:LOCALAPPDATA 'Nexora iOS 26\ios26.config.json'),
     [string]$Name = '',
     [ValidateSet(4, 6, 8)][int]$Cpus = 8,
     [switch]$Sound,
@@ -58,7 +58,7 @@ $ErrorActionPreference = 'Stop'
 if (-not $Work) {
     if (Test-Path $Config) { try { $Work = [string](Get-Content $Config -Raw | ConvertFrom-Json).Work } catch { } }
 }
-$installIt = 'run Install-ASoftware.cmd and answer yes to visionOS (it is built on iOS 26''s base), or visionos\Install-visionOS.cmd on an iOS 26 install'
+$installIt = 'run Install-Nexora.cmd and answer yes to visionOS (it is built on iOS 26''s base), or visionos\Install-visionOS.cmd on an iOS 26 install'
 if (-not $Work -or -not (Test-Path -LiteralPath ([IO.Path]::Combine($Work, 'visionos')))) {
     throw "no visionOS install found$(if ($Work) { " in $Work" }): $installIt (or give -Work)"
 }
@@ -72,7 +72,7 @@ if (-not $Exe) {
 $userDisk = -not $Disk
 if (-not $Disk) { $Disk = if ($Sound) { 'visionos\vision.qcow2' } else { 'visionos\vision-silent.qcow2' } }
 $dtree = switch ($Cpus) { 8 { 'visionos\dtree-v8' } 6 { 'visionos\dtree-v6' } default { 'visionos\dtree-v' } }
-$goOn = 'run visionos\Install-visionOS.cmd (or Install-ASoftware.cmd) again: it goes on where it stopped'
+$goOn = 'run visionos\Install-visionOS.cmd (or Install-Nexora.cmd) again: it goes on where it stopped'
 if ($Sound -and $userDisk -and -not (Test-Path (In-Work 'visionos\vision.qcow2')) -and (Test-Path (In-Work 'visionos\vision-silent.qcow2.ready'))) {
     throw ('this install has no sound disk: it was made without the audio plug-in (VPhoneVirtIOSound). Start without -Sound, ' +
            'or give the plug-in to the installer (visionos\Install-visionOS.cmd -AudioPlugin <folder>) and run it again')
@@ -98,6 +98,8 @@ function Qemu-Probe([string]$path, [string[]]$argv, [int]$ms = 20000) {
     $out.Result + "`n" + $err.Result
 }
 $probeExe = Join-Path (Split-Path $Exe) 'qemu-system-aarch64.exe'
+# Nexora's logo as the QEMU window's icon and side-bar logo (our QEMU reads asoftware.png beside its exe)
+try { $nx = Join-Path $PSScriptRoot '..\assets\logo-256.png'; if (Test-Path $nx) { Copy-Item $nx (Join-Path (Split-Path $Exe) 'asoftware.png') -Force -ErrorAction Stop } } catch { }
 if ((Qemu-Probe $probeExe @('-device', 'usb-touchscreen,help')) -cnotmatch '\bwalk-hold-key=') {
     throw "$(Split-Path $Exe) is not a QEMU visionOS runs on (its usb-touchscreen has no walk mode): visionos\Install-visionOS.cmd -Only qemu replaces it"
 }
@@ -211,7 +213,7 @@ $boot = "serial=3 -v debug=0x14e cpus=$Cpus rd=disk0s1 wdt=-1 wq_timeout_sec=360
         'launchd_unsecure_cache=1 launchd_disable_all_timeouts=1 aks-endpoint=0 cpu_boot_timeout_secs=30 ool_port_array_enforced=0'
 function Q([string]$a) { '"' + $a + '"' }
 $qargs = @(
-    '-name', (Q 'ASoftware visionOS 27.2'),
+    '-name', (Q 'Nexora visionOS 27.2'),
     '-M', ('vresearch,fb=1920x1080,unauth-root=on,pvg=reims,aks-stub=on,amfi-lc-off=on,aks-crypt=on,acm-stub=on,hfs-dp-stub=on' + $(if ($loadDate) { ',loadvm-date=on' }) + $(if ($MaxFps) { ",max-fps=$MaxFps" })),
     '-bootkc', (Q (In-Work 'visionos\bootkc-v')), '-sptm', (Q (In-Work 'fw\sptm')), '-txm', (Q (In-Work 'fw\txm')),
     '-dtree', (Q (In-Work $dtree)), '-tc', (Q (In-Work $Tc)), '-ramdisk', (Q (In-Work 'rd-shell.hfs')),

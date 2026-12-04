@@ -1,4 +1,4 @@
-# ASoftware watchOS: the automatic quick save, as the Android app's for iOS 26 (AutoSave.java).
+# Nexora watchOS: the automatic quick save, as the Android app's for iOS 26 (AutoSave.java).
 # Start-watchOS.ps1 starts it, hidden, after a cold start with quick boot on, on a disk with no save yet
 # (a save already there is the way back, and only closing the window replaces it). After a start the watch
 # works through its own start-up (the face after about 6 to 9 minutes, longer the first time), and its

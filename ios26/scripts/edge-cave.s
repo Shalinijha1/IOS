@@ -1,4 +1,4 @@
-// UIKit edge type for touches of a digitizer whose firmware sets no edge bits (ASoftware, iOS 26
+// UIKit edge type for touches of a digitizer whose firmware sets no edge bits (Nexora, iOS 26
 // on QEMU: a USB HID touchscreen through AppleUserHIDEventDriver).
 //
 // _UITouchSetBasicTouchPropertiesFromEvent(touch = x19, ..., child event) calls
