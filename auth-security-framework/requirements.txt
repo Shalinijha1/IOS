@@ -1,6 +1,0 @@
-# AuthSim has NO third-party dependencies.
-# It runs on the Python 3 standard library only (Python 3.8 or newer).
-#
-# You do not need to install anything from this file.
-# Optional, for running the test suite with pytest instead of unittest:
-#   pytest>=7.0

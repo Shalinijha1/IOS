@@ -1,6 +1,0 @@
-# Runtime output: logs and generated reports.
-workspace/
-
-# Python bytecode.
-__pycache__/
-*.pyc
