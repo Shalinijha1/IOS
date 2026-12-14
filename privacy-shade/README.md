@@ -1,63 +1,57 @@
 # Privacy Shade
 
 A free privacy screen for any Android phone (Android 10 or newer), inspired by the **Privacy Display**
-of the Samsung Galaxy S26 Ultra. People beside you see a dark, grainy screen; you, looking straight at
-it, can still read. No ads, no account, and **no internet access**: nothing leaves your phone.
+of the Samsung Galaxy S26 Ultra. You can read your screen; people beside you can't. No ads, no
+account, and **no internet access**: nothing leaves your phone.
 
 Not made by or affiliated with Samsung.
 
-![Privacy Shade off, on, with the reading window, and seen from the side](preview.png)
+<p align="center">
+  <img src="screenshots/settings.jpg" width="230" alt="The settings, with the live preview and the readability estimate">
+  <img src="screenshots/reading-window.jpg" width="230" alt="The reading window over the Settings app">
+  <img src="screenshots/onlooker.jpg" width="230" alt="Someone looking: the screen is hidden">
+</p>
 
-*A mock-up drawn to show the idea, not a screenshot from a phone.*
+*Screenshots from the automatic test on an Android 15 emulator.*
 
-## What the research found
+## What it does
 
-### How Samsung's Privacy Display works
+- **Privacy shade over every app**, tuned to how human eyes work (below). Your taps go straight through.
+- **One privacy level slider**, with a **live preview** and an estimate of how readable the screen
+  is for you and for someone beside you.
+- **Shoulder-surfer alert** (optional): the front camera spots a second face looking at your screen,
+  and the screen hides at once. On the phone only: no pictures are saved, nothing is sent.
+- **On by itself** in apps you choose (bank, messages, password manager) and **while you type a
+  password or PIN** in any app, keyboard included.
+- **Adapts to the room's light**: darker in a dark bus at night, lighter in sunlight.
+- **Reading window**: only the strip you are reading is clear. Drag the blue tab to move it.
+- **Panic button**: double-tap the blue tab to black the screen out at once; again to bring it back.
+- **Quick Settings button** to turn it on and off from anywhere.
 
-The Galaxy S26 Ultra's Privacy Display is a **hardware** feature, built on Samsung Display's
-*Flex Magic Pixel* OLED panel:
+## How it works, in plain words
 
-1. The screen has two kinds of pixels: **narrow** pixels, which shine mostly straight ahead, and
-   **wide** pixels, which shine in every direction.
-2. With Privacy Display off, both kinds are lit, so the screen looks normal from any angle.
-3. With it on, the wide pixels are turned almost off and the narrow ones carry the picture. From the
-   front it stays clear; from the side (reported from about 30 degrees) it looks dark or blurred.
-4. It is turned on from a Quick Settings button, or by itself in chosen apps (for example banking
-   apps). Samsung says it does not dim the screen for you the way a privacy screen protector does.
+The Galaxy S26 Ultra's screen has two kinds of pixels and switches off the ones that shine sideways.
+No app can change how a screen's pixels shine. Privacy Shade uses something else: **how eyes work**.
 
-### Can an app do the same?
+1. Someone twice as far away as you sees the same letters at half the size. Eyes need much more
+   contrast to read small detail than large detail.
+2. From the side, letters look narrower still, the screen looks dimmer, and reflections of the room
+   wash it out more.
+3. So the shade lowers the screen's contrast and brightness *just enough*: you, close and straight in
+   front, can still read; for someone beside you, the text drops to around the limit of what eyes can
+   see. A fine pattern, sized to your screen's pixels, looks like an even tint to you but lands right
+   on top of the letters for someone further away.
 
-**Not exactly.** An app cannot change which way a screen's pixels shine: that is built into the
-glass and the pixels. So no free app (and no paid one) can turn a normal phone into an S26 Ultra
-screen. What an app *can* do is the next best thing, and that is what free apps of this kind do too
-(for example BlackBerry's old *Privacy Shade* and *Privacy Screen Guard & Filter*):
-
-| | Galaxy S26 Ultra Privacy Display | Privacy Shade (this app) |
+| Privacy level | You (30 cm, straight on) | Someone beside you (60 cm, 40° to the side) |
 |---|---|---|
-| How | special pixels that only shine forward | a dark, patterned layer drawn over the screen |
-| From the front | full brightness | darker (you choose how much) |
-| From the side | dark or blurred | dark and grainy, much harder to read |
-| Quick Settings button | yes | yes |
-| On by itself in chosen apps | yes | yes |
-| Reading window (only a strip clear) | no | yes |
-| Phones | S26 Ultra only | any Android 10+ phone |
-| Price | comes with a phone costing well over $1,000 | free |
+| Off | easy to read | easy to read |
+| 50% | easy to read | readable with effort |
+| 75% | readable with effort | hard to make out |
+| 100% | readable with effort | hard to make out (can't be read in bright light) |
 
-Why it works at all: every phone screen gets dimmer and loses contrast when seen from an angle. A
-darker screen, broken up by a fine pattern, stays readable for you (close, straight in front) but
-drops below what someone further away and to the side can make out. The **reading window** helps
-most: only the strip you are reading is clear, so a quick glance from the side sees almost nothing.
-
-## What the app does
-
-- **Privacy shade**: a dark layer over every app. Your taps go straight through to the app below.
-- **Strength**: how dark it is (it never goes fully black).
-- **Pattern**: *Plain dark*, *Fine lines* (best for text) or *Grain*.
-- **Reading window**: only one strip of the screen stays clear. Drag the blue tab on the right edge
-  to move it; set its height in the app.
-- **Turn on by itself**: pick apps (bank, messages, password manager...). The shade turns on when you
-  open one and off when you leave it.
-- **Quick Settings button**: turn it on and off from anywhere.
+These are estimates from a model of human vision; real eyes, rooms and screens differ. It is honest
+about the trade-off: you see a darker, flatter screen too, which Samsung's hardware avoids. The
+engineering details, with the science and the references, are in [DESIGN.md](DESIGN.md).
 
 ## Install it on your phone
 
@@ -70,26 +64,35 @@ most: only the strip you are reading is clear, so a quick glance from the side s
 3. Open **Privacy Shade** and tap **Open Accessibility settings**.
 4. Find **Privacy Shade** (on Samsung: *Installed apps*), tap it and turn it on. Android shows a
    warning, because this permission is powerful: the app uses it only to draw the shade over other
-   apps and to know which app is open. It reads no text from your screen.
+   apps, to know which app is open, and to know when a password field is selected. It cannot read
+   the text on your screen.
 5. **If the switch is greyed out** or says *Restricted setting*: go back to Privacy Shade, tap
    **Open this app's info**, tap the **⋮** menu at the top right, tap **Allow restricted settings**,
    then do step 4 again.
-6. Back in Privacy Shade, turn on **Privacy shade**. Then tap **Add the Quick Settings button**.
+6. Back in Privacy Shade, turn on **Privacy shade**, and tap **Add the Quick Settings button**.
+7. Optional: turn on **Watch for people looking** and allow the camera when asked.
 
 To remove it later: long-press its icon, tap *Uninstall*.
 
+## Privacy
+
+- No internet permission at all: the app cannot send anything anywhere.
+- The accessibility permission is limited to two kinds of events (which app opened, which field got
+  the focus), with screen-content reading turned off.
+- The camera is used only when you turn on the shoulder-surfer alert. Small greyscale frames are
+  checked for faces in memory, a little over twice a second, and dropped at once. Android shows its
+  camera-in-use dot and a notification the whole time, with a Stop button. It pauses while the
+  screen is off.
+
 ## For developers
 
-- Plain Android in Java, no libraries: `app/src/main/java/com/nexora/privacyshade/`.
-  - `ShadeService`: an accessibility service. Its overlay windows (`TYPE_ACCESSIBILITY_OVERLAY`) sit
-    over every app and let touches through on Android 12 and newer, where a dark normal
-    "draw over apps" window would block them. It listens only to `typeWindowStateChanged` to learn
-    the package on screen, with `canRetrieveWindowContent="false"`.
-  - `ShadeView`: draws the dark layer, the pattern and the reading window.
-  - `ShadeTileService`: the Quick Settings button. `MainActivity`: the settings screen.
-- Build: `./gradlew assembleRelease` in this folder (JDK 17 or newer, Android SDK platform 36).
-- The GitHub workflow `.github/workflows/privacy-shade.yml` builds the APK on every push that changes
-  this folder, and publishes a release for a `privacy-v<versionName>` tag.
+- Plain Android in Java, no libraries. The logic that matters (`app/src/main/java/.../core/`) is
+  plain Java with 36 unit tests that run on any computer.
+- Build: `./gradlew testReleaseUnitTest assembleRelease` in this folder (JDK 17 or newer, Android
+  SDK platform 36).
+- Every push runs the unit tests, lint, a release build, and an end-to-end test on Android 10 and
+  Android 15 emulators ([ci/e2e.sh](ci/e2e.sh)). A `privacy-v<versionName>` tag publishes a release.
+- How it is built and why: [DESIGN.md](DESIGN.md).
 
 ## Sources
 
@@ -98,4 +101,4 @@ To remove it later: long-press its icon, tap *Uninstall*.
 - [Gizmochina: Samsung Galaxy S26 Ultra Privacy Display explained](https://www.gizmochina.com/2026/02/28/samsung-galaxy-s26-ultra-privacy-display-explained/)
 - [T3: What is Samsung Privacy Display and how does it work?](https://www.t3.com/tech/phones/what-is-samsung-privacy-display-how-does-it-work-s26-ultra)
 - [SlashGear: Android screen privacy apps](https://www.slashgear.com/779629/three-android-phone-screen-privacy-apps-to-foil-snoops)
-- [TechPP: Privacy Screen Guard and Filter for Android](https://techpp.com/2017/04/17/privacy-screen-guard-and-filter-app-android/)
+- The vision science: see the references in [DESIGN.md](DESIGN.md).

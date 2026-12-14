@@ -10,6 +10,7 @@
     <!-- a short buzz when someone is looking -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.front" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.light" android:required="false" />
 
@@ -44,10 +45,12 @@
         </activity>
 
         <!-- Draws the shade over every app, and sees only the name of the app on screen and whether a
-             password field has the focus. It reads no text and no screen content. -->
+             password field has the focus. It reads no text and no screen content.
+             Exported, or Android 14 and newer don't list it in Accessibility settings at all; only the
+             system can bind it (BIND_ACCESSIBILITY_SERVICE is a system permission). -->
         <service
             android:name=".ShadeService"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>

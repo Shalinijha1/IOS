@@ -143,7 +143,10 @@ adb logcat -d -b crash | tail -40
 say "screenshots"
 for f in "$OUT"/*.png; do
   n=$(basename "$f" .png)
-  convert "$f" -resize 40% -quality 72 "$OUT/$n.jpg"
+  # smaller for the log: ImageMagick, else ffmpeg, else the PNG as it is
+  if command -v convert > /dev/null; then convert "$f" -resize 40% -quality 72 "$OUT/$n.jpg"
+  elif command -v ffmpeg > /dev/null; then ffmpeg -loglevel error -y -i "$f" -vf scale=iw*0.4:-2 -q:v 6 "$OUT/$n.jpg"
+  else cp "$f" "$OUT/$n.jpg"; fi
   echo "SHOT-BEGIN $n"
   base64 -w 4000 "$OUT/$n.jpg"
   echo "SHOT-END $n"

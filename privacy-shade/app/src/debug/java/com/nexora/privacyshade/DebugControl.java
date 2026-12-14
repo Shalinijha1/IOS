@@ -57,6 +57,6 @@ public final class DebugControl extends BroadcastReceiver {
             default:
                 break;
         }
-        Log.i(ShadeService.TAG, "debug " + action + " " + (x == null ? "" : x.keySet()));
+        Log.i(ShadeService.TAG, "debug " + action + " " + (x == null ? "" : new java.util.TreeSet<>(x.keySet())));
     }
 }
