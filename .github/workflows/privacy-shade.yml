@@ -1,0 +1,126 @@
+# Privacy Shade: builds the APK from privacy-shade/ on every push that changes it (the APK is kept as the run's
+# artifact) and, on a privacy-v* tag, publishes it as a GitHub Release of this repository (the tag's version must be
+# privacy-shade/app/build.gradle's versionName).
+#
+# Signing: the same repository secrets as Nexora for Android (NEXORA_KEYSTORE_B64, NEXORA_KEYSTORE_PASSWORD,
+# NEXORA_KEY_ALIAS, NEXORA_KEY_PASSWORD) sign every release with one key, so a new version installs over the last.
+# Without them the APK is signed with a new one-off key: it installs, but the next build will not install over it.
+name: Privacy Shade
+
+on:
+  push:
+    # branches too: with only tags listed, a branch push would never start it (paths are not checked for tags)
+    branches: ["**"]
+    paths:
+      - "privacy-shade/**"
+      - ".github/workflows/privacy-shade.yml"
+    tags: ["privacy-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" \
+            | grep -v -E "^\[=*" || true
+          for d in platforms/android-36 build-tools/35.0.0; do
+            [ -d "$ANDROID_HOME/$d" ] || { echo "::error title=Android SDK::$d did not install"; exit 1; }
+          done
+
+      - name: Version
+        run: |
+          V=$(sed -n "s/^ *versionName '\(.*\)'.*/\1/p" privacy-shade/app/build.gradle)
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          if [[ "$GITHUB_REF" == refs/tags/privacy-v* && "${GITHUB_REF_NAME#privacy-v}" != "$V" ]]; then
+            echo "::error::tag $GITHUB_REF_NAME but privacy-shade/app/build.gradle says versionName '$V'"; exit 1
+          fi
+
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.NEXORA_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.NEXORA_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.NEXORA_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.NEXORA_KEY_PASSWORD }}
+        run: |
+          K="$RUNNER_TEMP/shade"
+          mkdir -p "$K"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$K/release.jks"
+            printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+              "$K/release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" > "$K/signing.properties"
+            echo "SIGNED_WITH=the release key" >> "$GITHUB_ENV"
+          else
+            P=$(openssl rand -hex 16)
+            keytool -genkeypair -keystore "$K/release.jks" -storepass "$P" -keypass "$P" -alias shade \
+              -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Privacy Shade" > /dev/null
+            printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=shade\nkeyPassword=%s\n' "$K/release.jks" "$P" "$P" > "$K/signing.properties"
+            echo "SIGNED_WITH=a one-off key" >> "$GITHUB_ENV"
+            echo "::warning::No NEXORA_KEYSTORE_B64 secret: the APK is signed with a one-off key, so the next build will not install over it"
+          fi
+          echo "PRIVACY_SHADE_SIGNING=$K/signing.properties" >> "$GITHUB_ENV"
+
+      - name: Build the APK
+        working-directory: privacy-shade
+        run: |
+          chmod +x gradlew
+          log="$RUNNER_TEMP/gradle.log"
+          for attempt in 1 2; do
+            if ./gradlew --no-daemon --stacktrace assembleRelease lintRelease > "$log" 2>&1; then tail -20 "$log"; exit 0; fi
+            cat "$log"
+            grep -q -E "Could not (GET|HEAD|resolve)|Read timed out|429|Connection reset" "$log" || break
+            echo "::warning::build attempt $attempt failed on a download; retrying"
+            sleep 60
+          done
+          msg=$( (grep -B2 -A30 -E "What went wrong" "$log" || tail -60 "$log") | head -80 | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
+          echo "::error title=Gradle build::$msg"
+          exit 1
+
+      - name: Name, check and sum the APK
+        run: |
+          mkdir dist
+          cp privacy-shade/app/build/outputs/apk/release/app-release.apk "dist/Privacy-Shade-$VERSION.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "dist/Privacy-Shade-$VERSION.apk" | head -5
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "dist/Privacy-Shade-$VERSION.apk" | head -5
+          (cd dist && sha256sum ./*.apk | sed 's# \./# #' > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Privacy-Shade-${{ env.VERSION }}
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Release notes
+        if: startsWith(github.ref, 'refs/tags/privacy-v')
+        run: |
+          cat > notes.md <<EOF
+          **Privacy Shade $VERSION**: a free privacy screen for any Android phone.
+
+          A dark, patterned layer over the screen that makes it hard to read from beside you, with a reading window,
+          a Quick Settings button and apps that turn it on by themselves. No internet access, no ads.
+          How to install and set it up: [privacy-shade/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/privacy-shade/README.md).
+
+          - Install \`Privacy-Shade-$VERSION.apk\` (Android 10 or newer). \`SHA256SUMS.txt\` holds its checksum.
+          - Signed with $SIGNED_WITH.
+          EOF
+          cat notes.md
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/privacy-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Privacy Shade ${{ env.VERSION }}
+          body_path: notes.md
+          files: dist/*

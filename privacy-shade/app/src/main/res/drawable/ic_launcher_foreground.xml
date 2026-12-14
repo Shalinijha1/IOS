@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- shield -->
+    <path
+        android:fillColor="#FF6EA8FF"
+        android:pathData="M54,28L76,37V53C76,66 66.5,76.5 54,81C41.5,76.5 32,66 32,53V37Z" />
+    <!-- the dark slats of the shade, with one clear strip: the reading window -->
+    <path
+        android:fillColor="#FF14161C"
+        android:pathData="M38,42H70V46H38Z M38,50H70V54H38Z M40,66H68V70H40Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M38,57H70V63H38Z" />
+</vector>

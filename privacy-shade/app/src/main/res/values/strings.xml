@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Privacy Shade</string>
+    <string name="service_label">Privacy Shade</string>
+    <string name="tile_label">Privacy Shade</string>
+    <string name="service_description">Privacy Shade puts a dark privacy layer over your screen so people beside you can\'t easily read it, like a privacy screen protector. It needs this permission to draw over other apps. It also sees the name of the app you open, only so it can turn on by itself in the apps you chose (for example your bank). It does not read any text or content on your screen, and the app has no internet access, so nothing ever leaves your phone.</string>
+</resources>

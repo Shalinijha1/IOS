@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Privacy Shade: a free software privacy screen. Plain Android, no libraries, no internet permission.
+android {
+    namespace 'com.nexora.privacyshade'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.nexora.privacyshade'
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    // The release key stays out of the repository: a properties file (storeFile, storePassword,
+    // keyAlias, keyPassword) at $PRIVACY_SHADE_SIGNING. Without it the release APK is unsigned.
+    def signingProps = new Properties()
+    def signingPath = System.getenv('PRIVACY_SHADE_SIGNING')
+    if (signingPath && file(signingPath).exists()) {
+        file(signingPath).withInputStream { signingProps.load(it) }
+    }
+    signingConfigs {
+        if (signingProps.storeFile) {
+            release {
+                storeFile file(signingProps.storeFile)
+                storePassword signingProps.storePassword
+                keyAlias signingProps.keyAlias
+                keyPassword signingProps.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingProps.storeFile) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    lint {
+        fatal 'NewApi'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
