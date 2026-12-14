@@ -40,8 +40,13 @@ public final class PrivacyModel {
 
     /** Body text size of most apps, in sp (1 sp = 1/160 inch at the default font scale). */
     public static final double TEXT_SP = 14;
-    /** The eye's best contrast sensitivity (1 / threshold contrast) for a phone screen in daily use. */
-    static final double PEAK_SENSITIVITY = 100;
+    /**
+     * The eye's best contrast sensitivity (1 / threshold contrast) for letters on a phone in daily use.
+     * Laboratory gratings reach 200 to 500; letter thresholds are higher, and higher still for small
+     * text a few times above acuity, as phone text is. 50 is deliberately cautious: it makes the shade
+     * lighter for you, and the "easy to read" label conservative.
+     */
+    static final double PEAK_SENSITIVITY = 50;
     /** Cap height of a typical sans-serif, as a share of the font size. */
     static final double LETTER_HEIGHT_EM = 0.7;
     /** Letters are recognised from a band around 3 cycles per letter height. */
@@ -53,8 +58,8 @@ public final class PrivacyModel {
     /** The veil's grey, in sRGB (0..1). */
     static final double VEIL_GRAY = 0.5;
 
-    /** Reserve you keep at level 0 and at level 1. */
-    static final double RESERVE_AT_0 = 40, RESERVE_AT_1 = 4;
+    /** Reserve you keep at level 1: word-by-word reading. */
+    static final double RESERVE_AT_1 = 4;
 
     private PrivacyModel() {}
 
@@ -120,10 +125,14 @@ public final class PrivacyModel {
 
     // ---- the shade -----------------------------------------------------------------------------
 
-    /** The reserve you keep at this level: from fluent (40) down to word-by-word (4), evenly in log. */
-    public static double targetReserve(double level) {
+    /**
+     * The reserve you keep at this level: from what the unshaded screen gives you in this light (level 0)
+     * down to word-by-word reading (level 1), evenly in log, so the first steps of the slider are gentle.
+     */
+    public static double targetReserve(double level, double lux) {
         double l = clamp01(level);
-        return Math.exp(Math.log(RESERVE_AT_0) + (Math.log(RESERVE_AT_1) - Math.log(RESERVE_AT_0)) * l);
+        double r0 = Math.max(RESERVE_AT_1, reserve(0, 0, validLux(lux), USER));
+        return Math.exp(Math.log(r0) + (Math.log(RESERVE_AT_1) - Math.log(r0)) * l);
     }
 
     /**
@@ -174,7 +183,7 @@ public final class PrivacyModel {
         if (l == 0) return ShadeParams.CLEAR;
         double luxUsed = validLux(lux);
         double d = dim(l, luxUsed, adaptive);
-        double v = veil(targetReserve(l), d, luxUsed);
+        double v = veil(targetReserve(l, luxUsed), d, luxUsed);
         return ShadeParams.of(v, d, 0.30 * l, maskPeriodPx(xdpi));
     }
 

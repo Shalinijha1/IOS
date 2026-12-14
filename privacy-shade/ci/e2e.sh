@@ -21,8 +21,8 @@ fail()  { echo "FAIL $1"; echo "::error title=e2e (API $(adb shell getprop ro.bu
 check() { local name=$1; shift; if "$@"; then pass "$name"; else fail "$name"; fi; }
 soft()  { local name=$1; shift; if "$@"; then pass "$name"; else echo "WARN $name"; echo "::warning title=e2e::$name"; fi; }
 
-# wait up to 10 s for a condition
-until_true() { for _ in $(seq 1 20); do "$@" && return 0; sleep 0.5; done; return 1; }
+# wait up to 10 s for a condition (WAIT_STEPS half-seconds)
+until_true() { for _ in $(seq 1 "${WAIT_STEPS:-20}"); do "$@" && return 0; sleep 0.5; done; return 1; }
 
 windows()       { adb shell dumpsys window windows 2>/dev/null | tr -d '\r'; }
 shade_shown()   { windows | grep -q "u0 Privacy Shade}"; }
@@ -35,11 +35,18 @@ no_crash()      { ! adb logcat -d -b crash 2>/dev/null | grep -q "$PKG"; }
 
 set_prefs() { adb shell am broadcast -n $RECV -a $D.SET "$@" > /dev/null; sleep 0.7; }
 signal()    { adb shell am broadcast -n $RECV -a "$D.$1" --ez value "$2" > /dev/null; sleep 0.7; }
-shot()      { sleep "${2:-1.2}"; adb exec-out screencap -p > "$OUT/$1.png"; say "screenshot $1"; }
+# a slow emulator can show "isn't responding" for its own apps: closed before every screenshot
+close_dialogs() { adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1; }
+shot()      { sleep "${2:-1.2}"; close_dialogs; sleep 0.3; adb exec-out screencap -p > "$OUT/$1.png"; say "screenshot $1"; }
 open_settings() { adb shell am start -W -a android.settings.SETTINGS > /dev/null; }
 home()      { adb shell input keyevent KEYCODE_HOME; }
 
 say "device: API $(adb shell getprop ro.build.version.sdk | tr -d '\r'), $(adb shell wm size | tr -d '\r')"
+# let a freshly booted emulator settle before the test starts
+adb wait-for-device
+until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
+sleep 20
+close_dialogs
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
@@ -51,7 +58,35 @@ adb install -r -g "$APK"
 say "turn the accessibility service on"
 adb shell settings put secure enabled_accessibility_services "$PKG/$PKG.ShadeService"
 adb shell settings put secure accessibility_enabled 1
-check "accessibility service connects" until_true logged "service connected"
+enable_service() {
+  adb shell settings put secure enabled_accessibility_services "$PKG/$PKG.ShadeService"
+  adb shell settings put secure accessibility_enabled 1
+}
+a11y_diagnostics() {
+  echo "--- enabled: $(adb shell settings get secure enabled_accessibility_services | tr -d '\r')"
+  echo "--- installer: $(adb shell pm list packages -i $PKG | tr -d '\r')"
+  echo "--- appops:"; adb shell appops get $PKG 2>&1 | head -20
+  echo "--- dumpsys accessibility:"; adb shell dumpsys accessibility 2>&1 | grep -i -E "privacyshade|bound|enabled|installed|crashed" | head -30
+  echo "--- system log:"; adb logcat -d 2>/dev/null | grep -i -E "accessibilit|EnhancedConfirmation|restricted" | grep -i -v "^.*PrivacyShade: debug" | tail -30
+}
+if WAIT_STEPS=60 until_true logged "service connected"; then
+  pass "accessibility service connects"
+else
+  echo "::group::accessibility diagnostics (before)"; a11y_diagnostics; echo "::endgroup::"
+  # Android 13+ marks sideloaded apps' accessibility settings as restricted until the user allows them
+  # (App info > menu > Allow restricted settings): the same, from adb
+  adb shell appops set $PKG ACCESS_RESTRICTED_SETTINGS allow 2>&1 | head -3
+  adb shell settings put secure enabled_accessibility_services null
+  sleep 1
+  enable_service
+  if WAIT_STEPS=60 until_true logged "service connected"; then
+    pass "accessibility service connects (after allowing restricted settings)"
+    echo "::warning title=e2e::on this Android the service needed 'Allow restricted settings' first"
+  else
+    echo "::group::accessibility diagnostics (after)"; a11y_diagnostics; echo "::endgroup::"
+    fail "accessibility service connects"
+  fi
+fi
 check "no shade before it is turned on" shade_hidden
 
 say "settings screen"

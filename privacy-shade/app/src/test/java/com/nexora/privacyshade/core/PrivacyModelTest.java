@@ -44,7 +44,7 @@ public class PrivacyModelTest {
         for (double level : new double[] {0.25, 0.5, 0.75, 1}) {
             ShadeParams p = PrivacyModel.params(level, 300, false, XDPI);
             PrivacyModel.Estimate e = PrivacyModel.estimate(p, 300);
-            assertEquals("level " + level, PrivacyModel.targetReserve(level), e.user, 0.05 * e.user);
+            assertEquals("level " + level, PrivacyModel.targetReserve(level, 300), e.user, 0.05 * e.user);
         }
     }
 
@@ -72,6 +72,13 @@ public class PrivacyModelTest {
         assertTrue("onlooker: " + e.onlooker, e.onlooker < 3);
         assertEquals(PrivacyModel.Legibility.EASY,
                 PrivacyModel.legibility(PrivacyModel.estimate(ShadeParams.CLEAR, 300).onlooker));
+    }
+
+    @Test public void slightLevelIsGentle() {
+        PrivacyModel.Estimate clear = PrivacyModel.estimate(ShadeParams.CLEAR, 300);
+        PrivacyModel.Estimate slight = PrivacyModel.estimate(PrivacyModel.params(0.05, 300, true, XDPI), 300);
+        assertTrue(slight.user > 0.85 * clear.user);
+        assertEquals(4, PrivacyModel.targetReserve(1, 300), 1e-9);
     }
 
     @Test public void brightRoomDimsLessThanDarkRoom() {

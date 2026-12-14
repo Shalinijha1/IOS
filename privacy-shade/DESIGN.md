@@ -62,8 +62,10 @@ You see 14 sp letters at about **10 cpd**; the onlooker at about **26 cpd**.
     A(f) = 2.6 · (0.0192 + 0.114 f) · exp(−(0.114 f)^1.1)
 
 peaks at ~8 cpd with A ≈ 1. Threshold Michelson contrast `T(f) = 1 / (S0 · A(f))`, with
-`S0 = 100` for a phone screen in daily use (laboratory gratings reach 200 to 500; real reading
-conditions are worse). A(10) ≈ 0.95, A(26) ≈ 0.29: on distance and angle alone, the onlooker needs
+`S0 = 50` for letters on a phone in daily use: laboratory gratings reach 200 to 500, letter
+thresholds are higher, and higher again for small text a few times above acuity. 50 is deliberately
+cautious (the first version used 100, and the end-to-end screenshots looked darker than its "easy to
+read" label promised). A(10) ≈ 0.95, A(26) ≈ 0.29: on distance and angle alone, the onlooker needs
 about 3.3x the contrast you do.
 
 **What reaches each eye.** Android composites overlay windows in sRGB-encoded space, but contrast is
@@ -85,7 +87,8 @@ of seeing anything. The app's labels: ≥10 easy, ≥3 with effort, ≥1 hard to
 
 **From one slider to the layers.** Level `L ∈ [0, 1]`:
 
-- the reserve you keep, `r(L)`, falls evenly in log from 40 to 4;
+- the reserve you keep, `r(L)`, falls evenly in log from what the unshaded screen gives you in this
+  light (about 47 at 300 lux) to 4, so the first steps of the slider are gentle;
 - black layer `d(L) = 0.55·L`, times 1.3 in the dark (≤10 lux) down to 0.5 in sunlight (≥2000 lux),
   evenly in log(lux), capped at 0.8: in the dark your eyes adapt and the screen is a beacon; in
   sunlight you need the brightness;
@@ -102,10 +105,10 @@ full-screen draw instead of two (tested to within one 8-bit step).
 
 | Level | You | Someone 60 cm away at 40° |
 |---|---|---|
-| 0 | 95 (easy) | 27 (easy) |
-| 25% | 22 (easy) | 6.4 (with effort) |
-| 50% | 12.6 (easy) | 3.6 (with effort) |
-| 75% | 7.1 (with effort) | 2.0 (hard to make out) |
+| 0 | 47 (easy) | 13.6 (easy) |
+| 25% | 25.5 (easy) | 7.2 (with effort) |
+| 50% | 13.7 (easy) | 3.9 (with effort) |
+| 75% | 7.4 (with effort) | 2.1 (hard to make out) |
 | 100% | 4.0 (with effort) | 1.1 (hard to make out) |
 
 At 3000 lux the onlooker drops to 0.85 (can't be read) at 100%. The ratio between the two viewers is
@@ -166,7 +169,7 @@ gap should be somewhat larger. The estimate is shown in the app, labelled as an 
 
 ## 4. Testing
 
-- **Unit tests** (36, `app/src/test`, JUnit 4 on the JVM): the CSF, sRGB, letter frequencies, that
+- **Unit tests** (37, `app/src/test`, JUnit 4 on the JVM): the CSF, sRGB, letter frequencies, that
   the bisection hits the target reserve, that a higher level always hides more, that the onlooker
   always sees less than you, that the folded layer matches the two layers, the trigger table, the
   foreground tracker, the debouncer's timing, the face filter, the image rotations, the window

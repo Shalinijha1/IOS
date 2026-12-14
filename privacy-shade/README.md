@@ -87,7 +87,7 @@ To remove it later: long-press its icon, tap *Uninstall*.
 ## For developers
 
 - Plain Android in Java, no libraries. The logic that matters (`app/src/main/java/.../core/`) is
-  plain Java with 36 unit tests that run on any computer.
+  plain Java with 37 unit tests that run on any computer.
 - Build: `./gradlew testReleaseUnitTest assembleRelease` in this folder (JDK 17 or newer, Android
   SDK platform 36).
 - Every push runs the unit tests, lint, a release build, and an end-to-end test on Android 10 and
