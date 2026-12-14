@@ -1,5 +1,6 @@
 package com.nexora.privacyshade;
 
+import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.os.Build;
@@ -34,7 +35,9 @@ public final class ShadeTileService extends TileService {
         tile.updateTile();
     }
 
+    // the Intent form only runs on Android 13 and older, where it still works
     @SuppressWarnings("deprecation")
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     private void openApp() {
         Intent i = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (Build.VERSION.SDK_INT >= 34) {

@@ -6,6 +6,10 @@ it, can still read. No ads, no account, and **no internet access**: nothing leav
 
 Not made by or affiliated with Samsung.
 
+![Privacy Shade off, on, with the reading window, and seen from the side](preview.png)
+
+*A mock-up drawn to show the idea, not a screenshot from a phone.*
+
 ## What the research found
 
 ### How Samsung's Privacy Display works
