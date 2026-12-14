@@ -30,8 +30,9 @@ public final class ShadeTileService extends TileService {
         Tile tile = getQsTile();
         if (tile == null) return;
         boolean ready = ShadeService.isRunning();
-        tile.setState(!ready ? Tile.STATE_INACTIVE : Prefs.on(this) ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
-        tile.setSubtitle(!ready ? "Tap to set up" : Prefs.on(this) ? "On" : "Off");
+        boolean on = ready && Prefs.on(this);
+        tile.setState(on ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
+        tile.setSubtitle(getString(!ready ? R.string.tile_setup : on ? R.string.tile_on : R.string.tile_off));
         tile.updateTile();
     }
 

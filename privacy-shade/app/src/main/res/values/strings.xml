@@ -3,5 +3,99 @@
     <string name="app_name">Privacy Shade</string>
     <string name="service_label">Privacy Shade</string>
     <string name="tile_label">Privacy Shade</string>
-    <string name="service_description">Privacy Shade puts a dark privacy layer over your screen so people beside you can\'t easily read it, like a privacy screen protector. It needs this permission to draw over other apps. It also sees the name of the app you open, only so it can turn on by itself in the apps you chose (for example your bank). It does not read any text or content on your screen, and the app has no internet access, so nothing ever leaves your phone.</string>
+    <string name="service_description">Privacy Shade puts a privacy layer over your screen so people beside you can\'t easily read it, like a privacy screen protector. It needs this permission to draw over other apps while your taps still go through. It also sees the name of the app you open and whether you are typing in a password field, only so it can turn on by itself. It does not read any text or content on your screen, and the app has no internet access, so nothing ever leaves your phone.</string>
+
+    <!-- header -->
+    <string name="tagline">A free privacy screen for any Android phone. You can read it; people beside you can\'t.</string>
+    <string name="status_protected">Protected</string>
+    <string name="status_off">Off</string>
+    <string name="status_setup">Setup needed</string>
+    <string name="status_watching">Watching</string>
+    <string name="shade_switch">Privacy shade</string>
+
+    <!-- setup -->
+    <string name="setup_title">One-time setup</string>
+    <string name="setup_text">Turn on Privacy Shade in Accessibility settings. It lets the shade cover other apps while your taps still go through. Open the settings, find Privacy Shade (on Samsung: Installed apps) and turn it on.</string>
+    <string name="setup_open">Open Accessibility settings</string>
+    <string name="setup_restricted">Greyed out, or \"Restricted setting\"? Android blocks this for apps installed from a file. Tap the button below, then the ⋮ menu at the top right, then \"Allow restricted settings\", and try again.</string>
+    <string name="setup_app_info">Open this app\'s info</string>
+    <string name="setup_first">Do the one-time setup first</string>
+
+    <!-- preview and estimate -->
+    <string name="preview_title">Preview</string>
+    <string name="preview_bank">My Bank</string>
+    <string name="preview_balance_label">Available balance</string>
+    <string name="preview_balance">$4,218.55</string>
+    <string name="preview_row1">Transfer to Sam · −$250.00</string>
+    <string name="preview_row2">Card ending 4471 · PIN 2580</string>
+    <string name="estimate_you">You (30 cm, straight on)</string>
+    <string name="estimate_onlooker">Someone beside you (60 cm, 40° to the side)</string>
+    <string name="legibility_easy">easy to read</string>
+    <string name="legibility_effort">readable with effort</string>
+    <string name="legibility_barely">hard to make out</string>
+    <string name="legibility_unreadable">can\'t be read</string>
+    <string name="estimate_note">Estimated from a model of human vision for 14 sp text (the usual size) at %1$s. Larger text is easier for both of you.</string>
+    <string name="estimate_lux">%1$d lux</string>
+    <string name="estimate_lux_default">office light (no light sensor reading)</string>
+    <string name="how_it_works">How it works</string>
+    <string name="how_it_works_text">Samsung\'s Galaxy S26 Ultra has two kinds of pixels and switches off the ones that shine sideways. No app can change how pixels shine, so Privacy Shade uses something else: how your eyes work.\n\nSomeone twice as far away sees the same letters half the size, and the eye needs much more contrast to read small detail. Seen from the side, the letters are narrower still, the screen is dimmer, and reflections of the room wash it out more.\n\nSo the shade lowers the screen\'s contrast and brightness just enough that you, close and straight in front, can still read, while for someone beside you the text drops to about the limit of what the eye can see. A fine pattern, sized to your screen\'s pixels, blurs into an even tint for you but sits right on top of the letters for someone further away.\n\nThe numbers under the preview come from that model. It is an estimate: real eyes, rooms and screens differ.</string>
+    <string name="close">Close</string>
+
+    <!-- level -->
+    <string name="level_title">Privacy level</string>
+    <string name="adaptive">Adapt to the room\'s light</string>
+    <string name="adaptive_help">Darker in a dark room, where your eyes adapt and the screen is easy to see from afar; lighter in sunlight, where you need the brightness.</string>
+    <string name="pattern_title">Pattern</string>
+    <string name="pattern_none">None</string>
+    <string name="pattern_lines">Fine lines (best for text)</string>
+    <string name="pattern_grain">Grain</string>
+
+    <!-- reading window -->
+    <string name="window_switch">Reading window</string>
+    <string name="window_help">Only one strip of the screen stays clear; the rest is shaded. Drag the blue tab on the right edge to move it. Double-tap the tab to black the screen out at once, and again to bring it back.</string>
+    <string name="window_height">Strip height</string>
+
+    <!-- automatic -->
+    <string name="auto_title">Turn on by itself</string>
+    <string name="auto_apps_help">In apps you choose, such as your bank, messages or password manager. On when you open one, off when you leave it.</string>
+    <string name="auto_apps_choose">Choose apps</string>
+    <string name="auto_apps_chosen">Choose apps (%1$d chosen)</string>
+    <string name="auto_apps_dialog">Turn on by itself in</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="password_switch">While I type a password</string>
+    <string name="password_help">On while a password or PIN field is selected, in any app. The keyboard is covered too.</string>
+
+    <!-- guard -->
+    <string name="guard_title">Shoulder-surfer alert</string>
+    <string name="guard_switch">Watch for people looking</string>
+    <string name="guard_help">The front camera looks for a second face behind or beside you, and the screen hides at once. Faces are found on your phone by Android itself; pictures are never saved and nothing is sent anywhere. Android shows the camera-in-use dot while it runs. It uses some battery, and pauses while the screen is off.</string>
+    <string name="guard_blackout">Black out the screen (instead of the strongest shade)</string>
+    <string name="guard_status_faces">Camera on · faces now: %1$d</string>
+    <string name="guard_status_starting">Camera starting…</string>
+    <string name="guard_status_alert">Someone may be looking: screen hidden</string>
+    <string name="guard_needs_camera">Privacy Shade needs the camera for this. Nothing is recorded or saved.</string>
+    <string name="guard_problem_permission">No camera permission.</string>
+    <string name="guard_problem_no_camera">This phone has no front camera.</string>
+    <string name="guard_problem_busy">Another app is using the camera; trying again.</string>
+    <string name="guard_problem_start">Android didn\'t let it start. Open Privacy Shade and turn it on again.</string>
+    <string name="guard_channel">Shoulder-surfer alert</string>
+    <string name="guard_channel_description">Shown while the front camera watches for people looking at your screen.</string>
+    <string name="guard_notification_title">Watching for people looking</string>
+    <string name="guard_notification_text">The front camera checks for a second face. Pictures stay in memory for a moment and are never saved.</string>
+    <string name="guard_stop">Stop</string>
+
+    <!-- quick settings and overlay -->
+    <string name="quick_settings_tip">Add the Privacy Shade button to Quick Settings (swipe down from the top) to turn it on and off from any app.</string>
+    <string name="quick_settings_add">Add the Quick Settings button</string>
+    <string name="quick_settings_already">It is already in Quick Settings</string>
+    <string name="tile_setup">Tap to set up</string>
+    <string name="tile_on">On</string>
+    <string name="tile_off">Off</string>
+    <string name="handle_description">Reading window. Drag to move it; double-tap to black the screen out.</string>
+    <string name="message_onlooker">Someone may be looking at your screen</string>
+    <string name="message_panic">Screen hidden.\nDouble-tap the blue tab to show it again.</string>
+
+    <!-- about -->
+    <string name="privacy_note">No internet access, no ads, no account. Nothing leaves your phone.</string>
 </resources>

@@ -2,6 +2,17 @@
 <!-- No INTERNET permission: nothing this app sees or stores can leave the phone. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- the shoulder-surfer alert only, and only once you turn it on -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- a short buzz when someone is looking -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.light" android:required="false" />
+
     <!-- to list the apps that can turn the shade on by themselves (Android 11 and newer) -->
     <queries>
         <intent>
@@ -15,6 +26,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault.DayNight">
 
         <activity
@@ -31,8 +43,8 @@
             </intent-filter>
         </activity>
 
-        <!-- Draws the shade over every app, and sees only the name of the app on screen (for the
-             apps that turn the shade on by themselves). It reads no text and no screen content. -->
+        <!-- Draws the shade over every app, and sees only the name of the app on screen and whether a
+             password field has the focus. It reads no text and no screen content. -->
         <service
             android:name=".ShadeService"
             android:exported="false"
@@ -56,5 +68,11 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+
+        <!-- the shoulder-surfer alert: the front camera, while it is on -->
+        <service
+            android:name=".GuardService"
+            android:exported="false"
+            android:foregroundServiceType="camera" />
     </application>
 </manifest>

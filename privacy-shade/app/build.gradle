@@ -10,8 +10,8 @@ android {
         applicationId 'com.nexora.privacyshade'
         minSdk 29
         targetSdk 35
-        versionCode 1
-        versionName '1.0.0'
+        versionCode 2
+        versionName '2.0.0'
     }
     // The release key stays out of the repository: a properties file (storeFile, storePassword,
     // keyAlias, keyPassword) at $PRIVACY_SHADE_SIGNING. Without it the release APK is unsigned.
@@ -40,9 +40,18 @@ android {
     }
     lint {
         fatal 'NewApi'
+        abortOnError true
+    }
+    testOptions {
+        unitTests.all { testLogging { events 'failed'; exceptionFormat 'full' } }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    // the core (com.nexora.privacyshade.core) is plain Java: its tests run on the JVM, no phone needed
+    testImplementation 'junit:junit:4.13.2'
 }

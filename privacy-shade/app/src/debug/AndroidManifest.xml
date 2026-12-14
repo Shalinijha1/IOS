@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: lets the end-to-end test (ci/e2e.sh) drive the app over adb. Never in a release. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <receiver
+            android:name=".DebugControl"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="com.nexora.privacyshade.debug.SET" />
+                <action android:name="com.nexora.privacyshade.debug.ONLOOKER" />
+                <action android:name="com.nexora.privacyshade.debug.PANIC" />
+                <action android:name="com.nexora.privacyshade.debug.GUARD" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
