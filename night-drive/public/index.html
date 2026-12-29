@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Night Drive</title>
+<meta name="claude:search" content="Night Drive: a 3D scene made with three.js. A red car built from colored boxes drives at night on an endless straight road, with a city on the left and palm trees and the ocean on the right. It plays by itself; the viewer only watches.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #141a3c; color: #fff; overflow: hidden; }
+  canvas { display: block; }
+  #message { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font: 18px/1.5 system-ui, sans-serif; }
+  #message[hidden] { display: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
+</head>
+<body>
+<div id="message" hidden>This browser could not start 3D graphics. Try the newest Chrome, Edge or Firefox.</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

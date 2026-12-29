@@ -1,0 +1,11 @@
+{
+  "name": "night-drive",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A car drives at night along the ocean road of the made-up city of Port Solvane.",
+  "type": "module",
+  "scripts": {
+    "start": "node start.js",
+    "test": "node tests/check.js"
+  }
+}
