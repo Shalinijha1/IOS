@@ -3,18 +3,35 @@
 <head>
 <meta charset="utf-8">
 <title>Night Drive</title>
-<meta name="claude:search" content="Night Drive: a 3D scene made with three.js. A red car built from colored boxes drives at night on an endless straight road, with a city on the left and palm trees and the ocean on the right. It plays by itself; the viewer only watches.">
+<meta name="claude:search" content="Night Drive: a 3D scene made with three.js. A red sports car drives by itself at night on an endless straight road, past art deco hotels with neon signs, parked cars, street lights and palm trees, with a beach and the ocean on the right. The viewer watches; a small panel shows draw calls and frames per second, with a button to compare two ways of drawing.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  html, body { margin: 0; height: 100%; background: #141a3c; color: #fff; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: #10142e; color: #fff; overflow: hidden; font: 15px/1.4 system-ui, "Segoe UI", sans-serif; }
   canvas { display: block; }
-  #message { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font: 18px/1.5 system-ui, sans-serif; }
-  #message[hidden] { display: none; }
+  #message { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-size: 18px; }
+  [hidden] { display: none !important; }
+  #stats { position: fixed; left: 12px; bottom: 12px; padding: 10px 12px; border-radius: 8px; background: rgb(10 12 28 / .82); }
+  #stats table { border-collapse: collapse; }
+  #stats th, #stats td { padding: 2px 0 2px 16px; text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
+  #stats th:first-child { padding-left: 0; text-align: left; }
+  #stats tr { color: #aeb4d0; }
+  #stats[data-mode=single] .single, #stats[data-mode=instanced] .instanced { color: #fff; font-weight: 600; }
+  #stats button { min-height: 40px; margin: 8px 6px 0 0; padding: 0 12px; border: 0; border-radius: 6px; background: #2f3763; color: #fff; font: inherit; cursor: pointer; }
+  #stats button:hover { background: #404a80; }
+  #stats button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 </style>
-<script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
+<script type="importmap">{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }</script>
 </head>
 <body>
-<div id="message" hidden>This browser could not start 3D graphics. Try the newest Chrome, Edge or Firefox.</div>
+<div id="message">Loading the city…</div>
+<div id="stats" data-mode="instanced" hidden>
+  <table>
+    <tr><th scope="col">Way of drawing</th><th scope="col">Draw calls</th><th scope="col">Frames / s</th></tr>
+    <tr class="single"><th scope="row">One by one</th><td id="single-calls">–</td><td id="single-fps">–</td></tr>
+    <tr class="instanced"><th scope="row">Each kind in one go</th><td id="instanced-calls">–</td><td id="instanced-fps">–</td></tr>
+  </table>
+  <button id="compare" type="button">Draw one by one</button><button id="hide" type="button">Hide (H)</button>
+</div>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

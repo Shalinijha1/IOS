@@ -1,7 +1,8 @@
 # Night Drive
 
 A car drives at night through Port Solvane, a made-up city by the ocean, on a straight road
-that never ends. Built with three.js; everything is made of colored boxes.
+that never ends. Built with three.js. The
+cars, hotels, palms and street lights are 3D models made by a Blender script.
 
 Start it (needs [Node.js](https://nodejs.org), nothing else to install):
 
@@ -9,10 +10,23 @@ Start it (needs [Node.js](https://nodejs.org), nothing else to install):
 
 It opens in your browser at http://localhost:5180/. Press Ctrl + C to stop it.
 
+The panel in the corner shows draw calls and frames per second. Its button switches between
+drawing every thing one by one and drawing each kind in one go. Press H to hide or show it.
+
+To build the models again after changing the script (needs Blender; only for changing models):
+
+    blender --background --python blender/build_models.py
+
 | File | What it holds |
 |---|---|
-| `public/src/main.js` | light, camera, speed, and the loop that runs everything |
-| `public/src/car.js` | the car |
-| `public/src/world.js` | road, city, palms, beach, ocean, and how the road goes on forever |
+| `blender/build_models.py` | builds all models and exports them as GLB |
+| `public/models/materials.json` | color, roughness, metalness and glow of every material (Blender and the scene both read it) |
+| `public/src/main.js` | camera, speed, and the loop that runs everything |
+| `public/src/street.js` | palms, lights, parked cars, buildings, windows, and how the street goes on forever |
+| `public/src/ground.js` | road, sidewalks, beach, ocean |
+| `public/src/textures.js` | normal maps, made in code from height maps |
+| `public/src/materials.js` | PBR materials, street lamp light, and hiding the pattern repeat |
+| `public/src/night.js` | sky, moonlight and reflections |
+| `public/src/car.js`, `models.js`, `stats.js`, `config.js` | the driving car, loading models, the numbers panel, shared sizes |
 | `tests/check.js` | checks that everything still works (needs Playwright) |
 | `public/lib/` | three.js 0.188.0, unchanged, with its license |

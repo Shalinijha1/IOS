@@ -1,0 +1,36 @@
+{
+  "paint":        { "color": "#ffffff", "roughness": 0.32, "metalness": 0.25, "clearcoat": 1, "tint": true },
+  "paint_white":  { "color": "#e9ecef", "roughness": 0.30, "metalness": 0.10, "clearcoat": 1 },
+  "glass":        { "color": "#05070b", "roughness": 0.05, "metalness": 0 },
+  "rubber":       { "color": "#0e0e10", "roughness": 0.93, "metalness": 0 },
+  "plastic":      { "color": "#121318", "roughness": 0.68, "metalness": 0 },
+  "chrome":       { "color": "#e6e9ee", "roughness": 0.12, "metalness": 1 },
+  "rim":          { "color": "#b9bec8", "roughness": 0.24, "metalness": 1 },
+  "headlight":    { "color": "#cfd6e0", "roughness": 0.16, "metalness": 0, "glow": "#fff1cf", "glowStrength": 2.2 },
+  "taillight":    { "color": "#5a0509", "roughness": 0.20, "metalness": 0, "glow": "#ff0806", "glowStrength": 0.95 },
+  "beacon_red":   { "color": "#6a0508", "roughness": 0.18, "metalness": 0, "glow": "#ff1420", "glowStrength": 2.6 },
+  "beacon_blue":  { "color": "#06155c", "roughness": 0.22, "metalness": 0, "glow": "#1c4dff", "glowStrength": 3.2 },
+  "decal":        { "color": "#10141c", "roughness": 0.52, "metalness": 0 },
+
+  "wall":         { "color": "#ffffff", "roughness": 0.90, "metalness": 0, "tint": true, "wall": true },
+  "wall_trim":    { "color": "#eee6d8", "roughness": 0.83, "metalness": 0, "wall": true },
+  "roof":         { "color": "#3a3a44", "roughness": 0.97, "metalness": 0 },
+  "lobby":        { "color": "#2a1c10", "roughness": 0.42, "metalness": 0, "glow": "#ffb765", "glowStrength": 0.9 },
+  "neon_pink":    { "color": "#40101f", "roughness": 0.36, "metalness": 0, "glow": "#ff3f8e", "glowStrength": 2.4 },
+  "neon_aqua":    { "color": "#0b3338", "roughness": 0.39, "metalness": 0, "glow": "#27e6e0", "glowStrength": 1.9 },
+  "window_glass": { "color": "#0a0e16", "roughness": 0.08, "metalness": 0, "glow": "#ffffff", "glowStrength": 1, "tint": true },
+  "window_frame": { "color": "#8b8f98", "roughness": 0.45, "metalness": 1 },
+
+  "trunk":        { "color": "#75604a", "roughness": 0.91, "metalness": 0 },
+  "leaf":         { "color": "#3f7a35", "roughness": 0.57, "metalness": 0 },
+  "leaf_dry":     { "color": "#7d6a3c", "roughness": 0.76, "metalness": 0 },
+  "pole":         { "color": "#59616b", "roughness": 0.49, "metalness": 1 },
+  "lamp":         { "color": "#fff3dd", "roughness": 0.33, "metalness": 0, "glow": "#ffd49a", "glowStrength": 5 },
+
+  "road":         { "color": "#3b3d42", "roughness": 0.85, "metalness": 0 },
+  "road_paint":   { "color": "#d9d6c8", "roughness": 0.62, "metalness": 0 },
+  "sidewalk":     { "color": "#85868a", "roughness": 0.88, "metalness": 0 },
+  "city_ground":  { "color": "#4d4a4e", "roughness": 0.95, "metalness": 0 },
+  "sand":         { "color": "#b0a083", "roughness": 0.99, "metalness": 0 },
+  "ocean":        { "color": "#0b3553", "roughness": 0.27, "metalness": 0 }
+}

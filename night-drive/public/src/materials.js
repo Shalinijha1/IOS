@@ -1,0 +1,174 @@
+// All PBR materials. The values live in models/materials.json, which the Blender
+// script reads too. Every material there has its own roughness.
+//
+// Two kinds of material come out of it:
+//  - single(name): a normal MeshPhysicalMaterial, used for the car you follow.
+//  - baked(): ONE MeshPhysicalMaterial for a whole model. Color, roughness, metalness,
+//    clearcoat and glow are stored in the model's points. So a parked car with paint,
+//    glass, rubber and chrome still needs only one draw call.
+import * as THREE from 'three';
+import { LAMP_LIGHT_X, LAMP_LIGHT_Y, LAMP_SPACING } from './config.js';
+
+export let surfaces = {};
+export async function loadSurfaces() {
+  const answer = await fetch('./models/materials.json');
+  if (!answer.ok) throw new Error('materials.json is missing');
+  surfaces = await answer.json();
+}
+
+// Values that change every frame, shared by all materials.
+export const shared = {
+  uScroll: { value: 0 }, // road metre at z = 0, wrapped
+  uCamWorld: { value: new THREE.Matrix4() },
+  uLampColor: { value: new THREE.Color(0xffcb94).multiplyScalar(185) },
+};
+
+export const worldPars = /* glsl */ `
+uniform float uScroll;
+uniform mat4 uCamWorld;
+uniform vec3 uLampColor;
+`;
+
+// Real light from the street lamps. The lamps stand at fixed distances, so each pixel can
+// work out its four nearest lamps by itself. That gives endless lamps at a fixed cost.
+const lampLight = /* glsl */ `
+#include <lights_fragment_begin>
+{
+  vec3 wp = (uCamWorld * vec4(-vViewPosition, 1.0)).xyz;
+  float at = (uScroll - wp.z) / ${LAMP_SPACING.toFixed(5)};
+  float near = fract(at) - 0.5;
+  for (int i = 0; i < 4; i++) {
+    float along = (i < 2 ? near : near - (near < 0.0 ? -1.0 : 1.0));
+    float side = (i == 0 || i == 2) ? -1.0 : 1.0;
+    vec3 toLamp = vec3(side * ${LAMP_LIGHT_X.toFixed(3)} - wp.x, ${LAMP_LIGHT_Y.toFixed(3)} - wp.y, along * ${LAMP_SPACING.toFixed(5)});
+    float d2 = max(dot(toLamp, toLamp), 0.25);
+    vec3 dir = toLamp / sqrt(d2);
+    float fade = 1.0 - along * along;
+    float strength = fade * fade * smoothstep(0.05, 0.75, dir.y) / d2;
+    if (strength < 0.00004) continue; // too weak to see: save the work
+    IncidentLight lamp;
+    lamp.color = uLampColor * strength;
+    lamp.direction = (viewMatrix * vec4(dir, 0.0)).xyz;
+    lamp.visible = true;
+    RE_Direct(lamp, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+  }
+}`;
+
+export function addLampLight(shader) {
+  Object.assign(shader.uniforms, shared);
+  shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>', lampLight);
+}
+
+// Hides the repeat of a texture ("hex tiling"). The surface is covered with triangles whose
+// corners each use another random part of the texture, and the three parts blend softly.
+// wrapY: after how many metres the random choice starts again (0 = never).
+export const noRepeat = /* glsl */ `
+vec2 nrHash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.xx + q.yz) * q.zy);
+}
+vec4 noRepeat(sampler2D map, vec2 m, vec2 dx, vec2 dy, float size, float cell, float wrapY, float snap, float seed) {
+  vec2 p = vec2(m.y / cell + 0.5 * m.x / cell, m.x / cell);
+  vec2 base = floor(p), f = fract(p);
+  bool lower = f.x + f.y < 1.0;
+  vec2 a = lower ? base : base + 1.0;
+  vec2 b = base + vec2(1.0, 0.0), c = base + vec2(0.0, 1.0);
+  vec3 w = lower ? vec3(1.0 - f.x - f.y, f.x, f.y) : vec3(f.x + f.y - 1.0, 1.0 - f.y, 1.0 - f.x);
+  if (wrapY > 0.0) {
+    float n = floor(wrapY / cell + 0.5);
+    a.x = mod(a.x, n); b.x = mod(b.x, n); c.x = mod(c.x, n);
+  }
+  w = w * w * w; w = w * w; w /= w.x + w.y + w.z;
+  w = max(w - 0.03, 0.0); w /= w.x + w.y + w.z; // most pixels then need only one or two parts
+  vec2 oa = nrHash(a + seed), ob = nrHash(b + seed), oc = nrHash(c + seed);
+  if (snap > 0.0) { oa = floor(oa * snap) / snap; ob = floor(ob * snap) / snap; oc = floor(oc * snap) / snap; }
+  vec2 uv = m / size; dx /= size; dy /= size;
+  vec4 sum = vec4(0.0);
+  if (w.x > 0.0) sum += textureGrad(map, uv + oa, dx, dy) * w.x;
+  if (w.y > 0.0) sum += textureGrad(map, uv + ob, dx, dy) * w.y;
+  if (w.z > 0.0) sum += textureGrad(map, uv + oc, dx, dy) * w.z;
+  return sum;
+}`;
+
+export function single(name) {
+  const s = surfaces[name];
+  if (!s) throw new Error(`Unknown material: ${name}`);
+  const material = new THREE.MeshPhysicalMaterial({
+    name,
+    color: s.color,
+    roughness: s.roughness,
+    metalness: s.metalness,
+    clearcoat: s.clearcoat ?? 0,
+    clearcoatRoughness: 0.04,
+  });
+  if (s.glow) material.emissive.set(s.glow).multiplyScalar(s.glowStrength);
+  material.onBeforeCompile = (shader) => {
+    addLampLight(shader);
+    shader.fragmentShader = worldPars + shader.fragmentShader;
+  };
+  material.customProgramCacheKey = () => 'single';
+  return material;
+}
+
+// options.wallMap: normal map for the walls. options.clearcoat: only the cars need it.
+export function baked({ clearcoat = false, wallMap = null, doubleSide = false } = {}) {
+  const material = new THREE.MeshPhysicalMaterial({
+    clearcoat: clearcoat ? 1 : 0,
+    clearcoatRoughness: 0.04,
+    side: doubleSide ? THREE.DoubleSide : THREE.FrontSide,
+  });
+  const walls = Boolean(wallMap);
+  material.onBeforeCompile = (shader) => {
+    addLampLight(shader);
+    if (walls) shader.uniforms.wallNormalMap = { value: wallMap };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', /* glsl */ `#include <common>
+        attribute vec4 aBase;    // color, and how much the instance color tints it
+        attribute vec4 aSurface; // roughness, metalness, clearcoat, is it a wall
+        attribute vec3 aGlow;
+        varying vec4 vBase; varying vec4 vSurface; varying vec3 vGlow;
+        ${walls ? 'varying vec3 vModel; varying vec3 vModelNormal; varying vec2 vShift; varying vec3 vAxisX; varying vec3 vAxisZ;' : ''}`)
+      .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
+        vBase = aBase; vSurface = aSurface; vGlow = aGlow;
+        ${walls ? /* glsl */ `
+        vModel = position * vec3(1.0, length(instanceMatrix[1].xyz), 1.0);
+        vModelNormal = normal;
+        vShift = vec2(gl_InstanceID % 61, gl_InstanceID % 53) * 7.31;
+        vAxisX = normalMatrix * normalize(instanceMatrix[0].xyz);
+        vAxisZ = normalMatrix * normalize(instanceMatrix[2].xyz);` : ''}`);
+    shader.fragmentShader = worldPars + noRepeat + /* glsl */ `
+      varying vec4 vBase; varying vec4 vSurface; varying vec3 vGlow;
+      ${walls ? 'uniform sampler2D wallNormalMap; varying vec3 vModel; varying vec3 vModelNormal; varying vec2 vShift; varying vec3 vAxisX; varying vec3 vAxisZ;' : ''}
+      ` + shader.fragmentShader
+      .replace('#include <color_fragment>', /* glsl */ `
+        vec3 tint = mix(vec3(1.0), vColor.rgb, vBase.a);
+        diffuseColor.rgb = vBase.rgb * tint;`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurface.y;')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vGlow * tint;')
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        ${clearcoat ? 'material.clearcoat = vSurface.z;' : ''}`);
+    if (walls) {
+      shader.fragmentShader = shader.fragmentShader
+        // The map is laid on the wall from the front, the side or the top, whichever faces it.
+        .replace('#include <normal_fragment_maps>', /* glsl */ `
+          {
+            vec3 px = dFdx(vModel), py = dFdy(vModel), an = abs(vModelNormal);
+            vec2 m, dx, dy; vec3 T, B;
+            vec3 up = normalize(cross(vAxisZ, vAxisX));
+            if (an.z >= an.x && an.z >= an.y) { m = vModel.xy; dx = px.xy; dy = py.xy; T = vAxisX; B = up; }
+            else if (an.x >= an.y) { m = vModel.zy; dx = px.zy; dy = py.zy; T = vAxisZ; B = up; }
+            else { m = vModel.xz; dx = px.xz; dy = py.xz; T = vAxisX; B = vAxisZ; }
+            float far = smoothstep(90.0, 140.0, vViewPosition.z); // too small to see from there
+            vec4 wallTex = vec4(0.5);
+            if (far < 1.0 && vSurface.w > 0.0) wallTex = mix(noRepeat(wallNormalMap, m + vShift, dx, dy, 3.0, 2.0, 0.0, 0.0, 5.0), wallTex, far);
+            vec2 slope = (wallTex.xy * 2.0 - 1.0) * vSurface.w;
+            normal = normalize(normal + (T * slope.x + B * slope.y) * 0.9);
+            diffuseColor.rgb *= mix(1.0, 0.62 + 0.76 * wallTex.z, vSurface.w);
+          }`);
+    }
+  };
+  material.customProgramCacheKey = () => `baked-${clearcoat}-${walls}`;
+  return material;
+}
