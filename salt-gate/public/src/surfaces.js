@@ -4,9 +4,9 @@
 // for the sun, headlights and the searchlight.
 import * as THREE from 'three';
 
-export const AREA = { x: -340, z: -240, size: 700 }; // the square that the light maps cover
+export const AREA = { x: -340, z: -440, w: 1580, h: 720 }; // the part of the world that the light maps cover
 export const shared = {
-  tNight: { value: null }, tPlace: { value: null }, uArea: { value: new THREE.Vector4(AREA.x, AREA.z, 1 / AREA.size, 0) },
+  tNight: { value: null }, tPlace: { value: null }, uArea: { value: new THREE.Vector4(AREA.x, AREA.z, 1 / AREA.w, 1 / AREA.h) },
   uNight: { value: 0 }, uWet: { value: 0 }, uTime: { value: 0 }, uWind: { value: new THREE.Vector3(1, 0, 0.35) }, uBounce: { value: new THREE.Color(0, 0, 0) }, uInside: { value: new THREE.Color(1.9, 1.65, 1.3) },
   tMirror: { value: null }, uMirrorMatrix: { value: new THREE.Matrix4() }, uMirrorSize: { value: new THREE.Vector2(1, 1) }, uMirror: { value: 0 }, uDayRoom: { value: 0.4 }, uRain: { value: 0 },
 };
@@ -36,7 +36,7 @@ export function lit(material, { head = '', vertex = '', color = '', rough = '', 
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${normal}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${glow}`)
       .replace('#include <lights_fragment_end>', /* glsl */ `#include <lights_fragment_end>
-        { vec3 nW = inverseTransformDirection(normal, viewMatrix), pW = vWorld + nW * 1.1; vec2 q = (pW.xz - uArea.xy) * uArea.z;
+        { vec3 nW = inverseTransformDirection(normal, viewMatrix), pW = vWorld + nW * 1.1; vec2 q = (pW.xz - uArea.xy) * uArea.zw;
           vec4 night = texture2D(tNight, q), here = texture2D(tPlace, q);
           float high = exp(-max(pW.y - 1.5, 0.0) * 0.17), side = 0.42 + 0.58 * max(nW.y, 0.0) + 0.1 * min(nW.y, 0.0);
           float room = here.r * step(vWorld.y, 6.2) * ${inside ? '1.0' : '0.0'};

@@ -1,6 +1,7 @@
 // Builds everything that stands still: ground, buildings, shops with rooms, signs, street things.
 import * as THREE from 'three';
 import * as L from './layout.js';
+import { islandThings } from './island.js';
 import { AREA, lit, NOISE, pbr, shared, texture } from './surfaces.js';
 
 // A bag collects quads for one material. uv is in metres.
@@ -212,14 +213,14 @@ export function buildCity(scene, physics, quality) {
     quad(B.walk, b.x0 + 0.18, b.z0 + 0.18, b.x1 - 0.18, b.z1 - 0.18, y); const f = frame([b.x0, 0, b.z1], [1, 0, 0], [0, 0, 1]), curb = rgb(0xb5b1a8);
     f.box(B.trim, 0, 0, W, y, -0.18, 0, curb); f.box(B.trim, 0, 0, W, y, -D, -D + 0.18, curb, true); f.box(B.trim, 0, 0, 0.18, y, -D, 0, curb, true); f.box(B.trim, W - 0.18, 0, W, y, -D, 0, curb, true);
     if (b.yard) quad(B.yard, b.yard.x0, b.yard.z0, b.yard.x1, b.yard.z1, y + 0.02, rgb(0xd0ccc4));
-    if (b.kind === 'park' || b.kind === 'suburb') quad(B.grass, b.inner.x0, b.inner.z0, b.inner.x1, b.inner.z1, y + 0.02);
-    if (b.kind === 'park') { const mx = (b.x0 + b.x1) / 2, mz = (b.z0 + b.z1) / 2; quad(B.brickwalk, mx - 2, b.inner.z0, mx + 2, b.inner.z1, y + 0.03); quad(B.brickwalk, b.inner.x0, mz - 2, b.inner.x1, mz + 2, y + 0.035); quad(B.brickwalk, mx - 10, mz - 10, mx + 10, mz + 10, y + 0.04);
+    if (b.kind === 'park' || b.kind === 'plaza' || b.kind === 'suburb') quad(B.grass, b.inner.x0, b.inner.z0, b.inner.x1, b.inner.z1, y + 0.02);
+    if (b.kind === 'park' || b.kind === 'plaza') { const mx = (b.x0 + b.x1) / 2, mz = (b.z0 + b.z1) / 2; quad(B.brickwalk, mx - 2, b.inner.z0, mx + 2, b.inner.z1, y + 0.03); quad(B.brickwalk, b.inner.x0, mz - 2, b.inner.x1, mz + 2, y + 0.035); quad(B.brickwalk, mx - 10, mz - 10, mx + 10, mz + 10, y + 0.04);
       for (let k = 0; k < 24; k++) { const a = k / 24 * 6.2832, r = [Math.cos(a + 0.13 + Math.PI / 2) , 0, -Math.sin(a + 0.13 + Math.PI / 2)]; const n = [Math.cos(a + 0.13), 0, -Math.sin(a + 0.13)]; frame([mx + n[0] * 4 - r[0] * 0.55, y, mz + n[2] * 4 - r[2] * 0.55], r, n).box(B.granite, 0, 0, 1.1, 0.55, -0.35, 0, rgb(0xd8d2c6), true); } frame([mx - 0.4, y, mz], [1, 0, 0], [0, 0, 1]).box(B.granite, 0, 0, 0.8, 1.5, -0.4, 0.4, rgb(0xd8d2c6), true); frame([mx - 1.1, y + 1.5, mz], [1, 0, 0], [0, 0, 1]).box(B.granite, 0, 0, 2.2, 0.16, -1.1, 1.1, rgb(0xd8d2c6), true); solid(mx, 0.45, mz, 3.8, 0.3, 3.8); }
     solid((b.x0 + b.x1) / 2, y / 2, (b.z0 + b.z1) / 2, W / 2, y / 2, D / 2);
   }
   // pavements on the outside of the outer streets, the promenade and the quay
   const X0 = L.AVENUES[0], X1 = L.AVENUES[4], Z0 = L.STREETS[0], Z1 = L.STREETS[3], out = (x0, z0, x1, z1, mat) => { const B = bags((x0 + x1) / 2, (z0 + z1) / 2); const n = Math.ceil((x1 - x0) / 150), s = (x1 - x0) / n; for (let k = 0; k < n; k++) { const a = x0 + k * s, e = a + s, Bk = bags((a + e) / 2, (z0 + z1) / 2); Bk[mat].quad([a, L.CURB, z1], [e, L.CURB, z1], [e, L.CURB, z0], [a, L.CURB, z0], [0, 1, 0], [a, -z1, e, -z1, e, -z0, a, -z0], [1, 1, 1]); } const f = frame([x0, 0, z1], [1, 0, 0], [0, 0, 1]), c = rgb(0xb5b1a8), W = x1 - x0, D = z1 - z0; f.box(B.trim, 0, -0.5, W, L.CURB - 0.012, -D + 0.02, 0, c, true); solid((x0 + x1) / 2, L.CURB - 0.5, (z0 + z1) / 2, W / 2, 0.5, D / 2); };
-  out(X0 - L.ROAD - 5, Z0 - L.ROAD - 5, X1 + L.ROAD, Z0 - L.ROAD, 'walk'); out(X0 - L.ROAD - 5, Z0 - L.ROAD, X0 - L.ROAD, Z1 + L.ROAD, 'walk'); out(X0 - L.ROAD - 5, Z1 + L.ROAD, X1 + L.ROAD, L.BEACH, 'brickwalk'); out(X1 + L.ROAD, Z0 - L.ROAD - 5, L.QUAY, L.BEACH, 'brickwalk');
+  out(X0 - L.ROAD - 5, Z0 - L.ROAD - 5, X1 + L.ROAD, Z0 - L.ROAD, 'walk'); out(X0 - L.ROAD - 5, Z0 - L.ROAD, X0 - L.ROAD, Z1 + L.ROAD, 'walk'); out(X0 - L.ROAD - 5, Z1 + L.ROAD, X1 + L.ROAD, L.BEACH, 'brickwalk'); out(X1 + L.ROAD, Z0 - L.ROAD - 5, L.QUAY, Z0 - L.ROAD, 'brickwalk'); out(X1 + L.ROAD, Z0 + L.ROAD, L.QUAY, L.BEACH, 'brickwalk'); islandThings({ bags, frame, rgb, solid, group, physics, out, rnd });
   { // the sea wall with openings, the pier, the docks
     const c = rgb(0xe6dccb); for (let x = X0 - 10; x < X1; x += 12) { if (Math.abs(x + 5) < 13) continue; const B = bags(x, L.BEACH); frame([x, L.CURB, L.BEACH - 0.2], [1, 0, 0], [0, 0, 1]).box(B.plaster, 0, 0, 9.4, 0.62, -0.4, 0, c, true); solid(x + 4.7, L.CURB + 0.31, L.BEACH - 0.4, 4.7, 0.31, 0.2); }
     const deck = (x0, z0, x1, z1, rail) => { const B = bags((x0 + x1) / 2, (z0 + z1) / 2), f = frame([x0, 0, z1], [1, 0, 0], [0, 0, 1]), W = x1 - x0, D = z1 - z0; B.wood.quad([x0, 0.1, z1], [x1, 0.1, z1], [x1, 0.1, z0], [x0, 0.1, z0], [0, 1, 0], D > W ? [z1, x0, z1, x1, z0, x1, z0, x0] : [x0, -z1, x1, -z1, x1, -z0, x0, -z0], [0.8, 0.8, 0.8]); f.box(B.trim, 0, -0.25, W, 0.09, -D, 0, rgb(0x5d4a38), true); solid((x0 + x1) / 2, -0.4, (z0 + z1) / 2, W / 2, 0.5, D / 2);
@@ -231,9 +232,10 @@ export function buildCity(scene, physics, quality) {
     for (const [x0, z0, x1, z1] of [[-2, -2.6, -1.4, 2.6], [1.4, -2.6, 2, 2.6], [-1.4, -0.3, 1.4, 0.3]]) B.trim.quad([hx + x0, 0.116, hz + z1], [hx + x1, 0.116, hz + z1], [hx + x1, 0.116, hz + z0], [hx + x0, 0.116, hz + z0], [0, 1, 0], [0, 0, 1, 0, 1, 1, 0, 1], rgb(0xffffff));
   }
   for (const c of chunks.values()) for (const [n, bag] of Object.entries(c)) { if (!bag.p.length) continue; const m = bag.mesh(M[n], !['window', 'glass', 'glow', 'yard', 'grass', 'walk', 'brickwalk'].includes(n)); if (n === 'glass') m.renderOrder = 3; m.name = n; group.add(m); }
+  const fine = group.children.filter((m) => ['trim', 'metal', 'glass', 'wood', 'granite'].includes(m.name)), look = (cam, reach) => { for (const m of fine) { const s = m.geometry.boundingSphere, d = Math.hypot(s.center.x - cam.x, s.center.z - cam.z) - s.radius; m.visible = d < (m.name === 'glass' ? 150 : reach) || (m.name === 'trim' && s.radius > 170); } };
   signBoards(group, signs);
   lightMaps(signs);
-  return { group, materials: M, signs };
+  return { group, materials: M, signs, look };
 }
 
 // Windows: behind the glass is a room that is only calculated, not built (interior mapping).
@@ -280,17 +282,17 @@ function signBoards(group, signs) {
 // Two maps of the city from above: the coloured light of lamps, signs and shop windows at night,
 // and per place: inside a room (red) and how much sky is open (green).
 function lightMaps(signs) {
-  const N = 1024, s = N / AREA.size, night = new Float32Array(N * N * 4), px = (x) => (x - AREA.x) * s, pz = (z) => (z - AREA.z) * s;
-  const splat = (x, z, h, reach, c, k, dx = 0, dz = 0) => { const X = px(x), Z = pz(z), R = reach * s; for (let j = Math.max(0, Math.floor(Z - R)); j <= Math.min(N - 1, Z + R); j++) for (let i = Math.max(0, Math.floor(X - R)); i <= Math.min(N - 1, X + R); i++) { const ex = (i + 0.5 - X) / s, ez = (j + 0.5 - Z) / s, d2 = ex * ex + ez * ez; if (d2 > reach * reach) continue; let w = k * (h * h / (h * h + d2)) ** 1.5 * (1 - d2 / (reach * reach)); if (dx || dz) w *= Math.max(0, Math.min(1, (ex * dx + ez * dz) * 0.8 + 0.6)); const o = (j * N + i) * 4; night[o] += c[0] * w; night[o + 1] += c[1] * w; night[o + 2] += c[2] * w; } };
+  const N = 2048, K = 1024, sx = N / AREA.w, s = K / AREA.h, night = new Float32Array(N * K * 4), px = (x) => (x - AREA.x) * sx, pz = (z) => (z - AREA.z) * s;
+  const splat = (x, z, h, reach, c, k, dx = 0, dz = 0) => { const X = px(x), Z = pz(z), R = reach * sx + 1; for (let j = Math.max(0, Math.floor(Z - R)); j <= Math.min(K - 1, Z + R); j++) for (let i = Math.max(0, Math.floor(X - R)); i <= Math.min(N - 1, X + R); i++) { const ex = (i + 0.5 - X) / sx, ez = (j + 0.5 - Z) / s, d2 = ex * ex + ez * ez; if (d2 > reach * reach) continue; let w = k * (h * h / (h * h + d2)) ** 1.5 * (1 - d2 / (reach * reach)); if (dx || dz) w *= Math.max(0, Math.min(1, (ex * dx + ez * dz) * 0.8 + 0.6)); const o = (j * N + i) * 4; night[o] += c[0] * w; night[o + 1] += c[1] * w; night[o + 2] += c[2] * w; } };
   for (const l of L.lamps) splat(l.x + l.nx * 1.9, l.z + l.nz * 1.9, 6.4, 24, [1.0, 0.70, 0.40], 3.3);
   for (const g of signs) { const p = g.f.P(g.x, 0, 1.2), c = new THREE.Color().setHSL(Math.round(g.hue * 12) / 12, 1, 0.5); splat(p[0], p[2], 3.2, 17, [c.r, c.g, c.b], g.up ? 1.7 : 1.1, g.f.n[0], g.f.n[2]); }
   for (const b of L.buildings) if (b.style !== 'works') { const n = SIDES[b.front][1], r = SIDES[b.front][0]; for (let k = -b.w / 2 + 2.3; k < b.w / 2; k += 4.6) splat(b.x + r[0] * k + n[0] * (b.w / 2 + 0.8) * Math.abs(n[0]), b.z + n[2] * (b.d / 2 + 0.8), 2.4, 9, [1, 0.80, 0.55], b.style === 'glass' || b.style === 'concrete' ? 0.65 : 0.95, n[0], n[2]); }
   for (const h of L.houses) splat(h.x, h.z + (h.front === 's' ? 1 : -1) * (h.d / 2 + 1), 2.2, 9, [1, 0.75, 0.45], 0.8);
-  for (let k = 0; k < 12; k++) splat(0, 130 + k * 9, 3, 12, [1, 0.8, 0.5], 1.4); for (const d of L.DOCKS) splat(L.QUAY + 20, d.z, 3, 24, [0.8, 0.9, 1], 0.8); splat(L.HELIPAD.x, L.HELIPAD.z, 5, 26, [0.85, 0.95, 1], 1.6);
-  const half = new Uint16Array(night.length); for (let i = 0; i < night.length; i++) half[i] = THREE.DataUtils.toHalfFloat(Math.min(night[i], 60)); const a = new THREE.DataTexture(half, N, N, THREE.RGBAFormat, THREE.HalfFloatType);
-  const solid = new Float32Array(N * N), room = new Uint8Array(N * N); const fill = (arr, x0, z0, x1, z1, v) => { for (let j = Math.max(0, Math.round(pz(z0))); j < Math.min(N, Math.round(pz(z1))); j++) for (let i = Math.max(0, Math.round(px(x0))); i < Math.min(N, Math.round(px(x1))); i++) arr[j * N + i] = v; };
+  for (let k = 0; k < 12; k++) splat(0, 130 + k * 9, 3, 12, [1, 0.8, 0.5], 1.4); for (const d of L.DOCKS) splat(L.QUAY + 20, d.z, 3, 24, [0.8, 0.9, 1], 0.8); splat(L.HELIPAD.x, L.HELIPAD.z, 5, 26, [0.85, 0.95, 1], 1.6); for (let x = 660; x < 930; x += 38) splat(x, -212, 9, 40, [0.95, 0.95, 1], 3.2); for (const v of L.villas) splat(v.x, v.z + 7, 2.6, 15, [1, 0.8, 0.52], 1.4);
+  const half = new Uint16Array(night.length); for (let i = 0; i < night.length; i++) half[i] = THREE.DataUtils.toHalfFloat(Math.min(night[i], 60)); const a = new THREE.DataTexture(half, N, K, THREE.RGBAFormat, THREE.HalfFloatType);
+  const solid = new Float32Array(N * K), room = new Uint8Array(N * K); const fill = (arr, x0, z0, x1, z1, v) => { for (let j = Math.max(0, Math.round(pz(z0))); j < Math.min(K, Math.round(pz(z1))); j++) for (let i = Math.max(0, Math.round(px(x0))); i < Math.min(N, Math.round(px(x1))); i++) arr[j * N + i] = v; };
   for (const b of [...L.buildings, ...L.houses.map((h) => ({ ...h, floors: 1.5, floorH: 3 }))]) fill(solid, b.x - b.w / 2, b.z - b.d / 2, b.x + b.w / 2, b.z + b.d / 2, Math.min(1, b.floors * b.floorH / 26)); for (const b of L.SHOPS) fill(room, b.inside.x0, b.inside.z0, b.inside.x1, b.inside.z1 - 0.3, 255);
-  let q = solid; for (const R of [7, 13, 20]) for (const dir of [0, 1]) { const o = new Float32Array(N * N); for (let j = 0; j < N; j++) { let sum = 0; const at = (i) => q[dir ? Math.min(N - 1, Math.max(0, i)) * N + j : j * N + Math.min(N - 1, Math.max(0, i))]; for (let i = -R; i <= R; i++) sum += at(i); for (let i = 0; i < N; i++) { o[dir ? i * N + j : j * N + i] = sum / (2 * R + 1); sum += at(i + R + 1) - at(i - R); } } q = o; }
-  const out = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) { out[i * 4] = room[i]; out[i * 4 + 1] = Math.round(255 * Math.max(0.28, 1 - q[i] * 1.15)); out[i * 4 + 3] = 255; } const b = new THREE.DataTexture(out, N, N);
+  let q = solid; for (const R of [7, 13, 20]) for (const dir of [0, 1]) { const o = new Float32Array(N * K), len = dir ? K : N, rows = dir ? N : K; for (let j = 0; j < rows; j++) { let sum = 0; const at = (i) => { const c = Math.min(len - 1, Math.max(0, i)); return q[dir ? c * N + j : j * N + c]; }; for (let i = -R; i <= R; i++) sum += at(i); for (let i = 0; i < len; i++) { o[dir ? i * N + j : j * N + i] = sum / (2 * R + 1); sum += at(i + R + 1) - at(i - R); } } q = o; }
+  const out = new Uint8Array(N * K * 4); for (let i = 0; i < N * K; i++) { out[i * 4] = room[i]; out[i * 4 + 1] = Math.round(255 * Math.max(0.28, 1 - q[i] * 1.15)); out[i * 4 + 3] = 255; } const b = new THREE.DataTexture(out, N, K);
   for (const t of [a, b]) { t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; } shared.tNight.value = a; shared.tPlace.value = b;
 }

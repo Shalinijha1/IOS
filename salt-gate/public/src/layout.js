@@ -4,20 +4,43 @@ export function random(seed) {
   let a = seed >>> 0;
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-export const AVENUES = [-240, -120, 0, 120, 240]; // run north-south
+export const AVENUES = [-240, -120, 0, 120, 240, 600, 720, 840, 960]; // run north-south; the last four are on Pelican Key, the island in the east
 export const STREETS = [-165, -75, 15, 105]; // run east-west
-export const AVENUE_NAMES = ['Heron Avenue', 'Calder Avenue', 'Palma Avenue', 'Ostrel Avenue', 'Quay Road'];
-export const STREET_NAMES = ['Summit Street', 'Fennick Street', 'Tamarin Street', 'Shore Drive'];
+export const AVENUE_NAMES = ['Heron Avenue', 'Calder Avenue', 'Palma Avenue', 'Ostrel Avenue', 'Quay Road', 'Gull Avenue', 'Cassia Avenue', 'Mirador Avenue', 'Pelican Road'];
+export const STREET_NAMES = ['Summit Street', 'Fennick Street', 'Tamarin Street', 'Shore Drive'], ISLE_NAMES = ['Airport Road', 'Orchid Street', 'Villa Drive'];
 export const ROAD = 7, LANE = 2.25, PARK = 5.75, WALK = 4.6, CURB = 0.15, WALKWAY = ROAD + 2.5;
 export const SEA = -1.3;
-export const EDGE = { west: -330, east: 420, north: -178, south: 420 };
+export const EDGE = { west: -330, east: 1230, north: -178, south: 420, far: -440 }; // far = north on the water and the island
 const rnd = random(20261);
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 
 // ---------- the ground ----------
 const mix = (a, b, t) => a + (b - a) * Math.min(1, Math.max(0, t));
 export const BEACH = 124, QUAY = 256;
+// ---------- Pelican Key: the island ----------
+const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const ISLE = { x0: 588, x1: 972, z0: -177, z1: 27, grid: { x: 548, z: -421, step: 4, nx: 168, nz: 134 } }; // the paved part; the grid of the terrain
+export const HILL = { x: 1085, z: -78, r: 112, h: 31 }, RUNWAY = { x0: 610, x1: 1150, z: -345, w: 34 }, APRON = { x0: 640, x1: 940, z0: -300, z1: -206 };
+export function isleHeight(x, z) {
+  if (x > ISLE.x0 && x < ISLE.x1 && z > ISLE.z0 && z < ISLE.z1) return 0;
+  const wob = Math.sin(x * 0.031) * 5 + Math.sin(z * 0.043 + x * 0.012) * 4 + Math.sin(x * 0.11 + z * 0.07) * 1.2, cx = 884, cz = -165, hx = 318, hz = 252, R = 70;
+  const qx = Math.abs(x - cx) - hx + R, qz = Math.abs(z - cz) - hz + R, d = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - R + wob * smooth(0, 30, Math.min(x, 1e9) - 600 > 0 ? 30 : 0); // below 0 = land
+  let y = d < -26 ? 0.1 : d < 6 ? mix(0.1, -1.7, ((d + 26) / 32) ** 1.25) : mix(-1.7, -7, (d - 6) / 34);
+  const h = Math.hypot(x - HILL.x, (z - HILL.z) * 1.05) / HILL.r; if (h < 1) { const k = smooth(1, 0.12, h); y += HILL.h * k * (1 + 0.10 * Math.sin(x * 0.07) * Math.sin(z * 0.06) * smooth(0.1, 0.4, h)); }
+  const wet = smooth(990, 1030, x) * smooth(22, 44, z) * smooth(8, -14, d); if (wet > 0) y = mix(y, SEA + 0.12 + 0.42 * Math.sin(x * 0.16 + Math.sin(z * 0.11) * 1.7) * Math.sin(z * 0.19 + Math.sin(x * 0.07) * 2.1), wet);
+  return y;
+}
+// The Solenne Bridge joins Summit Street with the island. Boats pass under its middle.
+export const BRIDGE = { x0: 256, x1: 588, z: STREETS[0], half: ROAD + WALK, top: 11, towers: [350, 494] };
+export const bridgeY = (x) => (x <= BRIDGE.x0 || x >= BRIDGE.x1 ? 0 : BRIDGE.top * Math.sin(Math.PI * (x - BRIDGE.x0) / (BRIDGE.x1 - BRIDGE.x0)) ** 2);
+export const onBridge = (x, z) => x > BRIDGE.x0 && x < BRIDGE.x1 && Math.abs(z - BRIDGE.z) < BRIDGE.half + 0.4;
+export const roadY = (x, z) => (onBridge(x, z) ? bridgeY(x) : 0);
+export const standY = (x, z) => { const g = groundHeight(x, z); return x > 545 ? (x > ISLE.x0 && x < ISLE.x1 && z > ISLE.z0 && z < ISLE.z1 ? CURB : g) : x < -253 ? 0.1 : z < BEACH ? g + CURB : g; }; // the top of the pavement or the bare ground
+export const softGround = (x, z) => x > 545 && !(x > ISLE.x0 && x < ISLE.x1 && z > ISLE.z0 && z < ISLE.z1) && !(Math.abs(z - RUNWAY.z) < 18 && x > 600 && x < 1160) && !(x > 636 && x < 944 && z > -330 && z < -200); // grass and sand on the island
+export const surface = (x, z) => (onBridge(x, z) ? bridgeY(x) : groundHeight(x, z)); // where you stand; groundHeight is the bed of the sea under the bridge
+
 export function groundHeight(x, z) {
+  if (x > 545) return isleHeight(x, z);
   if (x > QUAY && z < 150) return onPier(x, z) ? 0.1 : -7;
   if (z > BEACH) {
     if (Math.abs(x - PIER.x) < PIER.w / 2 && z < PIER.end) return 0.1;
@@ -100,11 +123,13 @@ export const place = (id) => PLACES.find((p) => p.id === id);
 // node = crossing (i, j). A lane goes from one crossing to the next.
 export const lanes = [], crossings = [];
 const laneAt = new Map(), IN = 12.5; // metres from the middle of the crossing where a lane ends
-for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) crossings.push({ id: crossings.length, i, j, x: AVENUES[i], z: STREETS[j], offset: ((i * 7 + j * 5) % 4) * 6 });
-export const crossing = (i, j) => (i < 0 || j < 0 || i > 4 || j > 3 ? null : crossings[i * 4 + j]);
+for (let i = 0; i < 9; i++) for (let j = 0; j < (i < 5 ? 4 : 3); j++) crossings.push({ id: crossings.length, i, j, x: AVENUES[i], z: STREETS[j], offset: ((i * 7 + j * 5) % 4) * 6 });
+export const crossing = (i, j) => (i < 0 || j < 0 || i > 8 || j > (i < 5 ? 3 : 2) ? null : crossings[i < 5 ? i * 4 + j : 20 + (i - 5) * 3 + j]);
+// the next crossing in one direction; between city and island there is only the bridge
+export const beside = (c, dx, dz) => (dx && Math.min(c.i, c.i + dx) === 4 && c.j !== 0 ? null : crossing(c.i + dx, c.j + dz));
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // north, east, south, west
 for (const c of crossings) DIRS.forEach(([dx, dz], dir) => {
-  const to = crossing(c.i + dx, c.j + dz); if (!to) return;
+  const to = beside(c, dx, dz); if (!to) return;
   const sx = -dz * LANE, sz = dx * LANE; // to the right of the way you drive
   const l = { id: lanes.length, dir, from: c, to, a: { x: c.x + dx * IN + sx, z: c.z + dz * IN + sz }, b: { x: to.x - dx * IN + sx, z: to.z - dz * IN + sz }, dx, dz };
   l.length = Math.hypot(l.b.x - l.a.x, l.b.z - l.a.z); lanes.push(l); laneAt.set(c.id * 4 + dir, l);
@@ -126,14 +151,14 @@ export function route(from, to) {
   const near = (p) => crossings.reduce((b, c) => { const d = Math.hypot(c.x - p.x, c.z - p.z); return d < b.d ? { c, d } : b; }, { d: 1e9 }).c;
   // The start and the end are points on the nearest road.
   const snap = (p) => { let best = null; const cl = (v, a, b) => Math.min(b, Math.max(a, v));
-    AVENUES.forEach((x, i) => { const z = cl(p.z, STREETS[0], STREETS[3]), d = Math.hypot(p.x - x, p.z - z); if (!best || d < best.d) { let j = 0; while (j < 2 && z > STREETS[j + 1]) j++; best = { d, x, z, ends: [crossing(i, j), crossing(i, j + 1)] }; } });
-    STREETS.forEach((z, j) => { const x = cl(p.x, AVENUES[0], AVENUES[4]), d = Math.hypot(p.x - x, p.z - z); if (d < best.d) { let i = 0; while (i < 3 && x > AVENUES[i + 1]) i++; best = { d, x, z, ends: [crossing(i, j), crossing(i + 1, j)] }; } });
+    AVENUES.forEach((x, i) => { const last = i < 5 ? 3 : 2, z = cl(p.z, STREETS[0], STREETS[last]), d = Math.hypot(p.x - x, p.z - z); if (!best || d < best.d) { let j = 0; while (j < last - 1 && z > STREETS[j + 1]) j++; best = { d, x, z, ends: [crossing(i, j), crossing(i, j + 1)] }; } });
+    for (const [from, to] of [[0, 4], [5, 8], [4, 5]]) STREETS.forEach((z, j) => { if ((from && j > 2) || (from === 4 && j)) return; const x = cl(p.x, AVENUES[from], AVENUES[to]), d = Math.hypot(p.x - x, p.z - z); if (d < best.d) { let i = from; while (i < to - 1 && x > AVENUES[i + 1]) i++; best = { d, x, z, ends: [crossing(i, j), crossing(i + 1, j)] }; } });
     return best; };
   const s = snap(from), e = snap(to), D = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.z - b.z);
   if (s.ends[0] === e.ends[0] && s.ends[1] === e.ends[1]) return [s, e].map(({ x, z }) => ({ x, z }));
   const dist = new Map(), prev = new Map(), open = new Set(); for (const c of s.ends) { dist.set(c, D(s, c)); open.add(c); }
   while (open.size) { let c = null; for (const o of open) if (!c || dist.get(o) < dist.get(c)) c = o; open.delete(c);
-    for (const [dx, dz] of DIRS) { const n = crossing(c.i + dx, c.j + dz); if (!n) continue; const d = dist.get(c) + D(c, n); if (d < (dist.get(n) ?? 1e9)) { dist.set(n, d); prev.set(n, c); open.add(n); } } }
+    for (const [dx, dz] of DIRS) { const n = beside(c, dx, dz); if (!n) continue; const d = dist.get(c) + D(c, n); if (d < (dist.get(n) ?? 1e9)) { dist.set(n, d); prev.set(n, c); open.add(n); } } }
   let c = e.ends.reduce((a, b) => (dist.get(a) + D(a, e) <= dist.get(b) + D(b, e) ? a : b)); const out = [{ x: e.x, z: e.z }];
   while (c) { out.unshift({ x: c.x, z: c.z, c }); c = prev.get(c); } out.unshift({ x: s.x, z: s.z }); return out;
 }
@@ -146,7 +171,7 @@ const link = (a, b, cross = null) => { const l = { a, b, cross, length: Math.hyp
 for (const c of crossings) {
   const at = (cc, sx, sz) => wn.get([cc.id, sx, sz].join());
   for (const s of [-1, 1]) { link(at(c, -1, s), at(c, 1, s), { c, ns: true }); link(at(c, s, -1), at(c, s, 1), { c, ns: false }); } // ns: this crossing is over the road on which cars drive north-south
-  const e = crossing(c.i + 1, c.j), so = crossing(c.i, c.j + 1);
+  const e = beside(c, 1, 0), so = beside(c, 0, 1);
   for (const s of [-1, 1]) { if (e) link(at(c, 1, s), at(e, -1, s)); if (so) link(at(c, s, 1), at(so, s, -1)); }
 }
 export function walkRoute(from, to) {
@@ -170,13 +195,15 @@ function along(ax, az, bx, bz, nx, nz, shore) { // one side of one stretch of ro
   if (L > 80) { put('painted_wooden_bench', 33.5, ROAD + 1.3, { r: Math.atan2(nx, nz) }); if (rnd() < 0.6) put('utility_box_01', 62 + rnd() * 8, ROAD + 0.9); }
   for (let s = 19; s < L - 22; s += 6.6) if (rnd() < 0.42) { const p = at(s, PARK - 0.25); if (free(p.x, p.z, 4)) parked.push({ ...p, h: Math.atan2(-nz * 1, nx * 1) }); }
 }
-for (const c of crossings) {
-  const e = crossing(c.i + 1, c.j), s = crossing(c.i, c.j + 1);
+const furnish = (c) => {
+  const e = c.i === 4 ? null : crossing(c.i + 1, c.j), s = crossing(c.i, c.j + 1);
   if (e) for (const k of [-1, 1]) along(c.x, c.z, e.x, e.z, 0, k, c.j === 3);
   if (s) for (const k of [-1, 1]) along(c.x, c.z, s.x, s.z, k, 0, false);
-}
+};
+for (const c of crossings) if (c.i < 5) furnish(c);
 // parked cars look the way the traffic goes on their side
-for (const p of parked) { const onAvenue = AVENUES.some((x) => Math.abs(p.x - x) < 7) && !STREETS.some((z) => Math.abs(p.z - z) < 7); p.h = onAvenue ? (AVENUES.some((x) => p.x > x && p.x - x < 7) ? Math.PI : 0) : (STREETS.some((z) => p.z > z && p.z - z < 7) ? Math.PI / 2 : -Math.PI / 2); }
+const turn = (p) => { const onAvenue = AVENUES.some((x) => Math.abs(p.x - x) < 7) && !STREETS.some((z) => Math.abs(p.z - z) < 7); p.h = onAvenue ? (AVENUES.some((x) => p.x > x && p.x - x < 7) ? Math.PI : 0) : (STREETS.some((z) => p.z > z && p.z - z < 7) ? Math.PI / 2 : -Math.PI / 2); };
+parked.forEach(turn);
 const park = greens.find((g) => g.kind === 'park');
 for (let k = 0; k < 26; k++) { const x = park.x0 + 4 + rnd() * (park.x1 - park.x0 - 8), z = park.z0 + 4 + rnd() * (park.z1 - park.z0 - 8), mx = (park.x0 + park.x1) / 2, mz = (park.z0 + park.z1) / 2; if (Math.hypot(x - mx, z - mz) > 13 && Math.abs(x - mx) > 4 && Math.abs(z - mz) > 4 && !trees.some((t) => Math.hypot(t.x - x, t.z - z) < 5)) trees.push({ x, z, kind: rnd() < 0.25 ? 'palm' : 'leaf', s: 1 + rnd() * 0.5, r: rnd() * 6.28 }); }
 for (const g of greens) if (g.kind === 'garden') for (let k = 0; k < 14; k++) { const x = g.x0 + 3 + rnd() * (g.x1 - g.x0 - 6), z = (g.z0 + g.z1) / 2 + (rnd() - 0.5) * 18; trees.push({ x, z, kind: rnd() < 0.4 ? 'palm' : 'leaf', s: 0.7 + rnd() * 0.5, r: rnd() * 6.28 }); }
@@ -188,3 +215,37 @@ for (const b of blocks) if (b.yard) for (let k = 0; k < 9; k++) props.push({ kin
 export const boats = DOCKS.slice(1).flatMap((d, k) => [{ x: QUAY + 14 + k * 2, z: d.z - 4.0, h: Math.PI / 2 }, { x: QUAY + 33, z: d.z + 4.0, h: Math.PI / 2 }]);
 export const SPAWN = { x: place('home').x, z: place('home').z + 3.2, h: 0 };
 export { free as clearOfDoors };
+
+// ---------- what stands on the island (after everything else, so that the city never changes) ----------
+export const villas = [], reeds = [], mangroves = [], STOPS = [];
+{
+  const names = ['Pelican Lounge', 'Casa Mirador', 'Tiki Sonora', 'The Orchid Room', 'Hotel Solenne', 'Palmetto Suites', 'Cinema Aurora', 'Lucky Heron Bowling', 'Azul Oyster Bar', 'Moonwake Club', 'Hotel Cassia', 'Gelato Nonna Pia', 'Sol y Sombra', 'Glasshouse Spa']; let k = 0;
+  const nDeco = buildings.length; const kinds = [['works', 'Air Freight Yard'], ['resort', 'Solenne Resorts'], ['suburb', 'Mirador Gardens'], ['night', 'Orchid Mile'], ['plaza', 'Cassia Gardens'], ['suburb', 'Mirador Gardens']];
+  for (let j = 0; j < 2; j++) for (let i = 5; i < 8; i++) {
+    const [kind, name] = kinds[j * 3 + i - 5], x0 = AVENUES[i] + ROAD, x1 = AVENUES[i + 1] - ROAD, z0 = STREETS[j] + ROAD, z1 = STREETS[j + 1] - ROAD, a = { x0: x0 + WALK, x1: x1 - WALK, z0: z0 + WALK, z1: z1 - WALK }, b = { i, j, x0, x1, z0, z1, kind, name, isle: true, inner: a }; blocks.push(b);
+    const sign = (x, z, w, d, front, floors) => building({ x, z, w, d, front, style: 'deco', floors, tint: pick(PASTEL), neon: names[k++ % names.length], hue: rnd() });
+    if (kind === 'works') { building({ x: a.x0 + 24, z: a.z0 + 13, w: 48, d: 26, front: 'n', style: 'works', floors: 1, floorH: 9, tint: 0x8fa6ad }); building({ x: a.x0 + 73, z: a.z0 + 13, w: 44, d: 26, front: 'n', style: 'works', floors: 1, floorH: 7, tint: 0xb7aa92 }); building({ x: a.x0 + 47, z: a.z1 - 11, w: 94, d: 22, front: 's', style: 'brick', floors: 3, tint: 0xa8745c, neon: 'Tradewind Cargo', hue: 0.55 }); b.yard = { x0: a.x0, x1: a.x1, z0: a.z0 + 26, z1: a.z1 - 22 }; }
+    else if (kind === 'resort') { sign(a.x0 + 24, a.z0 + 12, 48, 24, 'n', 6); tower(a.x0 + 74, a.z0 + 14, 40, 28, 'n', 17); row(a.x0, a.x1, a.z1 - 12, 24, 's', (x, z, w, d, f) => sign(x, z, w, d, f, 4 + Math.floor(rnd() * 3))); b.yard = { x0: a.x0, x1: a.x1, z0: a.z0 + 28, z1: a.z1 - 24 }; }
+    else if (kind === 'night') { row(a.x0, a.x1, a.z0 + 11, 22, 'n', (x, z, w, d, f) => sign(x, z, w, d, f, 2 + Math.floor(rnd() * 3))); row(a.x0, a.x1, a.z1 - 11, 22, 's', (x, z, w, d, f) => sign(x, z, w, d, f, 2 + Math.floor(rnd() * 2))); b.yard = { x0: a.x0, x1: a.x1, z0: a.z0 + 22, z1: a.z1 - 22 }; }
+    else if (kind === 'plaza') greens.push({ ...a, kind: 'park', isle: true });
+    else { greens.push({ ...a, kind: 'garden', isle: true }); for (let q = 0; q < 4; q++) for (const s of [0, 1]) { const w = (a.x1 - a.x0) / 4, x = a.x0 + w * (q + 0.5), z = s ? a.z1 - 14 : a.z0 + 14; houses.push({ x, z, w: 13 + rnd() * 2.5, d: 9.5 + rnd() * 1.5, front: s ? 's' : 'n', tint: pick(PASTEL), floors: rnd() < 0.5 ? 2 : 1, drive: x + w * 0.36, isle: true }); } }
+  }
+  // the airport: terminal and hangars on Airport Road, the runway behind them
+  building({ x: 780, z: -190, w: 120, d: 24, front: 's', style: 'glass', floors: 2, floorH: 5.2, tint: 0xe8ecec, neon: 'Pelican Key Airport', hue: 0.52, terminal: true }); building({ x: 668, z: -190, w: 56, d: 24, front: 's', style: 'works', floors: 1, floorH: 10, tint: 0x9fb0b5, hangar: true }); building({ x: 898, z: -190, w: 60, d: 24, front: 's', style: 'works', floors: 1, floorH: 10, tint: 0xb9b2a2, hangar: true });
+  for (let q = 0; q < 7; q++) villas.push({ x: 624 + q * 50, z: 45, w: 24 + rnd() * 5, d: 13, flip: rnd() < 0.5, tint: pick([0xf5f2ea, 0xf0e6d6, 0xe7ebea, 0xf3ddd0]), pool: true });
+  const from = [trees.length, props.length, parked.length]; for (const c of crossings) if (c.i > 4) furnish(c); parked.slice(from[2]).forEach(turn);
+  for (let p = parked.length - 1; p >= from[2]; p--) if (parked[p].z > 15 && villas.some((v) => Math.abs(parked[p].x - v.x - v.w * 0.32 * (v.flip ? -1 : 1)) < 5)) parked.splice(p, 1); // villa drives stay free
+  for (const s of [-1, 1]) for (let x = 275; x < 580; x += 27) lamps.push({ x, z: BRIDGE.z + s * (ROAD + 0.55), nx: 0, nz: -s, y: bridgeY(x) });
+  const plaza = greens.find((g) => g.isle && g.kind === 'park'), px = (plaza.x0 + plaza.x1) / 2, pz = (plaza.z0 + plaza.z1) / 2; for (let q = 0; q < 24; q++) { const x = plaza.x0 + 4 + rnd() * (plaza.x1 - plaza.x0 - 8), z = plaza.z0 + 4 + rnd() * (plaza.z1 - plaza.z0 - 8); if (Math.hypot(x - px, z - pz) > 13 && Math.abs(x - px) > 4 && Math.abs(z - pz) > 4 && !trees.some((t) => Math.hypot(t.x - x, t.z - z) < 5)) trees.push({ x, z, kind: rnd() < 0.6 ? 'palm' : 'leaf', s: 0.9 + rnd() * 0.5, r: rnd() * 6.28 }); }
+  for (const g of greens) if (g.isle && g.kind === 'garden') for (let q = 0; q < 14; q++) trees.push({ x: g.x0 + 3 + rnd() * (g.x1 - g.x0 - 6), z: (g.z0 + g.z1) / 2 + (rnd() - 0.5) * 18, kind: rnd() < 0.5 ? 'palm' : 'leaf', s: 0.7 + rnd() * 0.5, r: rnd() * 6.28 });
+  for (let q = 0; q < 34; q++) { const x = 600 + rnd() * 370, z = 62 + rnd() * 9; if (groundHeight(x, z) > -0.5) trees.push({ x, z, kind: 'palm', s: 0.8 + rnd() * 0.6, r: rnd() * 6.28 }); }
+  for (let q = 0; q < 420 && trees.length < 1e4; q++) { const x = 985 + rnd() * 190, z = -205 + rnd() * 235, h = groundHeight(x, z), top = Math.hypot(x - HILL.x, z - HILL.z); if (h < 0.05 || top < 17 || Math.abs(Math.hypot(x - 1000, z + 60) - 6) < 0) continue; if (rnd() < 0.62) trees.push({ x, z, kind: h > 6 || rnd() < 0.6 ? 'leaf' : 'palm', s: 0.9 + rnd() * 0.9, r: rnd() * 6.28, wild: true }); }
+  for (let q = 0; q < 2600; q++) { const x = 988 + rnd() * 200, z = 26 + rnd() * 74, h = groundHeight(x, z); if (h > SEA - 0.35 && h < SEA + 0.75) (q % 34 ? reeds : mangroves).push({ x, z, y: h, r: rnd() * 6.28, s: 0.8 + rnd() * 0.7 }); }
+  void nDeco;
+  PLACES.push({ id: 'airport', kind: 'spot', name: 'Pelican Key Airport', x: 780, z: -176 }, { id: 'light', kind: 'spot', name: 'Old Cass lighthouse', x: HILL.x - 8, z: HILL.z + 6 }, { id: 'orchid', kind: 'spot', name: 'Orchid Mile', x: 660, z: 3 }, { id: 'wetland', kind: 'spot', name: 'Heron Wetland', x: 982, z: 34 }, { id: 'bridge', kind: 'spot', name: 'Solenne Bridge', x: 422, z: BRIDGE.z });
+  // bus stops: a place on the pavement, and the place in the lane where the bus waits
+  for (const [name, i, j, dir, s] of [['Lumen Beach', 1, 3, 1, 62], ['Fennick Park', 2, 1, 1, 66], ['Quay Road', 4, 2, 0, 40], ['Summit Street', 1, 0, 1, 40], ['Airport', 6, 0, 1, 60], ['Orchid Mile', 6, 2, 3, 50], ['Villa Drive', 8, 2, 3, 50]]) { const l = laneFrom(crossing(i, j), dir), x = l.a.x + l.dx * s, z = l.a.z + l.dz * s, o = WALKWAY - LANE - 0.7; l.stop = s; STOPS.push({ name, lane: l, s, x: x - l.dz * o, z: z + l.dx * o, nx: l.dz, nz: -l.dx }); }
+  for (let p = parked.length - 1; p >= 0; p--) if (STOPS.some((o) => Math.hypot(o.x - parked[p].x, o.z - parked[p].z) < 11)) parked.splice(p, 1);
+  for (let p = trees.length - 1; p >= 0; p--) if (STOPS.some((o) => Math.hypot(o.x - trees[p].x, o.z - trees[p].z) < 3.2)) trees.splice(p, 1);
+  for (let p = props.length - 1; p >= 0; p--) if (STOPS.some((o) => Math.hypot(o.x - props[p].x, o.z - props[p].z) < 3)) props.splice(p, 1);
+}
