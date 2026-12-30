@@ -75,7 +75,7 @@ export function createRender(scene, camera, canvasParent, quality, ground) {
   R.draw = (dt, wet) => {
     camera.updateMatrixWorld(); renderer.info.reset(); R.mirrorDrawn = false; if (R.quality.mirror && wet > 0.03) { shared.uMirror.value = 1; mirror(); R.mirrorDrawn = true; } else shared.uMirror.value = 0;
     lens.before.copy(lens.now); lens.now.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); lens.u.uToWorld.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); lens.u.uBefore.value.copy(lens.before); lens.u.uAmount.value = dt > 0 && R.quality.blur && R.blur && !lens.first ? Math.min(2.5, 1 / 90 / Math.max(dt, 1 / 240)) * R.blur : 0; lens.first = false; lens.u.uFocus.value = R.focus; lens.u.uFocusAt.value = R.focusAt; lens.u.uCam.value.setFromMatrixPosition(camera.matrixWorld);
-    const day = 1 - shared.uNight.value; bloom.threshold = 1.1 + 5.5 * day; bloom.strength = 0.34 - 0.24 * day; composer.render(dt); };
+    const day = 1 - shared.uNight.value; bloom.threshold = 1.1 + 5.5 * day; bloom.strength = 0.34 - 0.28 * day; composer.render(dt); };
   const inv = new THREE.Matrix4(); R.keep = (P) => { const v = P.vehicle, g = v ? v.group : P.person.group; g.updateMatrixWorld(); inv.copy(g.matrixWorld).invert(); lens.u.uKeep.value.copy(inv); if (v) { const s = v.spec; inv.makeTranslation(0, -s.H * 0.5, -(s.zShift ?? 0)); lens.u.uKeep.value.premultiply(inv); lens.u.uKeepSize.value.set(s.hw + 0.18, s.H * 0.5 + 0.12 + (v.kind === 'bike' ? 0.6 : 0), s.hl + 0.15); } else { inv.makeTranslation(0, -1, 0); lens.u.uKeep.value.premultiply(inv); lens.u.uKeepSize.value.set(0.9, 1.05, 0.9); } };
   R.set = (q) => { R.quality = q; R.build(); }; R.build(); window.addEventListener('resize', () => R.resize()); return R;
 }

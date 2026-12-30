@@ -9,8 +9,8 @@ export function aim(p, bone, child, dx, dy, dz) {
   const B = p.bones[bone]; qp.identity(); let o = B.parent; const chain = []; while (o && o.isBone) { chain.unshift(o); o = o.parent; } for (const c of chain) qp.multiply(c.quaternion);
   a.copy(p.bones[child].position).normalize(); b.set(dx, dy, dz).normalize().applyQuaternion(qb.copy(qp).invert()); B.quaternion.setFromUnitVectors(a, b);
 }
-export function sit(p, kind, steer = 0, t = 0) { // the group's origin is the seat
-  restPose(p); const B = p.bones, bike = kind === 'bike', lean = bike ? 0.55 : kind === 'boat' ? 0.0 : -0.24; B.Hips.position.set(0, 0.10, 0); B.LowerBack.rotation.x = lean * 0.5; B.Spine.rotation.x = lean * 0.35; B.Neck.rotation.x = -lean * 0.4; B.Head.rotation.x = -lean * 0.35 + Math.sin(t * 0.7) * 0.02; B.Head.rotation.y = -steer * -0.18 + Math.sin(t * 0.31) * 0.06;
+export function sit(p, kind, steer = 0, t = 0, low = false) { // the group's origin is the seat
+  restPose(p); const B = p.bones, bike = kind === 'bike', lean = bike ? 0.55 : kind === 'boat' ? 0.0 : low ? -0.62 : -0.24; B.Hips.position.set(0, 0.10, 0); B.LowerBack.rotation.x = lean * 0.5; B.Spine.rotation.x = lean * 0.35; B.Neck.rotation.x = -lean * 0.4; B.Head.rotation.x = -lean * (low ? 0.75 : 0.35) + Math.sin(t * 0.7) * 0.02; B.Head.rotation.y = -steer * -0.18 + Math.sin(t * 0.31) * 0.06;
   for (const [s, S] of [[1, 'Left'], [-1, 'Right']]) { aim(p, S + 'UpLeg', S + 'Leg', s * (bike ? 0.42 : 0.16), bike ? -0.34 : 0.20, 1); aim(p, S + 'Leg', S + 'Foot', s * (bike ? -0.05 : 0.04), bike ? -1 : -0.72, bike ? -0.62 : 0.70); aim(p, S + 'Foot', S + 'ToeBase', s * 0.1, bike ? -0.2 : 0.25, 1); const w = steer * 0.16 * s; aim(p, S + 'Arm', S + 'ForeArm', s * (bike ? 0.55 : 0.42), bike ? -0.55 : -0.80 + w, bike ? 0.85 : 0.55); aim(p, S + 'ForeArm', S + 'Hand', s * (bike ? 0.10 : -0.28), bike ? -0.22 : 0.32 + w * 2, 1); }
 }
 // ---------- falling: eleven loose parts joined like a body ----------

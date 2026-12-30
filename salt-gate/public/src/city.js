@@ -239,7 +239,11 @@ export function buildCity(scene, physics, quality) {
 // Windows: behind the glass is a room that is only calculated, not built (interior mapping).
 function windowMaterial() {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.05, metalness: 0, color: 0x050607, vertexColors: true, envMapIntensity: 1.25 });
-  return lit(m, { key: 'win', inside: false, wet: false, vhead: 'attribute vec4 aWin; varying vec4 vWin; flat varying vec3 vOut; flat varying float vH;', vertex: 'vWin = aWin; vOut = normal; vH = color.r * 5.0;', head: 'varying vec4 vWin; flat varying vec3 vOut; flat varying float vH;', color: 'diffuseColor.rgb = vec3(0.012, 0.014, 0.015);',
+  return lit(m, { key: 'win', inside: false, wet: false, vhead: 'attribute vec4 aWin; varying vec4 vWin; flat varying vec3 vOut; flat varying float vH;', vertex: 'vWin = aWin; vOut = normal; vH = color.r * 5.0;', head: `varying vec4 vWin; flat varying vec3 vOut; flat varying float vH; float hs(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+      vec3 shelf(vec2 u, float id) { // shelves with rows of things in groups of one colour
+        float row = floor(u.y / 0.44), y = fract(u.y / 0.44) * 0.44, w = 0.07 + 0.10 * hs(vec2(row, id)), n = floor(u.x / w), x = fract(u.x / w), g = floor(n / 6.0), k = hs(vec2(g + row * 7.0, id)), h = 0.14 + 0.22 * hs(vec2(g, row + id * 2.0)) - 0.03 * hs(vec2(n, row));
+        vec3 back = vec3(0.17, 0.14, 0.12), c = 0.5 + 0.5 * cos(6.283 * (k + vec3(0.0, 0.33, 0.6))); c = mix(vec3(dot(c, vec3(0.33))), c, 0.45) * mix(0.35, 0.95, hs(vec2(g * 3.0, row + id))); float item = step(0.07, x) * step(x, 0.93) * step(y, h) * step(0.12, hs(vec2(n + 31.0, row + id))), side = 0.72 + 0.28 * sin(x * 3.14), label = step(abs(y - h * 0.45), h * 0.16); c = mix(c, vec3(0.85, 0.82, 0.74), label * 0.7);
+        vec3 s = mix(back, c * side, item); s = mix(s, vec3(0.62, 0.55, 0.46), step(0.415, y)); if (u.y > 2.2) s = vec3(0.60, 0.55, 0.48); return s; }`, color: 'diffuseColor.rgb = vec3(0.012, 0.014, 0.015);',
     glow: /* glsl */ `{
       vec3 d = normalize(vWorld - cameraPosition), right = vec3(vOut.z, 0.0, -vOut.x); vec3 r = vec3(dot(d, right), d.y, max(-dot(d, vOut), 0.02));
       float id = floor(vWin.w), shop = step(99.5, id), W = vWin.z, H = vH, D = 4.6 + shop * 1.5; vec3 p = vec3(vWin.x, vWin.y, 0.0);
@@ -247,10 +251,10 @@ function windowMaterial() {
       float a = h21(vec2(id, 3.1)), b = h21(vec2(id, 7.7)), c = h21(vec2(id, 12.9));
       vec3 wall = mix(mix(vec3(0.75, 0.68, 0.58), vec3(0.62, 0.70, 0.72), a), vec3(0.78, 0.55, 0.42), step(0.8, b)), see;
       if (t == tz) { see = wall; vec2 k = vec2(q.x / W, q.y / H);
-        if (shop > 0.5) { vec2 g = vec2(k.x * 9.0, q.y * 2.4); vec2 i = floor(g), f = fract(g); see = mix(vec3(0.35, 0.28, 0.22), mix(vec3(0.42, 0.36, 0.30), vec3(h21(i + id), h21(i * 1.7 + id), h21(i * 2.3 + id)), 0.42) * (0.45 + 0.6 * h21(i * 3.1 + id)), step(0.15, f.x) * step(f.x, 0.85) * step(0.18, f.y) * step(q.y, 2.1)); }
+        if (shop > 0.5) { see = shelf(vec2(k.x * W, q.y), id); }
         else { if (abs(k.x - 0.3 - 0.4 * a) < 0.13 && abs(k.y - 0.52) < 0.12) see = vec3(h21(vec2(id, 1.0)), h21(vec2(id, 2.0)), 0.4) * 0.7; if (q.y < 0.85 && abs(k.x - 0.6 + 0.2 * b) < 0.3) see = vec3(0.24, 0.16, 0.11) * (0.6 + b); if (abs(k.x - 0.88) < 0.09 && q.y < 2.0) see = vec3(0.33, 0.22, 0.14); }
         see *= 0.75; }
-      else if (t == tx) { see = wall * 0.62; if (shop > 0.5 && q.y < 2.0) { vec2 i = floor(vec2(q.z * 3.0, q.y * 2.6)); see = mix(vec3(0.4, 0.34, 0.28), vec3(h21(i + id), h21(i * 1.3 + id), h21(i * 2.1)), 0.4) * 0.55; } } else if (r.y > 0.0) see = vec3(0.86) * (0.9 + 1.4 * smoothstep(0.35, 0.3, length(vec2(q.x - W * 0.5, (q.z - D * 0.45))))); else see = mix(vec3(0.34, 0.24, 0.16), vec3(0.42), a) * (0.7 + 0.3 * step(0.5, fract(q.x * 4.0)));
+      else if (t == tx) { see = wall * 0.62; if (shop > 0.5 && q.y < 2.0) { see = shelf(vec2(q.z, q.y), id + 7.0) * 0.72; } } else if (r.y > 0.0) see = vec3(0.86) * (0.9 + 1.4 * smoothstep(0.35, 0.3, length(vec2(q.x - W * 0.5, (q.z - D * 0.45))))); else see = mix(vec3(0.34, 0.24, 0.16), vec3(0.42), a) * (0.7 + 0.3 * step(0.5, fract(q.x * 4.0)));
       see *= 1.0 - 0.45 * q.z / D;
       float cur = smoothstep(0.02, 0.0, abs(vWin.x / W - 0.5) - 0.5 + 0.27 + 0.17 * c - 0.18 * step(0.75, b)); float curtain = (1.0 - cur) * (1.0 - shop) * step(0.25, a);
       vec3 cloth = mix(vec3(0.80, 0.76, 0.68), vec3(0.55, 0.40, 0.38), b) * (0.65 + 0.35 * sin(vWin.x * 48.0)); see = mix(see, cloth, curtain);
