@@ -34,3 +34,15 @@ export class Ragdoll {
   get speed() { const v = this.parts.hips.body.linvel(); return Math.hypot(v.x, v.y, v.z); }
   free() { for (const n in this.parts) this.world.removeRigidBody(this.parts[n].body); }
 }
+
+// Feet on the real ground, and crouching: after the recorded movement the legs are bent again, so
+// that each foot stands on the step or slope below it (two bones, solved with the cosine rule).
+const w1 = V(0, 0, 0), w2 = V(0, 0, 0), w3 = V(0, 0, 0), w4 = V(0, 0, 0), pole = V(0, 0, 0), dir = V(0, 0, 0), qw = new THREE.Quaternion(), qr = new THREE.Quaternion(), qf = new THREE.Quaternion();
+function turnWorld(bone, from, to) { qr.setFromUnitVectors(from.normalize(), to.normalize()); bone.getWorldQuaternion(qw); qr.multiply(qw); bone.parent.getWorldQuaternion(qw).invert(); bone.quaternion.copy(qw.multiply(qr)); bone.updateWorldMatrix(false, true); }
+export function undoLegs(p) { if (!p.legsWere) return; for (const [b, k, v] of p.legsWere) b[k].copy(v); p.legsWere = null; }
+export function legs(p, lower, lift, h, crouch = 0, tilt = [0, 0]) { // lower: hips down; lift: [left, right] ground above or below the standing height
+  const B = p.bones, keep = (p.legsWere = []), save = (b, k) => keep.push([b, k, b[k].clone()]); save(B.Hips, 'position'); p.group.updateMatrixWorld(true); const goal = [], turn = []; for (const S of ['Left', 'Right']) { goal.push(B[S + 'Foot'].getWorldPosition(V(0, 0, 0))); turn.push(B[S + 'Foot'].getWorldQuaternion(new THREE.Quaternion())); }
+  const s = p.group.getWorldScale(w1).y; B.Hips.position.y -= lower / s; if (crouch > 0.01) { for (const [n, r] of [['LowerBack', 0.34], ['Spine', 0.30], ['Neck', -0.22], ['Head', -0.34]]) { save(B[n], 'quaternion'); B[n].rotateX(r * crouch); } B.Hips.position.z -= 0.10 * crouch / s; } B.Hips.updateWorldMatrix(true, true);
+  ['Left', 'Right'].forEach((S, i) => { const up = B[S + 'UpLeg'], kn = B[S + 'Leg'], ft = B[S + 'Foot']; for (const b of [up, kn, ft]) save(b, 'quaternion'); goal[i].y += lift[i]; up.getWorldPosition(w1); kn.getWorldPosition(w2); ft.getWorldPosition(w3); const la = w1.distanceTo(w2), lb = w2.distanceTo(w3); dir.subVectors(goal[i], w1); const d = Math.min(la + lb - 0.004, Math.max(0.12, dir.length())); dir.normalize(); pole.subVectors(w2, w1); pole.x += Math.sin(h) * 0.12; pole.z += Math.cos(h) * 0.12; pole.addScaledVector(dir, -pole.dot(dir)).normalize();
+    const x = (la * la - lb * lb + d * d) / (2 * d), y = Math.sqrt(Math.max(0, la * la - x * x)); w4.copy(w1).addScaledVector(dir, x).addScaledVector(pole, y); turnWorld(up, w2.sub(w1), w4.sub(w1)); kn.getWorldPosition(w2); ft.getWorldPosition(w3); w4.copy(up.getWorldPosition(w1)).addScaledVector(dir, d); turnWorld(kn, w3.sub(w2), w4.sub(w2)); kn.getWorldQuaternion(qw).invert(); qf.setFromAxisAngle(w1.set(Math.cos(h), 0, -Math.sin(h)), tilt[i]).multiply(turn[i]); ft.quaternion.copy(qw.multiply(qf)); ft.updateWorldMatrix(false, true); });
+}

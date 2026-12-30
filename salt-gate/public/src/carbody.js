@@ -26,6 +26,7 @@ export const CARS = {
   van: { L: 5.30, W: 2.02, H: 2.24, belt: 1.18, base: 0.24, r: 0.36, wb: 3.20, fo: 0.92, top: [[0, 0.95], [0.02, 1.22], [0.2, 1.24], [0.7, 1.24], [0.82, 1.20], [0.96, 1.02], [1, 0.80]], side: [[0, 0.95], [0.04, 1.17], [0.45, 1.18], [0.82, 1.13], [0.96, 0.95], [1, 0.74]], glass: { a: 0.875, c: 0.715, d: 0.015, b: 0.006 }, roofIn: 0.10, doors: [0.805, 0.575, 0.30], mass: 2150, power: 0.9, seats: 3, cargo: true },
 };
 CARS.police = { ...CARS.sedan, mass: 1650, power: 1.35, police: true };
+CARS.ambulance = { ...CARS.van, mass: 2500, power: 1.15, medic: true };
 CARS.taxi = { ...CARS.sedan, taxi: true };
 
 const slot = (g, s) => { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); g.setAttribute('aSlot', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(s), 1)); return g; };
@@ -112,6 +113,7 @@ export function buildCar(type, lod = 0) {
     if (type === 'suv') for (const s of [1, -1]) parts.push(slot(soft(0.035, 0.035, (zc - zd) * 0.95, 0.015).translate(s * (wRoof - 0.06), H + 0.02, (zc + zd) / 2), 3));
   }
   if (c.police) { const z = (zc + zd) / 2 + 0.1; for (const s of [1, -1]) parts.push(slot(soft(0.52, 0.10, 0.24, 0.035).translate(s * 0.29, H + 0.055, z), s > 0 ? 16 : 17)); parts.push(slot(soft(1.12, 0.03, 0.26, 0.01).translate(0, H + 0.005, z), 2)); if (!lod) parts.push(slot(soft(0.9, 0.36, 0.06, 0.02).translate(0, 0.55, hl + 0.05), 2)); }
+  if (c.medic) { const z = zd * 0.2 + zc * 0.8; for (const s of [1, -1]) parts.push(slot(soft(0.66, 0.12, 0.26, 0.04).translate(s * 0.38, H + 0.06, z), s > 0 ? 16 : 17), slot(soft(0.016, 0.20, c.L * 0.80, 0.006).translate(s * (hw + 0.012), c.belt - 0.24, -0.25), 12), slot(soft(0.02, 0.46, 0.16, 0.008).translate(s * (hw * 0.955), c.belt + 0.50, -1.0).rotateZ(0), 12), slot(soft(0.02, 0.16, 0.46, 0.008).translate(s * (hw * 0.955), c.belt + 0.50, -1.0), 12), slot(soft(0.12, 0.10, 0.10, 0.03).translate(s * 0.75, H + 0.02, zd + 0.15), s > 0 ? 17 : 16)); }
   if (c.taxi) parts.push(slot(soft(0.46, 0.15, 0.18, 0.04).translate(0, H + 0.07, (zc + zd) / 2 + 0.15), 18));
   const g = mergeGeometries(parts); g.setAttribute('aRest', g.attributes.position.clone());
   g.computeBoundingSphere(); g.computeBoundingBox();
@@ -214,7 +216,8 @@ export function carMaterial(uniforms) {
       else if (sl == 11) { col = vec3(0.52, 0.53, 0.55); cRough = 0.24; cMetal = 1.0; cCoat = 0.0; } else if (sl == 12) { col = vec3(0.6, 0.02, 0.01); cRough = 0.35; cMetal = 0.3; } else if (sl == 13) { col = vec3(0.9); cRough = 0.02; cMetal = 1.0; cCoat = 0.0; }
       else if (sl == 16) { col = vec3(0.35, 0.01, 0.01); cRough = 0.12; cMetal = 0.0; cGlow = vec3(1.0, 0.02, 0.02) * uSiren.x * 26.0; } else if (sl == 17) { col = vec3(0.01, 0.03, 0.4); cRough = 0.12; cMetal = 0.0; cGlow = vec3(0.03, 0.09, 1.0) * uSiren.y * 34.0; }
       else if (sl == 18) { col = vec3(0.9, 0.7, 0.15); cMetal = 0.0; cGlow = vec3(1.0, 0.72, 0.2) * (0.3 + 1.6 * uNight); }
-      if (sl == 0 || sl == 1 || sl == 20 || sl == 21) { float dirt = uDirt * smoothstep(0.75, 0.15, R.y) * (0.4 + 0.9 * cn3(R * 5.0)); col = mix(col, vec3(0.20, 0.17, 0.13), dirt); cRough = mix(cRough, 0.9, dirt); cCoat *= 1.0 - dirt;
+      else if (sl == 22) { col = vec3(0.010, 0.014, 0.016); cRough = 0.03; cMetal = 0.0; cCoat = 1.0; } else if (sl == 23) { col = vec3(0.80); cRough = 0.32; cMetal = 0.0; }
+      if (sl == 0 || sl == 1 || sl == 20 || sl == 21 || sl == 23) { float dirt = uDirt * smoothstep(0.75, 0.15, R.y) * (0.4 + 0.9 * cn3(R * 5.0)); col = mix(col, vec3(0.20, 0.17, 0.13), dirt); cRough = mix(cRough, 0.9, dirt); cCoat *= 1.0 - dirt;
         float sc = uScratch * smoothstep(0.62, 0.70, cn3(R * vec3(3.0, 22.0, 4.0)) * 0.6 + cn3(R * 9.0) * 0.4); col = mix(col, vec3(0.28), sc); cRough = mix(cRough, 0.6, sc); cCoat *= 1.0 - sc; }
       col = mix(col, vec3(0.002), cGroove); cCoat *= 1.0 - cGroove; cRough = mix(cRough, 0.9, cGroove);
       if (uWet > 0.0 && RN.y > -0.2 && sl != 10) { float d = cn3(R * 55.0) * cn3(R * 23.0 + 4.0); cRough *= 1.0 - 0.4 * uWet * smoothstep(0.30, 0.42, d); }

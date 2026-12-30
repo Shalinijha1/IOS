@@ -245,7 +245,7 @@ export const villas = [], reeds = [], mangroves = [], STOPS = [];
   PLACES.push({ id: 'airport', kind: 'spot', name: 'Pelican Key Airport', x: 780, z: -176 }, { id: 'light', kind: 'spot', name: 'Old Cass lighthouse', x: HILL.x - 8, z: HILL.z + 6 }, { id: 'orchid', kind: 'spot', name: 'Orchid Mile', x: 660, z: 3 }, { id: 'wetland', kind: 'spot', name: 'Heron Wetland', x: 982, z: 34 }, { id: 'bridge', kind: 'spot', name: 'Solenne Bridge', x: 422, z: BRIDGE.z });
   // bus stops: a place on the pavement, and the place in the lane where the bus waits
   for (const [name, i, j, dir, s] of [['Lumen Beach', 1, 3, 1, 62], ['Fennick Park', 2, 1, 1, 66], ['Quay Road', 4, 2, 0, 40], ['Summit Street', 1, 0, 1, 40], ['Airport', 6, 0, 1, 60], ['Orchid Mile', 6, 2, 3, 50], ['Villa Drive', 8, 2, 3, 50]]) { const l = laneFrom(crossing(i, j), dir), x = l.a.x + l.dx * s, z = l.a.z + l.dz * s, o = WALKWAY - LANE - 0.7; l.stop = s; STOPS.push({ name, lane: l, s, x: x - l.dz * o, z: z + l.dx * o, nx: l.dz, nz: -l.dx }); }
-  for (let p = parked.length - 1; p >= 0; p--) if (STOPS.some((o) => Math.hypot(o.x - parked[p].x, o.z - parked[p].z) < 11)) parked.splice(p, 1);
+  for (let p = parked.length - 1; p >= 0; p--) if (STOPS.some((o) => Math.hypot(o.x - parked[p].x, o.z - parked[p].z) < 19)) parked.splice(p, 1);
   for (let p = trees.length - 1; p >= 0; p--) if (STOPS.some((o) => Math.hypot(o.x - trees[p].x, o.z - trees[p].z) < 3.2)) trees.splice(p, 1);
   for (let p = props.length - 1; p >= 0; p--) if (STOPS.some((o) => Math.hypot(o.x - props[p].x, o.z - props[p].z) < 3)) props.splice(p, 1);
 }
