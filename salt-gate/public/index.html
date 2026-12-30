@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Salt Gate</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230d2a33'/><path d='M5 22c4-5 7-5 11 0s7 5 11 0' stroke='%23ff7a5c' stroke-width='3' fill='none'/><circle cx='16' cy='12' r='5' fill='%23ffd9a0'/></svg>">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/","three/examples/jsm/":"./lib/addons/"}}</script>
+</head>
+<body>
+<div id="game">
+  <div id="hud">
+    <canvas id="mini" width="300" height="300" aria-label="Map"></canvas>
+    <div id="bars"><u><i id="hp"></i></u><u class="s"><i id="st"></i></u></div><div id="street"></div>
+    <div id="right"><div id="stars"></div><div id="money">$0</div><div id="clock">00:00</div></div>
+    <div id="goal"><span id="goalText"></span><b id="goalTime"></b></div>
+    <div id="speed"><b id="kmh">0</b><span id="unit">km/h</span><u><i id="car"></i></u><small id="radio"></small></div>
+    <div id="toasts" aria-live="polite"></div><div id="prompt"></div><div id="hint"></div><div id="arrest">Arrest<u><i></i></u></div><div id="aim"></div><div id="fps"></div>
+  </div>
+  <div id="say"><b id="sayWho"></b><span id="sayText"></span></div><div id="title"></div><div id="hurt"></div><div id="fade"></div>
+  <div id="panel" role="dialog" aria-modal="true"></div>
+  <div id="mapbox"><canvas id="big"></canvas><p>Click to set a route. Click it again to remove it.</p><button>Close map</button></div>
+  <div id="start"><div><h1>Salt Gate</h1><p id="lead">A small city by the sea. Drive, walk, swim, work, get into trouble.</p><p id="load">Building the city…</p><nav id="go" hidden><button id="cont" hidden>Continue</button><button id="new">New game</button></nav><div id="keys"></div></div></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

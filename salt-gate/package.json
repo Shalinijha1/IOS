@@ -1,0 +1,8 @@
+{
+  "name": "salt-gate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Salt Gate: a small open-world game that runs in the browser",
+  "scripts": { "start": "node start.js", "test": "node tests/sim.mjs && node tests/play.cjs" }
+}
