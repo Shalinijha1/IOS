@@ -124,7 +124,9 @@ try {
     const N = nightDrive, { THREE } = N, keep = [N.car.group, ...N.police.cars.map((c) => c.group), N.police.beam];
     keep.forEach((o) => { o.visible = false; });
     const c = new THREE.OrthographicCamera(-6.8, 6.8, 5, -5, 0.1, 60);
-    const at = (d) => { N.drive.distance = d; N.draw(); c.position.set(0, 6, -30 + d - 700); c.rotation.x = -Math.PI / 2; c.updateMatrixWorld(); return look(c); };
+    // Without the reflection: it is made for the normal camera, not for this one from above.
+    const black = new THREE.DataTexture(new Uint8Array(4), 1, 1); black.needsUpdate = true;
+    const at = (d) => { N.drive.distance = d; N.draw(); N.shared.tMirror.value = black; c.position.set(0, 6, -30 + d - 700); c.rotation.x = -Math.PI / 2; c.updateMatrixWorld(); return look(c); };
     const on = at(700); N.sun.light.castShadow = false; const off = at(700); N.sun.light.castShadow = true;
     const columns = new Set();
     for (let y = 0; y < on.h; y++) for (let x = 0; x < on.w; x++) { const i = (y * on.w + x) * 4; if (off.p[i] - on.p[i] > 8) columns.add(Math.floor(x / on.w * 20)); }

@@ -546,7 +546,7 @@ def hotel(name, sign, w, d, floors, columns, style, neon, letters):
     box((0, f + .05, roof - 1.0), (len(sign) * 1.5, .1, .1), neon, .02, 1)
     bx, high = w / 2 - 2.6, 1.02 * len(sign) + .8
     base = max(ground + .8, top - high + 2.2)
-    box((bx, f + 1.3, base + high / 2), (.3, 1.7, high), "roof", .06)
+    box((bx, f + 1.3, base + high / 2), (.3, 1.7, high), "sign_board", .06)
     for y in (f + .42, f + 2.18):
         box((bx, y, base + high / 2), (.36, .08, high + .1), neon, .02, 1)
     for z in (base - .05, base + high + .05):
@@ -663,6 +663,128 @@ def street_light():
     export("street_light")
 
 
+# ---------------------------------------------------------------- helicopter and drawbridge
+
+def helicopter():
+    """Nose towards +Y. The rotors and the searchlight are separate parts, so they can move."""
+    root = start("helicopter")
+    rings = [  # y, half width, bottom, top
+        (2.55, .10, .95, 1.15), (2.3, .48, .68, 1.45), (1.7, .78, .5, 1.88), (.8, .92, .42, 2.18),
+        (-.4, .92, .45, 2.25), (-1.3, .72, .75, 2.2), (-2.1, .36, 1.35, 2.05), (-3.2, .2, 1.6, 2.0), (-5.6, .11, 1.75, 1.97)]
+    sides, verts, faces, mats = 16, [], [], []
+    for y, w, low, high in rings:
+        for i in range(sides):
+            a = 2 * math.pi * i / sides
+            c, s = math.cos(a), math.sin(a)
+            verts.append((w * math.copysign(abs(c) ** .8, c), y, (low + high) / 2 + (high - low) / 2 * math.copysign(abs(s) ** .8, s)))
+    for k in range(len(rings) - 1):
+        for i in range(sides):
+            j = (i + 1) % sides
+            faces.append((k * sides + i, k * sides + j, (k + 1) * sides + j, (k + 1) * sides + i))
+            up = math.sin(2 * math.pi * (i + .5) / sides)
+            mats.append("glass" if k in (0, 1, 2) and up > -.25 else "heli_white" if k in (3, 4) and -.5 < up < .3 else "heli_paint")
+    faces.append(tuple(range(sides)))
+    mats.append("heli_paint")
+    faces.append(tuple(range((len(rings) - 1) * sides, len(rings) * sides)))
+    mats.append("heli_paint")
+    add(verts, faces, mats, sharp=40)
+    box((0, -.4, 2.36), (.8, 1.9, .42), "heli_paint", .14, 3)  # engine cover
+    lathe([(.1, 2.5), (.08, 2.95), (.001, 2.98)], 10, "chrome")
+    lathe([(.13, -1.75), (.13, -1.3)], 10, "plastic", (.3, 0, 2.36), "X")
+    box((0, -5.45, 2.35), (.08, .7, 1.15), "heli_paint", .03, 2)
+    box((0, -5.0, 1.88), (1.5, .4, .06), "heli_paint", .02, 1)
+    for s in (-1, 1):
+        text("POLICE", .4, .01, (s * .925, .0, 1.28), (math.pi / 2, 0, s * math.pi / 2), "decal")
+        tube([(s * 1.0, 2.0, .2), (s * 1.0, 1.7, .06), (s * 1.0, -1.5, .06)], [.045] * 3, 8, "plastic")  # skids
+        for y in (1.1, -.8):
+            tube([(s * .5, y, .62), (s * .85, y, .4), (s * 1.0, y, .06)], [.035] * 3, 8, "plastic")
+    lathe([(.001, .1), (.07, .07), (.07, -.02), (.001, -.05)], 10, "beacon_red", (0, -5.8, 2.3))
+    lathe([(.001, -.08), (.09, -.04), (.09, .04)], 10, "beacon_blue", (0, .2, .4))
+    join("heli_body", parent=root)
+    for i in range(4):
+        a = math.pi / 2 * i
+        way, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        add([way * .15 + side * .1, way * .15 - side * .1, way * 4.6 - side * .13, way * 4.6 + side * .13,
+             way * .15 + side * .1 + Vector((0, 0, .035)), way * .15 - side * .1 + Vector((0, 0, .035)),
+             way * 4.6 - side * .13 + Vector((0, 0, .02)), way * 4.6 + side * .13 + Vector((0, 0, .02))],
+            [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], "rotor")
+    lathe([(.2, -.06), (.2, .1), (.06, .14)], 10, "chrome")
+    join("rotor_main", parent=root).location = (0, 0, 2.9)
+    for i in range(3):
+        a = 2 * math.pi * i / 3
+        way = Vector((0, math.cos(a), math.sin(a)))
+        beam(way * .05, way * .72, .03, .12, "rotor", .008)
+    join("rotor_tail", parent=root).location = (.13, -5.5, 2.35)
+    # The searchlight looks along +Y (which is -Z in the scene).
+    lathe([(.08, -.28), (.24, -.16), (.27, .16), (.23, .17)], 16, "plastic")
+    parts[-1].data.transform(Euler((-math.pi / 2, 0, 0)).to_matrix().to_4x4())
+    lathe([(.23, .15), (.001, .17)], 16, "searchlight")
+    parts[-1].data.transform(Euler((-math.pi / 2, 0, 0)).to_matrix().to_4x4())
+    join("searchlight", parent=root).location = (0, 1.5, .22)
+    export("helicopter")
+
+
+def bridge_leaf():
+    """One half of the drawbridge. It turns around x = y = z = 0, its road reaches 12 m towards +Y."""
+    root = start("bridge_leaf")
+    box((0, 6, -.09), (14, 12, .18), "bridge_deck", .02, 1)
+    box((0, 6, .006), (.14, 12, .006), "road_paint")
+    for s in (-1, 1):
+        box((s * 3.5, 5, .006), (.13, 4, .006), "road_paint")
+        box((s * 6.35, 6, .1), (.5, 12, .2), "bridge_steel", .03, 1)
+        verts = [(s * 6.2 + x, y, z) for x in (-.16, .16) for y, z in ((0, -.18), (12, -.18), (12, -.5), (0, -1.5))]
+        add(verts, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], "bridge_steel", .02, 1)
+        for z in (.65, 1.1):
+            beam((s * 6.75, .1, z), (s * 6.75, 11.9, z), .07, .07, "bridge_steel", .015)
+        for i in range(9):
+            beam((s * 6.75, .15 + 11.7 * i / 8, 0), (s * 6.75, .15 + 11.7 * i / 8, 1.1), .08, .08, "bridge_steel", .015)
+        lathe([(.09, 1.1), (.13, 1.16), (.13, 1.32), (.001, 1.4)], 10, ["bridge_steel", "beacon_red", "beacon_red"], (s * 6.75, 11.8, 0))
+        box((s * 6.72, 6, .98), (.05, 11.4, .05), "neon_aqua")
+    box((0, 11.95, -.03), (13.6, .12, .1), "bridge_hazard", .01, 1)
+    for i in range(5):
+        box((0, 1.4 + 2.4 * i, -.35), (12.2, .16, .35), "bridge_steel", .02, 1)
+    join("bridge_leaf_body", parent=root)
+    export("bridge_leaf")
+
+
+def bridge_base():
+    """Both banks of the canal: quay walls, railings, and the two houses of the bridge keeper.
+    The canal runs along x. The road runs along y through the middle, the city is at -x."""
+    root = start("bridge_base")
+    for s in (-1, 1):
+        y = s * 12
+        box((-14, y + s * .15, -1.1), (52, .5, 2.55), "bridge_concrete", .05, 1)  # quay walls
+        for x0, x1 in ((-40, -7.3), (7.3, 11.8)):
+            count = max(2, round((x1 - x0) / 2))
+            for z in (.75, 1.2):
+                beam((x0, y + s * .35, z), (x1, y + s * .35, z), .07, .07, "bridge_steel", .015)
+            for i in range(count + 1):
+                x = x0 + (x1 - x0) * i / count
+                beam((x, y + s * .35, .1), (x, y + s * .35, 1.2), .08, .08, "bridge_steel", .015)
+    # On the city side: a round-cornered tower with the name in neon.
+    for s in (-1, 1):
+        x, y = -11.4, s * 15.2
+        box((x, y, 3.2), (3.6, 3.6, 6.4), "wall_trim", .5, 3)
+        box((x, y, 6.9), (4.5, 4.5, .3), "bridge_concrete", .12, 2)
+        box((x, y, 8.1), (3.7, 3.7, 2.2), "lobby", .3, 2)
+        for a in (-1, 1):
+            for b in (-1, 1):
+                box((x + a * 1.65, y + b * 1.65, 8.1), (.45, .45, 2.3), "bridge_steel", .08, 1)
+        box((x, y, 9.4), (4.7, 4.7, .4), "bridge_concrete", .18, 3)
+        box((x, y, 9.75), (3.0, 3.0, .4), "wall_trim", .15, 2)
+        box((x, y, 7.12), (4.56, 4.56, .1), "neon_aqua", .02, 1)
+        lathe([(.06, 9.9), (.03, 12.4)], 8, "pole", (x, y, 0))
+        lathe([(.001, 12.7), (.13, 12.55), (.001, 12.4)], 8, "beacon_red", (x, y, 0))
+    x, y = -11.4, -15.2  # the side you come from
+    text("SALT GATE", 1.5, .12, (x + 1.2, y - 1.6, 11.0), (math.pi / 2, 0, 0), "neon_pink")
+    box((x + 1.2, y - 1.5, 10.1), (8.6, .1, .1), "neon_gold", .02, 1)
+    for a in (-1.2, 1.2):
+        box((x + a, y - 1.45, 10.3), (.1, .1, 1.4), "pole", .02, 1)
+    join("bridge_base_body", parent=root)
+    export("bridge_base")
+
+
+
 for car_name, settings in CARS.items():
     car(car_name, settings)
 hotel("hotel_velmare", "VELMARE", 17, 14, 4, 6, "tower", "neon_pink", "neon_aqua")
@@ -674,4 +796,7 @@ tower("tower_b", 15, 15, [(1, 5), (.84, 5), (.62, 4)])
 window()
 palm()
 street_light()
+helicopter()
+bridge_leaf()
+bridge_base()
 print("ALL MODELS DONE")

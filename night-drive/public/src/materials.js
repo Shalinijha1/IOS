@@ -7,7 +7,7 @@
 //    clearcoat and glow are stored in the model's points. So a parked car with paint,
 //    glass, rubber and chrome still needs only one draw call.
 import * as THREE from 'three';
-import { HAZE_END, HAZE_START, LAMP_LIGHT_X, LAMP_LIGHT_Y, LAMP_SPACING, SHADOW_REACH } from './config.js';
+import { FOG, HAZE_END, HAZE_START, LAMP_LIGHT_X, LAMP_LIGHT_Y, LAMP_SPACING, SHADOW_REACH } from './config.js';
 
 export let surfaces = {};
 export async function loadSurfaces() {
@@ -24,6 +24,10 @@ export const shared = {
   uGlow: { value: 1 }, // strength of everything that gives light
   uHazeMap: { value: null }, // small, blurred copy of the sky
   uHaze: { value: new THREE.Vector2(0, 1) }, // how far the sky is turned, and its brightness
+  uCanal: { value: 1e6 }, // where the canal is (z): no street lamp hangs there
+  tMirror: { value: null }, // the road's reflection
+  uMirrorMatrix: { value: new THREE.Matrix4() },
+  uMirrorSize: { value: new THREE.Vector2(4, 4) },
 };
 
 export const worldPars = /* glsl */ `
@@ -33,6 +37,7 @@ uniform vec3 uLampColor;
 uniform float uGlow;
 uniform sampler2D uHazeMap;
 uniform vec2 uHaze;
+uniform float uCanal;
 // Shadows end softly where the shadow area ends.
 float softEnd(float shadow) {
   return mix(shadow, 1.0, smoothstep(${(SHADOW_REACH * 0.7).toFixed(1)}, ${(SHADOW_REACH * 0.97).toFixed(1)}, 1.0 / gl_FragCoord.w));
@@ -55,6 +60,7 @@ ${THREE.ShaderChunk.lights_fragment_begin.replace(/getShadow\( directionalShadow
     vec3 dir = toLamp / sqrt(d2);
     float fade = 1.0 - along * along;
     float strength = fade * fade * smoothstep(0.05, 0.75, dir.y) / d2;
+    if (abs(wp.z + toLamp.z - uCanal) < 3.0) continue;
     if (strength < 0.00004) continue; // too weak to see: save the work
     IncidentLight lamp;
     lamp.color = uLampColor * strength;
@@ -64,26 +70,29 @@ ${THREE.ShaderChunk.lights_fragment_begin.replace(/getShadow\( directionalShadow
   }
 }`;
 
-// Far things fade into the sky behind them. The alpha channel is not used for see-through
-// here: it says "this gives light", so the bloom touches nothing else.
-const hazeAndGlow = /* glsl */ `
+// Light fog, and far things fade into the sky behind them. The alpha channel is not used for
+// see-through here. It carries two marks: 0 to 1 says "this gives light", so the bloom touches
+// nothing else. Below zero (-1 to -2) says the same, plus "keep this sharp" for the motion blur.
+const hazeAndGlow = (sharp) => /* glsl */ `
 {
   vec3 toPixel = (uCamWorld * vec4(-vViewPosition, 0.0)).xyz;
   float haze = smoothstep(${HAZE_START.toFixed(1)}, ${HAZE_END.toFixed(1)}, vViewPosition.z);
   haze = haze * (2.0 - haze);
+  haze = 1.0 - (1.0 - haze) * exp(-${FOG} * vViewPosition.z);
   vec3 way = normalize(toPixel);
   vec2 hazeUv = vec2((atan(way.z, way.x) + uHaze.x) * 0.15915494 + 0.5, asin(clamp(way.y, 0.012, 1.0)) * 0.31830989 + 0.5);
   outgoingLight = mix(outgoingLight, texture2D(uHazeMap, hazeUv).rgb * uHaze.y, haze);
 }
 #include <opaque_fragment>
-gl_FragColor.a = smoothstep(0.02, 0.2, max(totalEmissiveRadiance.r, max(totalEmissiveRadiance.g, totalEmissiveRadiance.b)));`;
+gl_FragColor.a = smoothstep(0.02, 0.2, max(totalEmissiveRadiance.r, max(totalEmissiveRadiance.g, totalEmissiveRadiance.b)));
+if (${sharp}) gl_FragColor.a = -1.0 - gl_FragColor.a;`;
 
-export function addLampLight(shader) {
+export function addLampLight(shader, sharp = 'false') {
   Object.assign(shader.uniforms, shared);
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <lights_fragment_begin>', lampLight)
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= uGlow;')
-    .replace('#include <opaque_fragment>', hazeAndGlow);
+    .replace('#include <opaque_fragment>', hazeAndGlow(sharp));
 }
 
 // Hides the repeat of a texture ("hex tiling"). The surface is covered with triangles whose
@@ -118,7 +127,8 @@ vec4 noRepeat(sampler2D map, vec2 m, vec2 dx, vec2 dy, float size, float cell, f
   return sum;
 }`;
 
-export function single(name) {
+// sharp: the motion blur leaves it alone, because it moves along with you.
+export function single(name, sharp = false) {
   const s = surfaces[name];
   if (!s) throw new Error(`Unknown material: ${name}`);
   const material = new THREE.MeshPhysicalMaterial({
@@ -131,10 +141,10 @@ export function single(name) {
   });
   if (s.glow) material.emissive.set(s.glow).multiplyScalar(s.glowStrength);
   material.onBeforeCompile = (shader) => {
-    addLampLight(shader);
+    addLampLight(shader, String(sharp));
     shader.fragmentShader = worldPars + shader.fragmentShader;
   };
-  material.customProgramCacheKey = () => 'single';
+  material.customProgramCacheKey = () => `single-${sharp}`;
   return material;
 }
 
@@ -147,14 +157,14 @@ export function baked({ clearcoat = false, wallMap = null, doubleSide = false } 
   });
   const walls = Boolean(wallMap);
   material.onBeforeCompile = (shader) => {
-    addLampLight(shader);
+    addLampLight(shader, 'vGlow.w > 0.5');
     if (walls) shader.uniforms.wallNormalMap = { value: wallMap };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', /* glsl */ `#include <common>
         attribute vec4 aBase;    // color, and how much the instance color tints it
         attribute vec4 aSurface; // roughness, metalness, clearcoat, is it a wall
-        attribute vec3 aGlow;
-        varying vec4 vBase; varying vec4 vSurface; varying vec3 vGlow;
+        attribute vec4 aGlow;    // light it gives, and does it stay sharp in the motion blur
+        varying vec4 vBase; varying vec4 vSurface; varying vec4 vGlow;
         ${walls ? 'varying vec3 vModel; varying vec3 vModelNormal; varying vec2 vShift; varying vec3 vAxisX; varying vec3 vAxisZ;' : ''}`)
       .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
         vBase = aBase; vSurface = aSurface; vGlow = aGlow;
@@ -165,7 +175,7 @@ export function baked({ clearcoat = false, wallMap = null, doubleSide = false } 
         vAxisX = normalMatrix * normalize(instanceMatrix[0].xyz);
         vAxisZ = normalMatrix * normalize(instanceMatrix[2].xyz);` : ''}`);
     shader.fragmentShader = worldPars + noRepeat + /* glsl */ `
-      varying vec4 vBase; varying vec4 vSurface; varying vec3 vGlow;
+      varying vec4 vBase; varying vec4 vSurface; varying vec4 vGlow;
       ${walls ? 'uniform sampler2D wallNormalMap; varying vec3 vModel; varying vec3 vModelNormal; varying vec2 vShift; varying vec3 vAxisX; varying vec3 vAxisZ;' : ''}
       ` + shader.fragmentShader
       .replace('#include <color_fragment>', /* glsl */ `
@@ -173,7 +183,7 @@ export function baked({ clearcoat = false, wallMap = null, doubleSide = false } 
         diffuseColor.rgb = vBase.rgb * tint;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurface.y;')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vGlow * tint;')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vGlow.rgb * tint;')
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         ${clearcoat ? 'material.clearcoat = vSurface.z;' : ''}`);
     if (walls) {

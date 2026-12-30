@@ -7,7 +7,7 @@ import { single, surfaces } from './materials.js';
 export const MODEL_NAMES = [
   'car_sports', 'car_sedan', 'car_hatch', 'car_suv', 'car_police',
   'hotel_velmare', 'hotel_orisol', 'hotel_lunetta', 'hotel_zefira', 'tower_a', 'tower_b',
-  'window', 'palm', 'street_light',
+  'window', 'palm', 'street_light', 'helicopter', 'bridge_leaf', 'bridge_base',
 ];
 
 export async function loadModels() {
@@ -17,13 +17,13 @@ export async function loadModels() {
 }
 
 // The car you follow keeps its separate parts, so the wheels can turn.
-export function useSingleMaterials(model, paintColor) {
+export function useSingleMaterials(model, paintColor, sharp = false) {
   const made = {};
   model.traverse((part) => {
     if (!part.isMesh) return;
     const { name } = part.material;
     if (!made[name]) {
-      made[name] = single(name);
+      made[name] = single(name, sharp);
       if (surfaces[name].tint) made[name].color.set(paintColor);
     }
     part.material = made[name];
@@ -56,7 +56,7 @@ export function bake(model, skip = () => false) {
     g.setAttribute('aBase', fill([color.r, color.g, color.b, s.tint ? 1 : 0]));
     g.setAttribute('aSurface', fill([s.roughness, s.metalness, s.clearcoat ?? 0, s.wall ? 1 : 0]));
     color.set(s.glow ?? '#000000').multiplyScalar(s.glow ? s.glowStrength : 0);
-    g.setAttribute('aGlow', fill([color.r, color.g, color.b]));
+    g.setAttribute('aGlow', fill([color.r, color.g, color.b, /^(neon|sign)_/.test(part.material.name) ? 1 : 0]));
     pieces.push(g);
   });
   return mergeGeometries(pieces);

@@ -176,11 +176,30 @@ function plaster(anisotropy) {
   return toTexture(height, size, 3, anisotropy, { tone: (i) => 0.5 + height[i] * 9 });
 }
 
+// How deep the road lies: 0 = highest, 1 = deepest. Rain water stays where it is deep.
+// ground.js compares it with the water level, and that gives the puddles their shapes.
+function puddles(anisotropy) {
+  const size = 1024, rnd = random(61), height = new Float32Array(size * size);
+  for (const [cells, strength] of [[7, 1], [15, 0.62], [34, 0.26], [90, 0.1], [240, 0.035]]) addNoise(height, size, cells, strength, rnd);
+  const sorted = Float32Array.from(height).sort(), data = new Uint8Array(size * size * 4);
+  const low = sorted[Math.floor(sorted.length * 0.005)], high = sorted[Math.floor(sorted.length * 0.995)];
+  for (let i = 0; i < height.length; i++) data[i * 4] = 255 * Math.min(1, Math.max(0, (height[i] - low) / (high - low)));
+  const texture = new THREE.DataTexture(data, size, size);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.anisotropy = anisotropy;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export function createTextures(anisotropy) {
   return {
     grain: asphaltGrain(anisotropy),
     damage: asphaltDamage(anisotropy),
     paving: paving(anisotropy),
     plaster: plaster(anisotropy),
+    puddles: puddles(anisotropy),
   };
 }

@@ -6,6 +6,6 @@
   "type": "module",
   "scripts": {
     "start": "node start.js",
-    "test": "node tests/check.js && node tests/check-light.js"
+    "test": "node tests/check.js && node tests/check-light.js && node tests/check-wet.js"
   }
 }

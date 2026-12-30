@@ -8,6 +8,7 @@
 // same place always looks the same, but the city does not loop.
 import * as THREE from 'three';
 import { BLOCK, BLOCK_COUNT, BLOCKS_BEHIND, LAMP_POST_X, LAMP_SPACING, SIDEWALK_TOP } from './config.js';
+import { isBridge } from './bridge.js';
 import { baked } from './materials.js';
 import { bake, windowPlaces } from './models.js';
 
@@ -83,7 +84,8 @@ class Kind {
     caster.frustumCulled = false;
     caster.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     caster.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(most * 3), 3);
-    caster.onBeforeShadow = () => { caster.count = used; };
+    // Only the sun and the moon need the whole street. The searchlight sees just the cars.
+    caster.onBeforeShadow = (r, o, c, shadowCamera) => { caster.count = shadowCamera.isOrthographicCamera ? used : 0; };
     caster.onBeforeRender = () => { caster.count = 0; }; // never in the picture itself
     this.updateCaster = (slots) => {
       used = 0;
@@ -235,7 +237,9 @@ export function createStreet(scene, models, textures) {
     const z0 = origin - index * BLOCK; // the block runs from here towards -z
     for (const k of Object.values(kinds)) k.begin(slot);
 
-    for (let i = 0; i < 2; i++) {
+    const canal = isBridge(index); // here the drawbridge stands, and nothing else
+
+    for (let i = 0; i < 2 && !canal; i++) {
       const n = index * 2 + i, z = z0 - 10 - i * 20;
       const wall = WALL_COLORS[(((n * 3 + Math.floor(randomFrom(Math.floor(n / 8))() * 8)) % 8) + 8) % 8];
       building(hotelNumber(n), -22.2, z, 1, wall, 0.66, random);
@@ -249,15 +253,16 @@ export function createStreet(scene, models, textures) {
         turn: random() * Math.PI * 2, tiltX: (random() - 0.5) * 0.17, tiltZ: (random() - 0.5) * 0.17, scale: [thick, tall, thick],
       });
     };
-    for (let i = 0; i < 3; i++) { // between the street lights
+    for (let i = 0; i < 3 && !canal; i++) { // between the street lights
       const z = z0 - i * LAMP_SPACING;
       palm(-8.6, SIDEWALK_TOP, z - 0.6 + (random() - 0.5) * 2);
       palm(8.7, SIDEWALK_TOP, z - 0.6 + (random() - 0.5) * 2);
     }
-    for (let i = 0; i < 4; i++) palm(-13.1 + random() * 0.5, SIDEWALK_TOP, z0 - (i < 2 ? 0.6 : 20.6) - (i % 2) * 1.6, 0.6); // gaps between hotels
-    for (let i = 0; i < 7; i++) palm(13.5 + random() * 12, -0.1, z0 - (i + random()) * (BLOCK / 7), 0.7); // beach
+    for (let i = 0; i < 4 && !canal; i++) palm(-13.1 + random() * 0.5, SIDEWALK_TOP, z0 - (i < 2 ? 0.6 : 20.6) - (i % 2) * 1.6, 0.6); // gaps between hotels
+    for (let i = 0; i < 7 && !canal; i++) palm(13.5 + random() * 12, -0.1, z0 - (i + random()) * (BLOCK / 7), 0.7); // beach
 
     for (let i = 0; i < 3; i++) {
+      if (canal && i === 1) continue; // it would stand in the water
       const z = z0 - (i + 0.5) * LAMP_SPACING;
       put('street_light', -LAMP_POST_X, SIDEWALK_TOP, z, { turn: -Math.PI / 2 }); // the arm points at the road
       put('street_light', LAMP_POST_X, SIDEWALK_TOP, z, { turn: Math.PI / 2 });
@@ -265,7 +270,7 @@ export function createStreet(scene, models, textures) {
 
     // Parked cars. On the right they face the way you drive, on the left the other way.
     const policeAt = index % 3 === 1 ? Math.floor(random() * 12) : -1;
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 12 && !canal; i++) {
       const right = i >= 6;
       if (i !== policeAt && random() < 0.16) continue; // a free place
       const x = (right ? 5.72 : -5.72) + (random() - 0.5) * 0.16;

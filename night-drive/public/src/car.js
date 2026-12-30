@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { useSingleMaterials } from './models.js';
 
 export function createCar(model, paintColor = 0xd1121f) {
-  const materials = useSingleMaterials(model, paintColor);
+  const materials = useSingleMaterials(model, paintColor, true);
   model.traverse((part) => { if (part.isMesh) part.castShadow = part.receiveShadow = true; });
   const group = new THREE.Group();
   group.add(model);
@@ -14,7 +14,18 @@ export function createCar(model, paintColor = 0xd1121f) {
   });
   const radius = wheels[0].position.y; // the hub is exactly one radius above the road
 
+  const bodies = wheels[0].parent.children.filter((part) => !/^wheel_/.test(part.name));
+  const rest = bodies.map((part) => part.position.y);
+
   return {
+    // Height, tilt and springs, from the rider in bridge.js.
+    pose(rider, blob) {
+      group.position.y = rider.height;
+      group.rotation.x = rider.pitch;
+      bodies.forEach((part, i) => { part.position.y = rest[i] - rider.squash; });
+      // The soft shadow stays on the ground and gets weaker, the higher the car flies.
+      blob.visible = !rider.air;
+    },
     group, model, wheels, radius, materials,
     // Turn the wheels by the distance driven in this frame.
     update(metres) {

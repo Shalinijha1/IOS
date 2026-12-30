@@ -1,5 +1,6 @@
 // Two police cars that chase you. Their red and blue lights fade slowly into each other.
 import * as THREE from 'three';
+import { createRider } from './bridge.js';
 import { createCar } from './car.js';
 import { surfaces } from './materials.js';
 
@@ -9,7 +10,7 @@ const PLACES = [ // side, distance behind you, and how each one drifts while cha
   { x: 3.35, z: 3.9, swayX: 0.16, swayZ: 1.2, speed: 0.23, phase: 2.1 },
 ];
 
-export function createPolice(scene, model, shadow, heroX) {
+export function createPolice(scene, model, shadow, heroX, bridge) {
   const red = new THREE.Color(surfaces.beacon_red.glow), blue = new THREE.Color(surfaces.beacon_blue.glow);
   const cars = PLACES.map((place) => {
     const car = createCar(model.clone(true), 0x14161c);
@@ -23,7 +24,7 @@ export function createPolice(scene, model, shadow, heroX) {
     light.position.set(0, 2.3, -0.1);
     car.group.add(light);
     scene.add(car.group);
-    return { ...car, light, place, level: { red: 0, blue: 0 } };
+    return { ...car, blob, rider: createRider(bridge), light, place, level: { red: 0, blue: 0 } };
   });
   // Their headlights, as one wide beam from behind.
   const beam = new THREE.SpotLight(0xfff1d6, 0, 45, 0.62, 0.8, 1.7);
@@ -33,11 +34,13 @@ export function createPolice(scene, model, shadow, heroX) {
 
   return {
     cars, beam,
-    update(seconds, metres, strength) {
+    update(seconds, metres, strength, distance = 0, speed = 0, dt = 0) {
       cars.forEach((car, i) => {
         const { place, materials, level, light, group } = car;
         const t = seconds * place.speed * 2 * Math.PI * 0.35 + place.phase;
-        group.position.set(heroX + place.x + Math.sin(t * 1.3) * place.swayX, 0, place.z + Math.sin(t) * place.swayZ);
+        group.position.set(heroX + place.x + Math.sin(t * 1.3) * place.swayX, car.rider.height, place.z + Math.sin(t) * place.swayZ);
+        car.rider.update(distance - group.position.z, speed, dt);
+        car.pose(car.rider, car.blob);
         group.rotation.y = -Math.cos(t * 1.3) * place.swayX * 0.06;
         car.update(metres);
         // A soft wave: when red goes down, blue comes up.

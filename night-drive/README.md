@@ -18,6 +18,10 @@ Sunset needs one free file that is not in the repository: open
 https://polyhaven.com/a/noordhoek_sunset, choose **4K** and **HDR**, and put the downloaded
 `noordhoek_sunset_4k.hdr` in the folder `public/sky`. Without it, the scene simply stays at night.
 
+It has just rained: the road is wet, and a police helicopter follows you. Every 960 m the
+car jumps over an open drawbridge. Speed: arrow up / arrow down (or W / S), or the two
+buttons, from 29 to 209 km/h. On the way to the bridge the car speeds up by itself.
+
 To build the models again after changing the script (needs Blender; only for changing models):
 
     blender --background --python blender/build_models.py
@@ -34,6 +38,11 @@ To build the models again after changing the script (needs Blender; only for cha
 | `public/src/sky.js` | night and sunset: background, reflections, brightness, finding the sun |
 | `public/src/sun.js` | sun and moon light with shadows that follow the car |
 | `public/src/police.js` | the two police cars that chase you |
+| `public/src/mirror.js` | draws the scene mirrored at the road, for the reflections (`ground.js` blurs them; the puddle map is in `textures.js`) |
+| `public/src/helicopter.js` | the police helicopter and its searchlight |
+| `public/src/beams.js` | light you can see in the fog: searchlight and street lamps |
+| `public/src/motion.js` | motion blur, the last effect |
+| `public/src/bridge.js` | the drawbridge and the jump |
 | `public/src/car.js`, `models.js`, `stats.js`, `config.js` | the driving car, loading models, the numbers panel, shared sizes |
-| `tests/check.js`, `tests/check-light.js` | check that everything still works (need Playwright) |
+| `tests/check.js`, `tests/check-light.js`, `tests/check-wet.js` | check that everything still works (need Playwright) |
 | `public/lib/` | three.js 0.188.0, unchanged, with its license |

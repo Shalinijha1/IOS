@@ -29,7 +29,17 @@
   "pole":         { "color": "#59616b", "roughness": 0.49, "metalness": 1 },
   "lamp":         { "color": "#fff3dd", "roughness": 0.33, "metalness": 0, "glow": "#ffd49a", "glowStrength": 5 },
 
-  "road":         { "color": "#3b3d42", "roughness": 0.85, "metalness": 0 },
+  "sign_board":   { "color": "#1c1c24", "roughness": 0.72, "metalness": 0 },
+  "heli_paint":   { "color": "#10141f", "roughness": 0.28, "metalness": 0.30, "clearcoat": 1 },
+  "heli_white":   { "color": "#dfe3e8", "roughness": 0.34, "metalness": 0.05, "clearcoat": 1 },
+  "rotor":        { "color": "#1b1d22", "roughness": 0.59, "metalness": 0 },
+  "searchlight":  { "color": "#e8f0ff", "roughness": 0.14, "metalness": 0, "glow": "#e6f0ff", "glowStrength": 9 },
+  "bridge_deck":  { "color": "#26282d", "roughness": 0.38, "metalness": 0 },
+  "bridge_steel": { "color": "#4b6f78", "roughness": 0.47, "metalness": 0.4 },
+  "bridge_hazard":{ "color": "#e0a11b", "roughness": 0.55, "metalness": 0 },
+  "bridge_concrete": { "color": "#8d8a84", "roughness": 0.86, "metalness": 0 },
+
+  "road":         { "color": "#3b3d42", "roughness": 0.65, "metalness": 0 },
   "road_paint":   { "color": "#d9d6c8", "roughness": 0.62, "metalness": 0 },
   "sidewalk":     { "color": "#85868a", "roughness": 0.88, "metalness": 0 },
   "city_ground":  { "color": "#4d4a4e", "roughness": 0.95, "metalness": 0 },
