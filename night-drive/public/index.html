@@ -16,6 +16,8 @@
   #stats th:first-child { padding-left: 0; text-align: left; }
   #stats tr { color: #aeb4d0; }
   #stats[data-mode=single] .single, #stats[data-mode=instanced] .instanced { color: #fff; font-weight: 600; }
+  #note { max-width: 320px; margin-top: 8px; color: #ffd3a0; }
+  #stats { max-width: calc(100vw - 48px); }
   #stats button { min-height: 40px; margin: 8px 6px 0 0; padding: 0 12px; border: 0; border-radius: 6px; background: #2f3763; color: #fff; font: inherit; cursor: pointer; }
   #stats button:hover { background: #404a80; }
   #stats button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -30,7 +32,8 @@
     <tr class="single"><th scope="row">One by one</th><td id="single-calls">–</td><td id="single-fps">–</td></tr>
     <tr class="instanced"><th scope="row">Each kind in one go</th><td id="instanced-calls">–</td><td id="instanced-fps">–</td></tr>
   </table>
-  <button id="compare" type="button">Draw one by one</button><button id="hide" type="button">Hide (H)</button>
+  <div id="note" hidden></div>
+  <button id="compare" type="button">Draw one by one</button><button id="time" type="button">Switch to sunset</button><button id="hide" type="button">Hide (H)</button>
 </div>
 <script type="module" src="./src/main.js"></script>
 </body>

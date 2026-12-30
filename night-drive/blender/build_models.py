@@ -474,7 +474,7 @@ class Windows:
         self.list.append([round(v, 3) for v in (x, z, -y, w, h)] + [1])
 
 
-def hotel(name, sign, w, d, floors, columns, style, neon):
+def hotel(name, sign, w, d, floors, columns, style, neon, letters):
     root = start(name)
     win = Windows()
     ground, step, radius = 4.0, 3.1, 1.6
@@ -536,14 +536,22 @@ def hotel(name, sign, w, d, floors, columns, style, neon):
     for i, width in enumerate((.62, .46)):
         rounded_slab(w * width, d * .5, top + .2 + i * 1.0, top + 1.2 + i * 1.0, 1.0, "wall")
 
-    # Name over the entrance, and a blade sign that can be read while driving past.
-    other = "neon_aqua" if neon == "neon_pink" else "neon_pink"
-    text(sign, 1.05, .08, (0, f + 2.06, 4.3), (math.pi / 2, 0, math.pi), other)
-    bx, high = w / 2 - 2.6, .78 * len(sign) + .7
-    base = max(ground + .8, top - high + 1.2)
-    box((bx, f + 1.0, base + high / 2), (.28, 1.15, high), "wall_trim", .06)
-    box((bx, f + 1.6, base + high / 2), (.1, .07, high - .1), neon, .02, 1)
-    text(list(sign), .92, .05, (bx + .16, f + 1.0, base + high / 2), (math.pi / 2, 0, math.pi / 2), other, stacked=True)
+    # Neon signs: the name over the entrance, on the roof, and on a blade sign that
+    # sticks out over the sidewalk, so it can be read while driving past.
+    text(sign, 1.05, .08, (0, f + 2.06, 4.3), (math.pi / 2, 0, math.pi), letters)
+    roof = peak + 1.35
+    text(sign, 2.1, .16, (0, f + .2, roof), (math.pi / 2, 0, math.pi), letters)
+    for s in (-1, 1):
+        box((s * len(sign) * .5, f, peak - .2), (.12, .12, 2.4), "pole", .02, 1)
+    box((0, f + .05, roof - 1.0), (len(sign) * 1.5, .1, .1), neon, .02, 1)
+    bx, high = w / 2 - 2.6, 1.02 * len(sign) + .8
+    base = max(ground + .8, top - high + 2.2)
+    box((bx, f + 1.3, base + high / 2), (.3, 1.7, high), "roof", .06)
+    for y in (f + .42, f + 2.18):
+        box((bx, y, base + high / 2), (.36, .08, high + .1), neon, .02, 1)
+    for z in (base - .05, base + high + .05):
+        box((bx, f + 1.3, z), (.36, 1.84, .08), neon, .02, 1)
+    text(list(sign), 1.2, .07, (bx + .18, f + 1.3, base + high / 2), (math.pi / 2, 0, math.pi / 2), letters, stacked=True)
 
     body = join(name + "_body", parent=root)
     body["windows"] = json.dumps(win.list)
@@ -657,10 +665,10 @@ def street_light():
 
 for car_name, settings in CARS.items():
     car(car_name, settings)
-hotel("hotel_velmare", "VELMARE", 17, 14, 4, 6, "tower", "neon_pink")
-hotel("hotel_orisol", "ORISOL", 18, 13, 3, 7, "brows", "neon_aqua")
-hotel("hotel_lunetta", "LUNETTA", 15, 14, 5, 6, "fins", "neon_aqua")
-hotel("hotel_zefira", "ZEFIRA", 17.5, 13, 4, 7, "brows", "neon_pink")
+hotel("hotel_velmare", "VELMARE", 17, 14, 4, 6, "tower", "neon_pink", "neon_aqua")
+hotel("hotel_orisol", "ORISOL", 18, 13, 3, 7, "brows", "neon_aqua", "neon_gold")
+hotel("hotel_lunetta", "LUNETTA", 15, 14, 5, 6, "fins", "neon_violet", "neon_pink")
+hotel("hotel_zefira", "ZEFIRA", 17.5, 13, 4, 7, "brows", "neon_gold", "neon_violet")
 tower("tower_a", 18, 16, [(1, 7), (.8, 3), (.58, 2)])
 tower("tower_b", 15, 15, [(1, 5), (.84, 5), (.62, 4)])
 window()

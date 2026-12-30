@@ -84,6 +84,7 @@ export function createGround(scene, textures) {
     const mesh = new THREE.Mesh(box, material);
     mesh.scale.set(right - left, 1, LENGTH);
     mesh.position.set((left + right) / 2, top - 0.5, -LENGTH / 2 + 60);
+    mesh.receiveShadow = true;
     scene.add(mesh);
     return mesh;
   };

@@ -19,6 +19,7 @@ const HOTELS = ['hotel_velmare', 'hotel_orisol', 'hotel_lunetta', 'hotel_zefira'
 const TOWERS = ['tower_a', 'tower_b'];
 const PARKED = ['car_sedan', 'car_hatch', 'car_suv'];
 const REBASE = 4000;
+const CASTING_BLOCKS = 8; // only the nearest blocks throw shadows
 
 function randomFrom(seed) {
   let a = Math.imul(seed + 1, 0x9e3779b1) >>> 0;
@@ -37,6 +38,7 @@ class Kind {
     this.mesh = new THREE.InstancedMesh(geometry, material, perBlock * BLOCK_COUNT);
     this.mesh.name = name;
     this.mesh.frustumCulled = false; // it is spread over the whole street
+    this.mesh.receiveShadow = true;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.instanceMatrix.array.fill(0); // size 0 = not used
     this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(perBlock * BLOCK_COUNT * 3).fill(1), 3);
@@ -72,6 +74,30 @@ class Kind {
     this.syncSingles(0, this.perBlock * BLOCK_COUNT);
   }
 
+  // Copies of the nearest things that are only drawn into the shadow map.
+  makeCaster() {
+    const most = this.perBlock * CASTING_BLOCKS;
+    const caster = this.caster = new THREE.InstancedMesh(this.geometry, this.material, most);
+    let used = 0;
+    caster.castShadow = true;
+    caster.frustumCulled = false;
+    caster.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    caster.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(most * 3), 3);
+    caster.onBeforeShadow = () => { caster.count = used; };
+    caster.onBeforeRender = () => { caster.count = 0; }; // never in the picture itself
+    this.updateCaster = (slots) => {
+      used = 0;
+      const from = this.mesh.instanceMatrix.array;
+      for (const slot of slots) {
+        for (let i = slot * this.perBlock; i < (slot + 1) * this.perBlock; i++) {
+          if (from[i * 16 + 15]) caster.instanceMatrix.array.set(from.subarray(i * 16, i * 16 + 16), 16 * used++);
+        }
+      }
+      caster.instanceMatrix.needsUpdate = true;
+    };
+    return caster;
+  }
+
   get used() {
     let n = 0;
     for (let i = 15; i < this.mesh.instanceMatrix.array.length; i += 16) if (this.mesh.instanceMatrix.array[i]) n++;
@@ -84,6 +110,7 @@ class Kind {
       const one = new THREE.InstancedMesh(this.geometry, this.material, 1);
       one.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3), 3);
       one.frustumCulled = false;
+      one.receiveShadow = true;
       one.matrixAutoUpdate = false;
       one.renderOrder = this.mesh.renderOrder;
       parent.add(one);
@@ -119,7 +146,13 @@ function shadowParts() {
   map.magFilter = map.minFilter = THREE.LinearFilter;
   map.needsUpdate = true;
   const geometry = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-  const material = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const material = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
+    // Darken the color, but leave the glow marker (alpha) alone.
+    blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+  material.onBeforeCompile = (shader) => { // gone before the haze begins
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a *= 1.0 - smoothstep(60.0, 160.0, 1.0 / gl_FragCoord.w);');
+  };
   return { geometry, material };
 }
 
@@ -146,6 +179,8 @@ export function createStreet(scene, models, textures) {
   const shadow = shadowParts();
   kind('shadow', shadow.geometry, shadow.material, 13).mesh.renderOrder = 1;
   for (const k of Object.values(kinds)) group.add(k.mesh);
+  const casters = [...HOTELS, ...PARKED, 'car_police', 'palm', 'street_light'].map((name) => kinds[name]);
+  for (const k of casters) group.add(k.makeCaster());
   const singlesGroup = new THREE.Group();
   singlesGroup.visible = false;
   group.add(singlesGroup);
@@ -172,7 +207,7 @@ export function createStreet(scene, models, textures) {
       matrix.compose(spot.set(wx, wy, wz), spin, stretch.set(w, h, 1)).premultiply(local);
       const lit = random() < litShare;
       color.set(lit ? WINDOW_LIGHTS[Math.floor(random() * WINDOW_LIGHTS.length)] : '#1c2430');
-      color.multiplyScalar(lit ? 0.35 + random() * 0.95 : 0.6);
+      color.multiplyScalar(lit ? 0.45 + random() * 1.25 : 0.02);
       kinds.window.add(matrix, color);
     }
   }
@@ -189,6 +224,7 @@ export function createStreet(scene, models, textures) {
     return cards[((n % 4) + 4) % 4];
   }
 
+  let lastOrigin = null;
   let origin = 0; // road metre that is z = 0 inside the group
   const blocks = Array.from({ length: BLOCK_COUNT }, () => ({ index: null }));
 
@@ -202,8 +238,8 @@ export function createStreet(scene, models, textures) {
     for (let i = 0; i < 2; i++) {
       const n = index * 2 + i, z = z0 - 10 - i * 20;
       const wall = WALL_COLORS[(((n * 3 + Math.floor(randomFrom(Math.floor(n / 8))() * 8)) % 8) + 8) % 8];
-      building(hotelNumber(n), -22.2, z, 1, wall, 0.42, random);
-      building(pick(TOWERS), -46 - random() * 6, z + (random() - 0.5) * 3, 0.85 + random() * 0.55, pick(TOWER_COLORS), 0.3, random);
+      building(hotelNumber(n), -22.2, z, 1, wall, 0.66, random);
+      building(pick(TOWERS), -46 - random() * 6, z + (random() - 0.5) * 3, 0.85 + random() * 0.55, pick(TOWER_COLORS), 0.45, random);
     }
 
     // Every palm gets its own height, thickness, direction and tilt.
@@ -258,9 +294,17 @@ export function createStreet(scene, models, textures) {
         for (const k of Object.values(kinds)) k.shift(newOrigin - origin);
         origin = newOrigin;
       }
+      const slotOf = (index) => ((index % BLOCK_COUNT) + BLOCK_COUNT) % BLOCK_COUNT;
+      let changed = lastOrigin !== origin;
+      lastOrigin = origin;
       for (let index = first; index < first + BLOCK_COUNT; index++) {
-        const slot = ((index % BLOCK_COUNT) + BLOCK_COUNT) % BLOCK_COUNT;
-        if (blocks[slot].index !== index) fill(slot, index);
+        if (blocks[slotOf(index)].index === index) continue;
+        fill(slotOf(index), index);
+        changed = true;
+      }
+      if (changed) {
+        const near = Array.from({ length: CASTING_BLOCKS }, (_, i) => slotOf(first + i));
+        for (const k of casters) k.updateCaster(near);
       }
       group.position.z = distance - origin;
     },

@@ -13,6 +13,11 @@ It opens in your browser at http://localhost:5180/. Press Ctrl + C to stop it.
 The panel in the corner shows draw calls and frames per second. Its button switches between
 drawing every thing one by one and drawing each kind in one go. Press H to hide or show it.
 
+It starts at night. The button "Switch to sunset" (or the key N) changes the time of day.
+Sunset needs one free file that is not in the repository: open
+https://polyhaven.com/a/noordhoek_sunset, choose **4K** and **HDR**, and put the downloaded
+`noordhoek_sunset_4k.hdr` in the folder `public/sky`. Without it, the scene simply stays at night.
+
 To build the models again after changing the script (needs Blender; only for changing models):
 
     blender --background --python blender/build_models.py
@@ -26,7 +31,9 @@ To build the models again after changing the script (needs Blender; only for cha
 | `public/src/ground.js` | road, sidewalks, beach, ocean |
 | `public/src/textures.js` | normal maps, made in code from height maps |
 | `public/src/materials.js` | PBR materials, street lamp light, and hiding the pattern repeat |
-| `public/src/night.js` | sky, moonlight and reflections |
+| `public/src/sky.js` | night and sunset: background, reflections, brightness, finding the sun |
+| `public/src/sun.js` | sun and moon light with shadows that follow the car |
+| `public/src/police.js` | the two police cars that chase you |
 | `public/src/car.js`, `models.js`, `stats.js`, `config.js` | the driving car, loading models, the numbers panel, shared sizes |
-| `tests/check.js` | checks that everything still works (needs Playwright) |
+| `tests/check.js`, `tests/check-light.js` | check that everything still works (need Playwright) |
 | `public/lib/` | three.js 0.188.0, unchanged, with its license |

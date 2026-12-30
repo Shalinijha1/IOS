@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { useSingleMaterials } from './models.js';
 
-export function createCar(model) {
-  const materials = useSingleMaterials(model, 0xd1121f);
+export function createCar(model, paintColor = 0xd1121f) {
+  const materials = useSingleMaterials(model, paintColor);
+  model.traverse((part) => { if (part.isMesh) part.castShadow = part.receiveShadow = true; });
   const group = new THREE.Group();
   group.add(model);
   const wheels = ['FL', 'FR', 'RL', 'RR'].map((name) => {

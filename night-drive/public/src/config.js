@@ -7,4 +7,9 @@ export const LAMP_POST_X = 7.75; // where the pole stands
 export const LAMP_LIGHT_X = 5.63; // where the light hangs, at the end of the arm
 export const LAMP_LIGHT_Y = 7.1;
 export const SIDEWALK_TOP = 0.18;
+// The sunset sky (CC0, from Poly Haven). It is only loaded when you switch to sunset.
+export const SKY_FILE = 'noordhoek_sunset_4k.hdr';
+export const HAZE_START = 110; // from here on, things slowly take the color of the sky behind them
+export const HAZE_END = 740;
+export const SHADOW_REACH = 125; // sharp shadows from behind the camera to this far ahead
 export const WRAP = 4000; // ground patterns count in metres up to here, then start at 0 (without a seam)

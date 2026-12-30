@@ -7,7 +7,7 @@
 //    clearcoat and glow are stored in the model's points. So a parked car with paint,
 //    glass, rubber and chrome still needs only one draw call.
 import * as THREE from 'three';
-import { LAMP_LIGHT_X, LAMP_LIGHT_Y, LAMP_SPACING } from './config.js';
+import { HAZE_END, HAZE_START, LAMP_LIGHT_X, LAMP_LIGHT_Y, LAMP_SPACING, SHADOW_REACH } from './config.js';
 
 export let surfaces = {};
 export async function loadSurfaces() {
@@ -20,19 +20,29 @@ export async function loadSurfaces() {
 export const shared = {
   uScroll: { value: 0 }, // road metre at z = 0, wrapped
   uCamWorld: { value: new THREE.Matrix4() },
-  uLampColor: { value: new THREE.Color(0xffcb94).multiplyScalar(185) },
+  uLampColor: { value: new THREE.Color() },
+  uGlow: { value: 1 }, // strength of everything that gives light
+  uHazeMap: { value: null }, // small, blurred copy of the sky
+  uHaze: { value: new THREE.Vector2(0, 1) }, // how far the sky is turned, and its brightness
 };
 
 export const worldPars = /* glsl */ `
 uniform float uScroll;
 uniform mat4 uCamWorld;
 uniform vec3 uLampColor;
+uniform float uGlow;
+uniform sampler2D uHazeMap;
+uniform vec2 uHaze;
+// Shadows end softly where the shadow area ends.
+float softEnd(float shadow) {
+  return mix(shadow, 1.0, smoothstep(${(SHADOW_REACH * 0.7).toFixed(1)}, ${(SHADOW_REACH * 0.97).toFixed(1)}, 1.0 / gl_FragCoord.w));
+}
 `;
 
 // Real light from the street lamps. The lamps stand at fixed distances, so each pixel can
 // work out its four nearest lamps by itself. That gives endless lamps at a fixed cost.
 const lampLight = /* glsl */ `
-#include <lights_fragment_begin>
+${THREE.ShaderChunk.lights_fragment_begin.replace(/getShadow\( directionalShadowMap\[ i \].*?vDirectionalShadowCoord\[ i \] \)/, 'softEnd( $& )')}
 {
   vec3 wp = (uCamWorld * vec4(-vViewPosition, 1.0)).xyz;
   float at = (uScroll - wp.z) / ${LAMP_SPACING.toFixed(5)};
@@ -54,9 +64,26 @@ const lampLight = /* glsl */ `
   }
 }`;
 
+// Far things fade into the sky behind them. The alpha channel is not used for see-through
+// here: it says "this gives light", so the bloom touches nothing else.
+const hazeAndGlow = /* glsl */ `
+{
+  vec3 toPixel = (uCamWorld * vec4(-vViewPosition, 0.0)).xyz;
+  float haze = smoothstep(${HAZE_START.toFixed(1)}, ${HAZE_END.toFixed(1)}, vViewPosition.z);
+  haze = haze * (2.0 - haze);
+  vec3 way = normalize(toPixel);
+  vec2 hazeUv = vec2((atan(way.z, way.x) + uHaze.x) * 0.15915494 + 0.5, asin(clamp(way.y, 0.012, 1.0)) * 0.31830989 + 0.5);
+  outgoingLight = mix(outgoingLight, texture2D(uHazeMap, hazeUv).rgb * uHaze.y, haze);
+}
+#include <opaque_fragment>
+gl_FragColor.a = smoothstep(0.02, 0.2, max(totalEmissiveRadiance.r, max(totalEmissiveRadiance.g, totalEmissiveRadiance.b)));`;
+
 export function addLampLight(shader) {
   Object.assign(shader.uniforms, shared);
-  shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>', lampLight);
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <lights_fragment_begin>', lampLight)
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= uGlow;')
+    .replace('#include <opaque_fragment>', hazeAndGlow);
 }
 
 // Hides the repeat of a texture ("hex tiling"). The surface is covered with triangles whose

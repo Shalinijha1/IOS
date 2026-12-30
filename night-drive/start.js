@@ -13,6 +13,7 @@ const types = {
   '.txt': 'text/plain; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.glb': 'model/gltf-binary',
+  '.hdr': 'application/octet-stream',
 };
 const FIRST_PORT = 5180;
 const LAST_PORT = 5199;

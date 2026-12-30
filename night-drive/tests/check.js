@@ -62,8 +62,8 @@ try {
     car_sports: [[1.9, 2.15], [1.1, 1.3], [4.4, 4.75]], car_sedan: [[1.8, 2.15], [1.4, 1.55], [4.6, 4.9]],
     car_hatch: [[1.7, 2.05], [1.45, 1.6], [3.9, 4.15]], car_suv: [[1.85, 2.25], [1.65, 1.85], [4.7, 4.95]],
     car_police: [[1.8, 2.15], [1.5, 1.75], [4.8, 5.15]], palm: [[3.5, 7], [7.5, 10], [3.5, 7]], street_light: [[0.4, 0.7], [7, 7.7], [2, 3]],
-    hotel_velmare: [[16, 19], [16, 24], [13, 19]], hotel_orisol: [[17, 20], [13, 20], [13, 18]],
-    hotel_lunetta: [[14, 17], [18, 26], [13, 19]], hotel_zefira: [[16, 20], [16, 24], [13, 18]],
+    hotel_velmare: [[16, 19], [16, 26], [13, 19]], hotel_orisol: [[17, 20], [13, 22], [13, 18]],
+    hotel_lunetta: [[14, 17], [18, 28], [13, 19]], hotel_zefira: [[16, 20], [16, 26], [13, 18]],
   };
   for (const [name, limits] of Object.entries(range)) {
     limits.forEach(([low, high], i) => assert.ok(sizes[name].size[i] >= low && sizes[name].size[i] <= high, `${name}: ${'width height length'.split(' ')[i]} is ${sizes[name].size[i].toFixed(2)} m`));
@@ -113,7 +113,7 @@ try {
   }
   assert.ok(last.used.palm >= 200 && last.used.street_light >= 100 && last.used.window > 1000, 'the street is full');
   assert.ok(last.used.car_sedan + last.used.car_hatch + last.used.car_suv > 120, 'many parked cars');
-  assert.ok(last.calls < 60, `few draw calls (${last.calls})`);
+  assert.ok(last.calls < 230, `few draw calls (${last.calls})`);
 
   // 5. No palm tree is the same as another one.
   const palms = await page.evaluate(() => {
